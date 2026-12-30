@@ -9,12 +9,12 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The signs of an enemy: what it is weak to, and by how much. A ranger and a mage click one to take these points or this element.
+    /// The signs of an enemy: what is right for it, and what is wrong. A ranger and a mage click one to take these points or this element.
     /// </summary>
     internal sealed class DamageSigns : VisualElement
     {
         private readonly Action<CombatDamageType> pick;
-        private string needed = "";
+        private Func<CombatDamageType, string> needed;
 
         public DamageSigns(Action<CombatDamageType> pick)
         {
@@ -23,37 +23,60 @@ namespace Pachari.UI
         }
 
         /// <param name="mine">What this class hits with now: its sign has the gold edge.</param>
-        /// <param name="needed">"arrows" or "bolts" when a ranger has none: points do nothing then.</param>
-        public void Show(IReadOnlyList<DamageWeakness> weakTo, string style, CombatDamageType mine, string needed = "")
+        /// <param name="needed">What the player has to get first for a kind: arrows, or the runes of that element. Without them the choice does nothing.</param>
+        public void Show(WeakSpot spot, string style, CombatDamageType mine, Func<CombatDamageType, string> needed = null)
         {
             this.needed = needed;
             Clear();
-            bool anyMagic = DamageTypes.IsAnyMagic(weakTo);
-            foreach (var weak in weakTo.Where(w => !anyMagic || !DamageTypes.IsElement(w.Type)).OrderByDescending(w => w.Percent)) Add(Sign(weak, DamageWords.Name(weak.Type), style, mine));
-            if (!anyMagic) return;
-            var any = Sign(weakTo.First(w => DamageTypes.IsElement(w.Type)), "Any magic", "", mine);
-            any.EnableInClassList("damage-sign--mine", style == "magic");
-            Signs.PutOn(any, Signs.AnyMagic);
-            Insert(0, any);
+            if (spot.CanBeMissed) Add(Word("Weak to:"));
+            // Where all elements are right but one at most, one sign says so: the wrong one stands behind it.
+            bool anyMagic = DamageTypes.Elements.Count(spot.Right.Contains) >= DamageTypes.Elements.Count - 1;
+            if (anyMagic)
+            {
+                var any = Sign(spot, spot.Right.First(DamageTypes.IsElement), "Any magic", "", mine);
+                any.EnableInClassList("damage-sign--mine", style == "magic" && spot.Right.Contains(mine));
+                Signs.PutOn(any, Signs.AnyMagic);
+                Add(any);
+            }
+            foreach (var type in spot.Right.Where(t => !anyMagic || !DamageTypes.IsElement(t)).OrderByDescending(spot.Bonus)) Add(Sign(spot, type, DamageWords.Name(type), style, mine));
+            if (spot.Wrong.Count == 0) return;
+            Add(Word("Wrong:"));
+            foreach (var type in spot.Wrong)
+            {
+                var sign = Sign(spot, type, DamageWords.Name(type), "", mine);
+                (sign.pickingMode, sign.tooltip) = (PickingMode.Position, spot.WhyWrong);
+                sign.AddToClassList("damage-sign--wrong");
+                sign.EnableInClassList("damage-sign--mine", type == mine && DamageTypes.Of(style).Contains(type));
+                Add(sign);
+            }
         }
 
-        private Button Sign(DamageWeakness weak, string word, string style, CombatDamageType mine)
+        private static Label Word(string text)
         {
-            var sign = new Button { text = $"{word} +{weak.Percent}%", name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
+            var word = new Label(text);
+            word.AddToClassList("damage-signs__word");
+            return word;
+        }
+
+        private Button Sign(WeakSpot spot, CombatDamageType type, string word, string style, CombatDamageType mine)
+        {
+            // Without misses the kinds do not all do the same, so the sign says how much.
+            var sign = new Button { text = spot.CanBeMissed ? word : $"{word} +{spot.Bonus(type)}%", name = "damage-sign-" + word.ToLowerInvariant().Replace(' ', '-') };
             sign.AddToClassList("damage-sign");
-            Signs.PutOn(sign, Signs.Of(weak.Type));
-            sign.EnableInClassList("damage-sign--small", weak.Percent < DamageTypes.Strong);
-            sign.style.color = DamageColours.ForWords(weak.Type);
-            bool isMine = style.Length > 0 && weak.Type == mine;
+            Signs.PutOn(sign, Signs.Of(type));
+            sign.EnableInClassList("damage-sign--small", !spot.CanBeMissed && spot.Bonus(type) < WeakSpots.Strong);
+            sign.style.color = DamageColours.ForWords(type);
+            bool isMine = style.Length > 0 && type == mine;
             sign.EnableInClassList("damage-sign--mine", isMine);
             // A knight's kind is that of the weapon: that is what "Take my best" is for.
-            bool canPick = !isMine && (style == "magic" && DamageTypes.IsElement(weak.Type) || style == "ranged" && DamageTypes.IsHit(weak.Type));
+            bool canPick = !isMine && (style == "magic" && DamageTypes.IsElement(type) || style == "ranged" && DamageTypes.IsHit(type));
             sign.EnableInClassList("damage-sign--pick", canPick);
             sign.focusable = canPick;
             sign.pickingMode = canPick ? PickingMode.Position : PickingMode.Ignore;
             if (!canPick) return sign;
-            sign.tooltip = style == "magic" ? $"Click to take {DamageWords.Of(weak.Type)}." : $"Click to take {DamageWords.Tips(weak.Type)}.{(needed.Length > 0 ? $" You need {needed} for that." : "")}";
-            sign.clicked += () => pick(weak.Type);
+            string first = needed?.Invoke(type) ?? "";
+            sign.tooltip = $"Click to take {(style == "magic" ? DamageWords.Of(type) : DamageWords.Tips(type))}.{(first.Length > 0 ? $" You need {first} for that." : "")}";
+            sign.clicked += () => pick(type);
             return sign;
         }
     }

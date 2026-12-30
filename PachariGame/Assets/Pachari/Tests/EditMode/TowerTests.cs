@@ -38,7 +38,7 @@ namespace Pachari.Tests
             GameSession.FromSave(0, JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(session.ToSaveData(DateTime.UtcNow))), Database());
 
         // A knight's sword, a ranger's Needle points and the first of the two elements: one of the three is right on every floor.
-        private static string StyleHere(EndlessTower tower) => tower.Floor.WeakTo[0].Type switch { CombatDamageType.Slashing => "melee", CombatDamageType.Piercing => "ranged", _ => "magic" };
+        private static string StyleHere(EndlessTower tower) => tower.Floor.WeakTo[0] switch { CombatDamageType.Slashing => "melee", CombatDamageType.Piercing => "ranged", _ => "magic" };
 
         /// <summary>Climbs until this many floors are beaten, or the player has fallen.</summary>
         private static void Climb(EndlessTower tower, int floors)
@@ -88,13 +88,13 @@ namespace Pachari.Tests
             var weeks = Enumerable.Range(0, 20).SelectMany(w => Enumerable.Range(1, 50).Select(n => TowerCatalog.Floor(pool, 739000 + 7 * w, n))).ToList();
             foreach (var kind in weeks.GroupBy(f => f.IsBoss))
                 foreach (var type in DamageTypes.Hits.Concat(DamageTypes.Elements))
-                    Assert.That(kind.Count(f => DamageTypes.Bonus(f.WeakTo, type) == DamageTypes.Strong) / (double)kind.Count(), Is.InRange(.2, .47), $"{type}, boss {kind.Key}");
+                    Assert.That(kind.Count(f => f.WeakTo.Contains(type)) / (double)kind.Count(), Is.InRange(.2, .47), $"{type}, boss {kind.Key}");
             foreach (var floor in weeks)
             {
                 Assert.IsNotNull(floor.Foe.Icon, floor.Foe.Id);
                 if (floor.Number == TowerCatalog.KingsFloor) continue;
-                Assert.IsTrue(known.Any(e => e.Id == floor.Foe.Id && e.DisplayName == floor.Foe.DisplayName && DamageTypes.Bonus(e.WeakTo, floor.WeakTo[0].Type) > 0), $"{floor.Foe.Id} is not weak to {floor.WeakTo[0].Type} elsewhere");
-                Assert.AreEqual((1, 2), (floor.WeakTo.Count(w => DamageTypes.IsHit(w.Type)), floor.WeakTo.Count(w => DamageTypes.IsElement(w.Type))));
+                Assert.IsTrue(known.Any(e => e.Id == floor.Foe.Id && e.DisplayName == floor.Foe.DisplayName && e.WeakTo.Contains(floor.WeakTo[0])), $"{floor.Foe.Id} is not weak to {floor.WeakTo[0]} elsewhere");
+                Assert.AreEqual((1, 2), (floor.WeakTo.Count(DamageTypes.IsHit), floor.WeakTo.Count(DamageTypes.IsElement)));
                 CollectionAssert.DoesNotContain(new[] { "antler_saint", "eclipse_queen", "hollow_sovereign" }, floor.Foe.Id, "Kester, Ansel and Veyra are met only once");
             }
         }
@@ -110,7 +110,7 @@ namespace Pachari.Tests
                 Assert.AreEqual((TowerCatalog.KingId, true, TowerCatalog.HealthOf(20), TowerCatalog.LevelOf(20)), (floor.Foe.Id, floor.IsBoss, floor.Health, floor.Foe.Level));
                 Assert.AreEqual(TowerCatalog.StrengthOf(20), floor.Foe.AttackDamage * floor.BlowStrength / floor.Foe.AttackInterval, .001);
                 Assert.IsNotNull(floor.Foe.Icon);
-                weak.UnionWith(floor.WeakTo.Select(w => w.Type));
+                weak.UnionWith(floor.WeakTo);
                 Assert.IsFalse(Enumerable.Range(1, 60).Where(n => n != TowerCatalog.KingsFloor).Any(n => TowerCatalog.Floor(pool, week, n).Foe.Id == TowerCatalog.KingId));
             }
             Assert.AreEqual(9, weak.Count, "every kind has its weeks");

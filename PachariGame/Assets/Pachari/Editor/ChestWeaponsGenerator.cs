@@ -35,7 +35,7 @@ namespace Pachari.Editor
             ("buried_sun", "noonday_greatsword", "Noonday Greatsword", "melee", 88, 43, 0),
             ("starfall_raid", "ninefold_spear", "Ninefold Spear", "melee", 90, 50, 0),
             ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 30, 0),
-            ("hollow_throne", "high_table_greatsword", "High Table Greatsword", "melee", 95, 44, 0),
+            ("hollow_throne", "high_table_greatsword", "High Table Greatsword", "melee", 95, 51, 0),
             ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 31, 0),
         };
 
@@ -45,7 +45,7 @@ namespace Pachari.Editor
             ("ashen_sanctum", "karns_forge_maul", "Karn's Forge Maul", "melee", 30, 18, 0),
             ("frostbound_crypt", "icebreaker_maul", "Icebreaker Maul", "melee", 65, 32, 0),
             ("void_citadel", "gatekeepers_maul", "Gatekeeper's Maul", "melee", 75, 38, 0),
-            ("hollow_throne", "last_word_maul", "Last Word Maul", "melee", 95, 44, 0),
+            ("hollow_throne", "last_word_maul", "Last Word Maul", "melee", 95, 51, 0),
         };
 
         /// <summary>After a change in the tables: the raid pieces, the chests, the texts.</summary>

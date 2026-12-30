@@ -85,7 +85,7 @@ namespace Pachari.UI
             session.GearFound += OnDeskFind;
             session.Companions.Found += OnDeskCompanion;
             session.Inventory.Changed += OnDeskItem;
-            session.Combat.ArrowsOut += OnDeskArrows;
+            session.Combat.AmmoOut += OnDeskAmmo;
         }
 
         private void UnbindDesk()
@@ -96,7 +96,7 @@ namespace Pachari.UI
             deskSession.GearFound -= OnDeskFind;
             deskSession.Companions.Found -= OnDeskCompanion;
             deskSession.Inventory.Changed -= OnDeskItem;
-            deskSession.Combat.ArrowsOut -= OnDeskArrows;
+            deskSession.Combat.AmmoOut -= OnDeskAmmo;
             deskSession = null;
             deskPartyBoss = null;
         }
@@ -113,9 +113,9 @@ namespace Pachari.UI
         private static void OnDeskCompanion(Companion pet) => DeskSay(DeskNews.BigFind, $"{pet.Name} the {pet.Kind} joined you.", title: "A new companion");
 
         // Only while the player fights alone: with friends and in the tower they look at the fight.
-        private void OnDeskArrows(ItemDefinition last)
+        private void OnDeskAmmo(ItemDefinition last)
         {
-            if (deskSession.Combat.IsActive) DeskSay(DeskNews.WorkStopped, $"Your {(last.IsBoltAmmo ? "bolts" : "arrows")} ran out. The fight goes on, but you do half the damage.", title: last.IsBoltAmmo ? "No bolts left" : "No arrows left");
+            if (deskSession.Combat.IsActive) DeskSay(DeskNews.WorkStopped, $"Your {AmmoWords.Of(last)} ran out. The fight goes on, but you do half the damage.", title: $"No {AmmoWords.Of(last)} left");
         }
 
         private void OnDeskItem(string itemId, long count)

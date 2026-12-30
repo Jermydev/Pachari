@@ -239,7 +239,7 @@ namespace Pachari.Tests
             {
                 if (strike == RaidStrike.Blow) lost += amount;
                 if (strike == RaidStrike.Dodged) dodged++;
-                if (strike is RaidStrike.Hit) hits++;
+                if (strike is RaidStrike.Hit or RaidStrike.Missed) hits++;
             };
             const double seconds = 20000;
             // A new enemy every 15 seconds, so five or so blows each.
@@ -249,7 +249,7 @@ namespace Pachari.Tests
                 - seconds / 15 * session.Combat.MaximumBarrierFor(style);
             Assert.That(lost, Is.EqualTo(expected).Within(expected * .06), style);
             if (style != "ranged") { Assert.AreEqual(0, dodged); return; }
-            Assert.That(dodged / blows, Is.EqualTo(.32).Within(.02));
+            Assert.That(dodged / blows, Is.EqualTo(session.Combat.EvasionFor(style) / 100.0).Within(.02));
             double every = session.Combat.RaidHitSeconds("ranged");
             Assert.That(hits, Is.EqualTo(seconds / every + dodged * ClassDefence.QuickShot).Within(hits * .02), "each dodge is worth a quarter of a shot");
         }

@@ -39,10 +39,8 @@ namespace Pachari.Tests
             long weapon = session.Skills.GetXp(style);
             for (int i = 0; i < 20000 && !won; i++) session.Combat.Tick(.1f);
             Assert.IsTrue(won);
-            double plain = GuardRules.Shared(Stance.Attack, foe.ExperienceReward).weapon;
-            int guard = session.Equipment.SkillXpBonusPercent("defence", database) + (session.Combat.SetFor(style)?.XpPercent ?? 0) + session.ExtraXpBonusPercent("defence");
-            if (style != "melee") guard -= database.FindItem(session.Equipment.GetItemId("defence", EquipmentSlot.Tool))?.SkillXpBonusPercent ?? 0; // only a knight carries it
-            return (100 * ((session.Skills.GetXp(style) - weapon) / plain - 1), guard);
+            double plain = GuardRules.Shared(Stance.Attack, session.Combat.XpOf(foe, style)).weapon;
+            return (100 * ((session.Skills.GetXp(style) - weapon) / plain - 1), session.ExtraXpBonusPercent("defence"));
         }
 
         private RaidFighter Fight(GameSession session, RaidBoss boss, string style, double seconds = 200)
@@ -68,7 +66,7 @@ namespace Pachari.Tests
             }
             var (plain, paid) = (Paid(null), Paid(me.XpBonusWith));
             var (weapon, guard) = InTheLands(style);
-            Assert.Greater(weapon, 10, "gear, charm and companion together");
+            Assert.Greater(weapon, 5, "Mastery and companion together");
             Assert.That(100.0 * Of(paid, style) / Of(plain, style) - 100, Is.EqualTo(weapon).Within(.2));
             Assert.That(100.0 * Of(paid, "defence") / Of(plain, "defence") - 100, Is.EqualTo(guard).Within(.2));
             Assert.AreEqual(plain.Gold, paid.Gold);
@@ -116,20 +114,20 @@ namespace Pachari.Tests
             Assert.AreEqual(before, session.Combat.XpBonusElsewhere("melee", "melee"));
         }
 
-        /// <summary>Gear with more XP that is put on for the last blow alone brings almost nothing: each hit counts with what was worn then.</summary>
+        /// <summary>A meal eaten for the last blow alone brings almost nothing: each hit counts with the bonus there was then.</summary>
         [Test]
         public void EachHitCountsWithTheBonusOfItsMoment()
         {
             var session = Player("melee");
             var boss = RaidCatalog.Find("nightmaw");
             var me = Fight(session, boss, "melee", 100);
-            double worn = me.XpBonusWith("melee");
-            Assert.That(worn, Is.EqualTo(session.Combat.XpBonusElsewhere("melee", "melee")).Within(.001));
-            session.Equipment.DestroyEquipped("combat", EquipmentSlot.Charm);
-            int without = session.Combat.XpBonusElsewhere("melee", "melee");
-            Assert.Less(without, worn);
+            double without = me.XpBonusWith("melee");
+            Assert.That(without, Is.EqualTo(session.Combat.XpBonusElsewhere("melee", "melee")).Within(.001));
+            session.Combat.Meal = id => id == "melee" ? (8, 0) : (0, 0);
+            int fed = session.Combat.XpBonusElsewhere("melee", "melee");
+            Assert.AreEqual(without + 8, fed, .001);
             for (double t = 0; t < 100; t += .25) me.Tick(.25f, new RaidMoment(boss.Foe(0, 90), 1, 0));
-            Assert.That(me.XpBonusWith("melee"), Is.InRange(without + .2 * (worn - without), worn - .2 * (worn - without)));
+            Assert.That(me.XpBonusWith("melee"), Is.InRange(without + .2 * (fed - without), fed - .2 * (fed - without)));
         }
 
         [Test] public void TheRaidPagePromisesWhatIsPaid() => Cases.Run(this);

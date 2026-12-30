@@ -76,6 +76,8 @@ namespace Pachari.Game
         // From one round of fights to the next the health may change by this part of the whole and still count as steady.
         private const double Steady = 1e-3;
         private const int Round = 25;
+        // So many fights in a row, at most, of which each can be the longest.
+        private const int InARow = 30;
         // In half of the longest look it has to fall by this part of the whole to count as running down.
         private const double Slope = .015;
 
@@ -198,8 +200,8 @@ namespace Pachari.Game
             }
 
             /// <summary>
-            /// The fights with this enemy that are unlike the others come seldom, and then perhaps to somebody who is nearly beaten: the chance to fall in the
-            /// next one, whichever kind it is.
+            /// The fights with this enemy that are unlike the others come seldom, and then perhaps to somebody who is nearly beaten. And how hard the hits land is luck, so the
+            /// longest fights can also come one after the other: the chance to fall in one of the next ones, whichever kind each of them is, when that has settled.
             /// </summary>
             public double EveryKind(IReadOnlyList<FightShape> fights)
             {
@@ -208,19 +210,29 @@ namespace Pachari.Game
                 {
                     int guarded = 0;
                     for (int i = 0; i < fight.Guarded.Length; i++) if (fight.Guarded[i]) guarded = guarded * 31 + i + 1;
-                    var key = ((int)Math.Round(fight.Seconds * 10), fight.Heals.Length > 0 ? 1 + (int)fight.Heals[0].at : 0, guarded);
+                    var key = (kit.BlowsIn(fight), fight.Heals.Length > 0 ? 1 + (int)fight.Heals[0].at : 0, guarded);
                     kinds[key] = kinds.TryGetValue(key, out var had) ? (had.fight, had.count + 1) : (fight, 1);
                 }
-                var standing = Chances.Take();
+                Chances standing = Chances.Take(), after = Chances.Take();
                 standing.CopyFrom(start);
-                double falls = 0;
-                foreach (var (fight, count) in kinds.Values)
+                double falls = 0, before = -1;
+                for (int i = 0; i < (kinds.Count > 1 ? InARow : 1) && Math.Abs(falls - before) > .02 * falls; i++)
                 {
-                    start.Clear();
-                    start.CopyFrom(standing);
-                    falls += Fight(fight, out _) * count / fights.Count;
+                    (before, falls) = (i < 4 ? -1 : falls, 0);
+                    after.Clear();
+                    foreach (var (fight, count) in kinds.Values)
+                    {
+                        start.Clear();
+                        start.CopyFrom(standing);
+                        double part = count / (double)fights.Count, fell = Fight(fight, out _);
+                        falls += fell * part;
+                        after.AddAll(start, part * (1 - fell));
+                    }
+                    after.Settle(out _);
+                    (standing, after) = (after, standing);
                 }
                 standing.GiveBack();
+                after.GiveBack();
                 return falls;
             }
 
@@ -439,6 +451,19 @@ namespace Pachari.Game
             {
                 if (least < From[wait]) From[wait] = least;
                 if (most > To[wait]) To[wait] = most;
+            }
+
+            public void AddAll(Chances other, double part)
+            {
+                if (part <= 0 || other.IsEmpty) return;
+                IsEmpty = false;
+                for (int w = 0; w < Waits; w++)
+                {
+                    if (other.To[w] < 0) continue;
+                    Reach(w, other.From[w], other.To[w]);
+                    double[] row = Of[w], more = other.Of[w];
+                    for (int h = other.From[w]; h <= other.To[w]; h++) row[h] += more[h] * part;
+                }
             }
 
             public void CopyFrom(Chances other)

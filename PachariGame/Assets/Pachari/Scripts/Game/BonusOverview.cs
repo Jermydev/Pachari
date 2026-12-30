@@ -54,7 +54,7 @@ namespace Pachari.Game
                     var item = database.FindItem(session.Equipment.GetItemId(owner, slot));
                     if (item == null || !item.Fits(owner, slot)) continue;
                     foreach (var part in GearPerks.Of(item))
-                        if (!fight || part.perk != GearPerk.Yield) Add(part.perk, item.DisplayName, part.amount);
+                        if (!fight || part.perk is not (GearPerk.Yield or GearPerk.Xp)) Add(part.perk, item.DisplayName, part.amount);
                 }
             }
             Worn(skillId);
@@ -68,7 +68,6 @@ namespace Pachari.Game
             }
             if (style && session.Combat.SetFor(skillId) is { } armour)
             {
-                Add(GearPerk.Xp, $"{armour.Name} set", armour.XpPercent);
                 Add(GearPerk.Speed, $"{armour.Name} set", armour.SpeedPercent);
                 Add(GearPerk.Damage, $"{armour.Name} set", armour.DamagePercent);
             }

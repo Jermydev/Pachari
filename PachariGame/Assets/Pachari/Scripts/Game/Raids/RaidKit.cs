@@ -26,18 +26,23 @@ namespace Pachari.Game
         private static int Level(int level) => Math.Clamp(level, XpTable.MinLevel, XpTable.MaxLevel);
 
         /// <summary>
-        /// For the others in a raid: with the best arrows this player really has, or with none, and then they do half the damage. The kind in the slot is
-        /// not enough to know, for it can be used up and another one goes on.
+        /// For the others in a raid: with the best arrows and the best runes of the element this player really has, or with none, and then they do half the damage. The kind in the
+        /// slot is not enough to know, for it can be used up and another one goes on.
         /// </summary>
         public static RaidKit Of(GameSession session)
         {
             var kit = Of(session.Skills, session.Equipment);
-            string slot = $"ranged/{(int)EquipmentSlot.Ammo}/";
-            kit.worn.RemoveAll(w => w.StartsWith(slot, StringComparison.Ordinal));
-            if (session.Combat.BestArrows is { } arrows) kit.worn.Add(slot + arrows.Id);
+            foreach (string style in new[] { "ranged", "magic" })
+            {
+                string slot = AmmoLine(style, "");
+                kit.worn.RemoveAll(w => w.StartsWith(slot, StringComparison.Ordinal));
+                if (session.Combat.BestAmmo(style) is { } best) kit.worn.Add(slot + best.Id);
+            }
             kit.worn.Sort(StringComparer.Ordinal);
             return kit;
         }
+
+        internal static string AmmoLine(string style, string id) => $"{style}/{(int)EquipmentSlot.Ammo}/{id}";
 
         /// <summary>The same with the arrows in the slot, as if there were enough of them.</summary>
         public static RaidKit Of(PlayerSkills skills, EquipmentLoadout equipment)
@@ -70,6 +75,7 @@ namespace Pachari.Game
                 var parts = line?.Split('/');
                 if (parts == null || parts.Length != 3 || !int.TryParse(parts[1], out int slot) || !Enum.IsDefined(typeof(EquipmentSlot), slot)) continue;
                 var item = database.FindItem(parts[2]);
+                if (item is { IsRune: true }) { bank.Set(item.Id, 1); continue; } // runes are not worn, and there can be some of several elements
                 if (item == null || !gear.Restore(parts[0], (EquipmentSlot)slot, item.Id, database, combat.WornLevel(parts[0], item))) continue;
                 if (item.IsAmmo) bank.Set(item.Id, 1); // loaded, as far as the calculation goes
             }

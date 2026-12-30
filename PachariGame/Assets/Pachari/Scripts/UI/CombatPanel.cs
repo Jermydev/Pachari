@@ -81,7 +81,8 @@ namespace Pachari.UI
         private bool refreshQueued;
         private CombatEnemyDefinition shownDetailsEnemy;
         private SecondForm shownDetailsForm;
-        private Label enemyAttackStat;
+        private Label enemyAttackStat, hitChanceStat;
+        private int shownXp;
         private BarrierBar healthBar;
         public event System.Action<ItemDefinition> ItemClicked;
         public event System.Action ItemHoverEnded;
@@ -551,11 +552,12 @@ namespace Pachari.UI
             if (enemy != null && enemy == shownDetailsEnemy && ShownForm == shownDetailsForm && enemyAttackStat != null)
             {
                 enemyAttackStat.text = AttackStatText(enemy);
-                return;
+                if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
+                if (combat.XpOf(enemy, combat.ActiveSkillId) == shownXp) return; // else a level was won, and it pays less now
             }
             shownDetailsEnemy = enemy;
             shownDetailsForm = ShownForm;
-            enemyAttackStat = null;
+            enemyAttackStat = hitChanceStat = null;
             enemyStatRows.Clear();
             enemyDropRows.Clear();
             if (enemy == null) return;
@@ -563,14 +565,21 @@ namespace Pachari.UI
             enemyAttackStat = AddEnemyStat("Hits you for", AttackStatText(enemy), "attack");
             AddEnemyStat("Armor", enemy.Armour.ToString(), "quiet");
             AddEnemyStat("Magic ward", enemy.MagicWard.ToString(), "quiet");
-            AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.WeakTo)} {WeakSpots.WhyOf(enemy.Id)}".Trim();
+            AddEnemyStat("Weak to", MonsterBook.WeaknessText(enemy), "weak").parent.tooltip = $"{DamageWords.WeakTo(enemy.Spot)} {enemy.Spot.Why}".Trim();
+            if (enemy.Spot.CanBeMissed)
+            {
+                AddEnemyStat("Wrong", MonsterBook.WrongText(enemy), "wrong").parent.tooltip = $"{DamageWords.DodgeAndWrong(enemy.Spot)} {enemy.Spot.WhyWrong}".Trim();
+                hitChanceStat = AddEnemyStat("You hit", HitChanceText(enemy), "chance");
+            }
             foreach (var move in shownDetailsForm?.Moves ?? BossMoves.Of(enemy.Id))
             {
                 var row = AddEnemyStat("Boss move", move.Name, "move").parent;
                 row.tooltip = $"{move.Name}: {move.Text}";
                 if (Signs.Of(move) is { } sign) row.Insert(1, Signs.Picture(sign, "combat-stat-row__sign"));
             }
-            AddEnemyStat("XP a win", enemy.ExperienceReward.ToString("N0"), "xp");
+            AddEnemyStat("XP a win", (shownXp = combat.XpOf(enemy, combat.ActiveSkillId)).ToString("N0"), "xp");
+            if (combat.XpLeft(enemy, combat.ActiveSkillId) < 1)
+                AddEnemyStat("Low level", "less XP", "low").parent.tooltip = "This enemy is far below your level, so it gives less XP. Its gold and its loot stay the same.";
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));
@@ -582,6 +591,8 @@ namespace Pachari.UI
             none.AddToClassList("combat-panel-caption");
             enemyDropRows.Add(none);
         }
+
+        private string HitChanceText(CombatEnemyDefinition enemy) => $"{combat.HitChance(enemy, combat.ActiveSkillId)}%";
 
         private Label AddEnemyStat(string name, string value, string kind)
         {

@@ -52,7 +52,7 @@ namespace Pachari.Game
             if (buying || !Inventory.Marks.IsAutoSell(itemId) || Inventory.IsLocked(itemId)) return false;
             var item = skillDatabase?.FindItem(itemId);
             if (item == null || item.BaseValue <= 0) return false;
-            return !Equipment.Wears(itemId);
+            return !Equipment.Wears(itemId) && !IsInUse(itemId);
         }
 
         internal bool IsQuestTarget(string itemId) => Quests.Wants(itemId);

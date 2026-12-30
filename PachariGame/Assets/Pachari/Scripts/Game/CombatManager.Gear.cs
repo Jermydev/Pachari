@@ -25,8 +25,8 @@ namespace Pachari.Game
             : judge = new CombatEnemyDefinition("armour_judge", "", level, 1000000, 20000, 10, 10, CombatDamageType.Neutral, 3, 0, null, null, false);
 
         /// <summary>
-        /// How good these four pieces (helmet, chest, legs, boots) are together, with the bonus of a set: the XP a fighter makes, by the
-        /// damage they do, times the root of how little gets through to them. Only for comparing.
+        /// How good these four pieces (helmet, chest, legs, boots) are together, with the bonus of a set: the
+        /// damage a fighter does, by the root of what gets through to them. Only for comparing.
         /// </summary>
         internal double OutfitWorth(string styleId, IReadOnlyList<ItemDefinition> armour)
         {
@@ -39,9 +39,9 @@ namespace Pachari.Game
                 if (armour[i] != null) worn.Restore(style, ArmourSlots[i], armour[i].Id, database, XpTable.MaxLevel);
             var enemy = JudgeFor(StyleLevel(style));
             var fighter = new CombatManager(skills, inventory, worn, database) { ActiveSkillId = style, CurrentEnemy = enemy };
-            double xp = fighter.PlayerDamage() / fighter.PlayerAttackInterval * fighter.LuckyHitsOnAverage(style) * (100 + fighter.CombatXpBonusPercent);
+            double done = fighter.PlayerDamage() / fighter.PlayerAttackInterval * fighter.LuckyHitsOnAverage(style);
             double hurt = fighter.IncomingDamage() * (1 - (fighter.BlockChancePercent + fighter.EvasionPercent) / 100.0) / (1 + fighter.MaximumBarrier / (double)fighter.PlayerMaximumHealth);
-            return xp / Math.Sqrt(hurt) / (1 + fighter.CrushingChance(enemy, style));
+            return done / Math.Sqrt(hurt) / (1 + fighter.CrushingChance(enemy, style));
         }
 
         /// <summary>The whole set that is worn, when it is worth more than this one piece would be: a set gives its bonus only with all four. Else null.</summary>

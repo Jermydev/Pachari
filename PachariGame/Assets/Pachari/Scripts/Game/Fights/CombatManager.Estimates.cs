@@ -19,7 +19,7 @@ namespace Pachari.Game
             get
             {
                 if (!IsActive || CurrentEnemy == null) return double.PositiveInfinity;
-                var fight = (CurrentEnemy, activeDungeon, ActiveSkillId, playerHealth, assumesArrows, assumedArrows, elsewhere);
+                var fight = (CurrentEnemy, activeDungeon, ActiveSkillId, playerHealth, assumesAmmo, assumedAmmo, elsewhere);
                 if (readsAtOnce && fallAtOnce is { } known && fight.Equals(fallFor)) return known;
                 double crushes = CrushesPerHour(CurrentEnemy, ActiveSkillId, activeDungeon);
                 double byPotions = SecondsWithAllThere(playerHealth);
@@ -48,18 +48,18 @@ namespace Pachari.Game
         /// <summary>How long the potions and the arrows of now last, for the fight itself and for the list of enemies.</summary>
         private double SecondsWithAllThere(int health)
         {
-            if (ActiveSkillId != "ranged" || OldArrowRule && AmmoInUse == null) return SecondsByPotions(health);
-            // One kind of arrows after the other, and then makeshift ones. The potions that are left when a kind is gone have to do for the longer fights without it.
+            if (!UsesAmmo(ActiveSkillId) || IsOldRule(ActiveSkillId) && AmmoInUse == null) return SecondsByPotions(health);
+            // One kind of arrows or runes after the other, and then makeshift ones. The potions that are left when a kind is gone have to do for the longer fights without it.
             double seconds = 0, left = 1;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(ActiveSkillId))
             {
-                double shooting = SecondsWith(kind, count), byPotions = WithArrows(kind, () => SecondsByPotions(health));
+                double shooting = SecondsWith(kind, count), byPotions = WithAmmo(kind, () => SecondsByPotions(health));
                 if (shooting >= System.Math.Min(left * byPotions, HeldSeconds - seconds)) return seconds + left * byPotions;
                 seconds += shooting;
                 left -= shooting / byPotions;
                 health = PlayerMaximumHealth;
             }
-            return seconds + left * WithArrows(null, () => SecondsByPotions(health));
+            return seconds + left * WithAmmo(null, () => SecondsByPotions(health));
         }
 
         // The same without crushing blows.
@@ -108,13 +108,13 @@ namespace Pachari.Game
             get
             {
                 if (CanBeCrushedHere) return CrushingText;
-                bool makeshift = IsActive && IsMakeshift(ActiveSkillId); // then the first thing that is missing are arrows
+                bool makeshift = IsActive && IsMakeshift(ActiveSkillId); // then the first thing that is missing are arrows or runes
                 if (!makeshift && PotionTooWeak) return TooWeakNow();
                 double seconds = EstimatedSecondsToFall;
                 if (seconds >= NotLong && activeDungeon == null && IsTooHurtFor(CurrentEnemy, ActiveSkillId)) return HurtText;
                 string guard = GuardAdvice(ActiveSkillId, CurrentEnemy);
-                if (makeshift) return $"{MakeshiftText} {WhatIsWrong(seconds, TooStrongNow, guard)}".TrimEnd();
-                if (IsActive && activeDungeon != null && ActiveSkillId == "ranged" && !OldArrowRule && RunArrows(activeDungeon, "ranged", true) == null) return $"Your {AmmoWord} will not last for this run. {ThenHalf}";
+                if (makeshift) return $"{MakeshiftText(ActiveSkillId)} {WhatIsWrong(seconds, TooStrongNow, guard)}".TrimEnd();
+                if (IsActive && activeDungeon != null && UsesAmmo(ActiveSkillId) && !IsOldRule(ActiveSkillId) && RunAmmo(activeDungeon, ActiveSkillId, true) == null) return $"Your {AmmoWord(ActiveSkillId)} will not last for this run. {ThenHalf}";
                 bool old = seconds < AWhile && NextPotion == null && (activeDungeon != null ? IsLostByOldArmour(activeDungeon, ActiveSkillId) : IsLostByOldArmour(CurrentEnemy, ActiveSkillId));
                 return WhatIsWrong(seconds, TooStrongNow, guard, old);
             }
@@ -141,7 +141,7 @@ namespace Pachari.Game
             return (skillId == "defence" ? pace.defence : skillId == ActiveSkillId ? pace.style : 0) / pace.wins;
         }
 
-        private (DungeonDefinition dungeon, string style, int hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;
+        private (DungeonDefinition dungeon, string style, (int, int) hit, float every, int evasion, int specials, int level, int bonus, int defenceBonus, bool rule, Stance stance) paceFor;
         private (int wins, double seconds, double style, double defence) pace;
 
         /// <summary>Wins, seconds and XP of what repeats here: one enemy in an area, a whole run in a dungeon, or its boss alone would promise far too much.</summary>
@@ -154,7 +154,7 @@ namespace Pachari.Game
                 try
                 {
                     CurrentEnemy = activeDungeon.Waves[0].Enemy;
-                    var key = (activeDungeon, ActiveSkillId, PlayerDamage(), LastingAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
+                    var key = (activeDungeon, ActiveSkillId, (PlayerDamage(), HitChance(CurrentEnemy, ActiveSkillId)), LastingAttackInterval, EvasionPercent, Specials.Version, skills.GetLevel(ActiveSkillId), CombatXpBonusPercent, CombatXpBonusFor("defence"),
                         Biting(BossRules.Of(activeDungeon), ActiveSkillId) != null, StanceOf(ActiveSkillId));
                     if (key.Equals(paceFor)) return pace;
                     paceFor = key;

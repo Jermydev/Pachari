@@ -119,6 +119,7 @@ namespace Pachari.Online
                     Wear(style, slot, i => i.CombatGuard + i.CombatPower);
             }
             Wear("ranged", EquipmentSlot.Ammo, i => 1 + i.AmmoDamagePercent); // stone ones add nothing, but a bow needs them
+            foreach (var runes in database.GearFor("magic", EquipmentSlot.Ammo).Where(i => i.RequiredSkillLevel <= level)) session.Inventory.Set(runes.Id, 1_000_000);
             Wear("defence", EquipmentSlot.Tool, i => Shields.WorthOf(i));
             Wear("combat", EquipmentSlot.Charm, i => i.CombatPower);
             foreach (string style in RaidFighter.Styles) GearPath.KeepWholeSet(session, database, style, craftable);

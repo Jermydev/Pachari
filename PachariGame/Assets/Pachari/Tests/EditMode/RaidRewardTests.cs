@@ -28,8 +28,9 @@ namespace Pachari.Tests
                 b.GearIds.Select(id => database.FindItem(id)).Select(i => $"{i.Id}:{i.CombatPower}:{i.CombatGuard}"))));
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
-            // Whoever switches the mauls on after a version went out without them raises the number as well.
-            Assert.AreEqual((18, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            // Whoever switches the mauls or the enemies that dodge on after a version went out without them raises the number as well.
+            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 313992746u : 3950053228u : NewMauls.IsOn ? 742241215u : 1777080073u;
+            Assert.AreEqual((19, now), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
@@ -51,6 +52,7 @@ namespace Pachari.Tests
             var records = (Dictionary<string, long>)typeof(CombatManager).GetField("Records", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session.Combat);
             foreach (var enemy in db.CombatAreas.SelectMany(a => a.Enemies)) records[enemy.Id] = 99;
             foreach (var dungeon in db.Dungeons) records[dungeon.Id] = 99;
+            // Below the summit, and with what the enemies there pay at their own level.
             double xp = 0, gold = 0;
             foreach (string style in RaidFighter.Styles)
             {
@@ -59,14 +61,15 @@ namespace Pachari.Tests
                     foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
                     {
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
-                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
+                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0) / session.Combat.XpLeft(enemy, style));
                         bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));
                     }
                 xp += bestXp / 3;
                 gold += bestGold / 3;
             }
             const double hours = 13 / 60.0;
-            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 2.4), $"{xp:0} XP an hour in the best area");
+            // Two to three times. It was as much when gear gave XP: that bonus came on top of the area and of the raid.
+            Assert.That(boss.Xp / (xp * hours), Is.InRange(1.6, 3.1), $"{xp:0} XP an hour in the best area");
             Assert.That(boss.Gold / (gold * hours), Is.InRange(1.6, 2.4), $"{gold:0} gold an hour in the best area");
             Assert.That(RaidCatalog.GiantGold(boss.Level) / (gold * RaidCatalog.GiantHours), Is.InRange(.75, 2), "the giant's gold against the same hours in the best area");
         }
@@ -99,8 +102,10 @@ namespace Pachari.Tests
             double Dps(string style)
             {
                 var me = new RaidFighter(session, db, boss, 1, style, new System.Random(1));
-                for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(boss.Foe(0, boss.Level), 1, 0));
-                return me.Damage;
+                var foe = boss.Foe(0, boss.Level);
+                for (int i = 0; i < 5000; i++) me.Tick(2, new RaidMoment(foe, 1, 0));
+                // A maul and a greatsword do not hit with the same kind of damage: only the gear is compared here.
+                return me.Damage / (session.Combat.HitChance(foe, style) * (100.0 + session.Combat.WeakBonus(foe, style)));
             }
             var strong = boss.With(boss.HealthPerPlayer, 300).Foe(0, boss.Level); // big blows, so that rounding does not count
             double Taken(string style) => session.Combat.IncomingDamageFrom(strong, style);

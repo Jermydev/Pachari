@@ -214,7 +214,7 @@ namespace Pachari.Tests
                     if (slot != EquipmentSlot.Potion && slot != EquipmentSlot.Ammo)
                         pieces.AddRange(database.AllItems.Where(i => i.IsEquipment && i.Fits(owner, slot)).OrderBy(i => i.Id, StringComparer.Ordinal).Take(2));
             foreach (var item in pieces) if (session.Inventory.CanAdd(item.Id)) session.Inventory.Add(item.Id, 1);
-            session.Combat.TookBow = null; // the arrows of the first bow are a gift (ArrowTests) and would count here
+            session.Combat.TookWeapon = null; // the arrows of the first bow and the runes of the first staff are a gift (ArrowTests, RuneTests) and would count here
             var owned = Owned(session);
             for (int round = 0; round < 400; round++)
             {

@@ -109,7 +109,7 @@ namespace Pachari.Tests
         [Test] public void TheArmourIsNamedAlsoWhenANormalBlowEndedIt() => Cases.Run(this);
         private void TheArmourIsNamedAlsoWhenANormalBlowEndedIt([ValueSource(nameof(Styles))] string style)
         {
-            for (int seed = 0; seed < 60; seed++)
+            for (int seed = 0; seed < 400; seed++)
             {
                 var session = Bare(20, style);
                 session.Equipment.Unequip("combat", EquipmentSlot.Potion, session.Inventory);

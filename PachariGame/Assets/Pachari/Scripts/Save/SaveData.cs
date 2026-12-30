@@ -10,7 +10,7 @@ namespace Pachari.Save
         /// Raise this with every release that adds or changes something here. An older game then leaves the save alone
         /// (SaveSystem.NeedsNewerGame) instead of dropping what it does not know.
         /// </summary>
-        public const int CurrentVersion = 35;
+        public const int CurrentVersion = 36;
         public int version = CurrentVersion;
         public string profileName;
         // A random name for this profile that never changes, so others can tell it from the player's other profiles.
@@ -148,12 +148,16 @@ namespace Pachari.Save
         public string arrowPoints, element;
         /// <summary>The player was told about the kinds of damage (false in older saves).</summary>
         public bool damageTypesTold;
+        /// <summary>The player was told that enemies dodge (false in older saves, and as long as they do not).</summary>
+        public bool dodgeTold;
         /// <summary>The game that wrote this knew that a bow without arrows does half the damage. False in older saves: the time away from then is paid by the old rule, and the player is told.</summary>
         public bool arrowRuleTold;
-        /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Arrows).</summary>
+        /// <summary>The first bow or crossbow came with its arrows (false in older saves, but see GameSession.Ammo).</summary>
         public bool firstArrowsGiven;
         /// <summary>Arrows are counted one for each shot here. False in older saves, where one was as good as ten: loading makes ten of each (see ArrowCount).</summary>
         public bool arrowsAreShots;
+        /// <summary>The same two marks for the runes of a mage, which came one version later: a save can know the arrows and not the runes.</summary>
+        public bool runeRuleTold, firstRunesGiven;
         // The player does not want other health potions drunk when the kind in the slot runs out. Unset in older saves: they are.
         public bool onlyWornPotion;
         // What the dungeon runs that go on now have brought so far. Empty in older saves: it counts from then on.

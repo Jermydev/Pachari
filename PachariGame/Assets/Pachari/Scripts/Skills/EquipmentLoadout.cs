@@ -8,7 +8,7 @@ namespace Pachari.Skills
     public sealed class SmithingArmourSet
     {
         public readonly string Name;
-        public readonly int Guard, DamagePercent, SpeedPercent, XpPercent;
+        public readonly int Guard, DamagePercent, SpeedPercent;
         public readonly string Effect;
         private readonly string[] itemIds;
         public readonly string Style;
@@ -18,20 +18,20 @@ namespace Pachari.Skills
 
         static SmithingArmourSet()
         {
-            // Every set from level 40 up is worth more than the one before: about 3, 5, 7, 9, 11, 13 and 16% more XP an hour.
+            // Every set from level 40 up is worth more than the one before (SetsGetBetter in GearWithoutXpTests).
             Register(new SmithingArmourSet("Fox", "+3% damage", damage: 3, style: "ranged"));
-            Register(new SmithingArmourSet("Bear", "+2 defense, +4% damage, +3% combat XP", guard: 2, damage: 4, xp: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Bear", "+2 defense, +6% damage", guard: 2, damage: 6, style: "ranged"));
             Register(new SmithingArmourSet("Eagle", "+6% damage, 3% faster attacks", damage: 6, speed: 3, style: "ranged"));
             Register(new SmithingArmourSet("Moose", "+3 defense, +10% damage", guard: 3, damage: 10, style: "ranged"));
-            Register(new SmithingArmourSet("Wyvern", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "ranged"));
+            Register(new SmithingArmourSet("Wyvern", "+11% damage", damage: 11, style: "ranged"));
             Register(new SmithingArmourSet("Phoenix", "+10% damage, 3% faster attacks", damage: 10, speed: 3, style: "ranged"));
             Register(new SmithingArmourSet("Thunderbird", "+12% damage, 4% faster attacks", damage: 12, speed: 4, style: "ranged"));
 
             Register(new SmithingArmourSet("Frostlace", "+3% damage", damage: 3, style: "magic"));
-            Register(new SmithingArmourSet("Moonweave", "+1% damage, +4% combat XP", damage: 1, xp: 4, style: "magic"));
+            Register(new SmithingArmourSet("Moonweave", "+4% damage", damage: 4, style: "magic"));
             Register(new SmithingArmourSet("Stormweave", "+7% damage", damage: 7, style: "magic"));
             Register(new SmithingArmourSet("Spidersilk", "+2 defense, +6% damage, 3% faster attacks", guard: 2, damage: 6, speed: 3, style: "magic"));
-            Register(new SmithingArmourSet("Voidweave", "+8% damage, +3% combat XP", damage: 8, xp: 3, style: "magic"));
+            Register(new SmithingArmourSet("Voidweave", "+11% damage", damage: 11, style: "magic"));
             Register(new SmithingArmourSet("Starsilk", "+13% damage, 3% faster attacks", damage: 13, speed: 3, style: "magic"));
             Register(new SmithingArmourSet("Worldweave", "+16% damage, 4% faster attacks", damage: 16, speed: 4, style: "magic"));
 
@@ -39,19 +39,18 @@ namespace Pachari.Skills
             Register(new SmithingArmourSet("Obsidian", "+3 defense, +5% damage", guard: 3, damage: 5));
             Register(new SmithingArmourSet("Bloodstone", "+7% damage", damage: 7));
             Register(new SmithingArmourSet("Cobalt", "+6% damage, 3% faster attacks", damage: 6, speed: 3));
-            Register(new SmithingArmourSet("Starmetal", "+2 defense, +6% damage, +5% combat XP", guard: 2, damage: 6, xp: 5));
+            Register(new SmithingArmourSet("Starmetal", "+2 defense, +11% damage", guard: 2, damage: 11));
             Register(new SmithingArmourSet("Aetherite", "+2 defense, +13% damage", guard: 2, damage: 13));
             Register(new SmithingArmourSet("Worldheart", "+3 defense, +16% damage", guard: 3, damage: 16));
         }
 
-        private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, int xp = 0, string style = "melee")
+        private SmithingArmourSet(string name, string effect, int guard = 0, int damage = 0, int speed = 0, string style = "melee")
         {
             Name = Pachari.Game.ShownNames.Of(name); // shown; the item ids below come from the old word
             Effect = effect;
             Guard = guard;
             DamagePercent = damage;
             SpeedPercent = speed;
-            XpPercent = xp;
             Style = style;
             string prefix = name.ToLowerInvariant();
             string[] suffixes = style switch
@@ -229,12 +228,13 @@ namespace Pachari.Skills
             if (database == null || string.IsNullOrEmpty(skillId)) return default;
             if (bonusCache.TryGetValue(skillId, out var cached)) return cached;
             (int xp, int speed, int yield) total = default;
+            bool fight = CombatSkills.Contains(skillId) || skillId == "combat"; // no gear gives XP there, not even the rings for any skill
             foreach (var slot in Slots)
             {
                 if (skillId == "defence" && ItemDefinition.IsBodyArmour(slot)) continue;
                 var item = database.FindItem(GetItemId(skillId, slot));
                 if (item == null || !item.Fits(skillId, slot)) continue;
-                total.xp += item.SkillXpBonusPercent;
+                if (!fight) total.xp += item.SkillXpBonusPercent;
                 total.speed += item.ActionSpeedBonusPercent;
                 total.yield += item.YieldBonusPercent;
             }

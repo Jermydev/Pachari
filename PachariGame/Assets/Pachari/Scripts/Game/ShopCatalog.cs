@@ -78,10 +78,11 @@ namespace Pachari.Game
                 }
             }
 
-            // The first arrows and bolts, for whoever can't make them yet. Better kinds are only made.
-            foreach (var ammo in database.GearFor("ranged", EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.RequiredSkillLevel <= 1 && i.BaseValue > 0))
-                offers.Add(new ShopOffer(ammo, AmmoPackSize, (int)ammo.ValueOf(AmmoPackSize) * AmmoPriceFactor, AmmoCategory,
-                    $"{AmmoPackSize} {(ammo.IsBoltAmmo ? "bolts" : "arrows")} · every shot takes one", "ranged"));
+            // The first arrows, bolts and runes, for whoever can't make them yet. Better kinds are only made.
+            foreach (string style in new[] { "ranged", "magic" })
+                foreach (var ammo in database.GearFor(style, EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.RequiredSkillLevel <= 1 && i.BaseValue > 0))
+                    offers.Add(new ShopOffer(ammo, AmmoPackSize, (int)ammo.ValueOf(AmmoPackSize) * AmmoPriceFactor, ammo.IsRune ? AmmoWords.ShopCategory : AmmoCategory,
+                        $"{AmmoPackSize} {(ammo.IsRune ? "runes" : AmmoWords.Of(ammo))} · {AmmoWords.TakesOne(ammo)}", style));
 
             var seedIds = new HashSet<string>(StringComparer.Ordinal);
             var farming = database.Get("farming");

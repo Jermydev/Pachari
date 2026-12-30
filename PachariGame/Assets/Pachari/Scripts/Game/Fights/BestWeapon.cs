@@ -7,7 +7,7 @@ using Pachari.Skills;
 namespace Pachari.Game
 {
     /// <summary>
-    /// "Take my best" on the enemy page: the weapon from the bank or the hands, with the points or the element, that does the most damage to these enemies.
+    /// "Take my best" on the enemy page: the weapon from the bank or the hands, with the points or the element, that does the most damage to these enemies. Only an element the player has runes for.
     /// The player asks for it; nothing here happens by itself. Armour, arrows and everything else stay as they are.
     /// </summary>
     public sealed class BestWeapon
@@ -21,7 +21,7 @@ namespace Pachari.Game
         public bool NewWeapon { get; private set; }
         public bool NewType { get; private set; }
         public bool IsWorn => !NewWeapon && !NewType;
-        private bool usesPoints;
+        private bool usesChoice;
 
         /// <summary>The best against one enemy.</summary>
         public static BestWeapon For(GameSession session, SkillDatabase database, string style, CombatEnemyDefinition enemy) =>
@@ -36,11 +36,14 @@ namespace Pachari.Game
             var combat = session.Combat;
             var kit = RaidKit.Of(session.Skills, session.Equipment);
             string hand = $"{style}/{(int)EquipmentSlot.Tool}/";
-            string ammo = $"ranged/{(int)EquipmentSlot.Ammo}/";
+            string ammo = RaidKit.AmmoLine("ranged", "");
             kit.worn.RemoveAll(w => w.StartsWith(hand, StringComparison.Ordinal) || w.StartsWith(ammo, StringComparison.Ordinal));
             var worn = database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool));
             var types = style == "melee" ? null : DamageTypes.Of(style);
             var mine = style == "magic" ? combat.Element : combat.ArrowPoints;
+            // The best runes of every element, so that each is judged by what it really does. Without any the element makes no difference.
+            var runes = style != "magic" ? new List<ItemDefinition>() : types.Select(combat.BestRune).Where(r => r != null).ToList();
+            kit.worn.AddRange(runes.Select(r => RaidKit.AmmoLine("magic", r.Id)));
 
             BestWeapon best = null;
             double soonest = double.MaxValue;
@@ -57,11 +60,11 @@ namespace Pachari.Game
                 foreach (var type in types == null ? new[] { weapon.HitType() } : types.OrderByDescending(t => t == mine).ToArray())
                 {
                     trial.TakeType(type);
-                    if (trial.DamageTypeOf(style) != type) continue; // no arrows: points do nothing
+                    if (trial.DamageTypeOf(style) != type && (style != "magic" || runes.Count > 0)) continue; // no arrows: points do nothing
                     double seconds = foes.Sum(f => f.count * Seconds(trial, style, f.foe, dungeon));
                     if (best != null && seconds * Worth >= soonest) continue;
                     soonest = seconds;
-                    best = new BestWeapon { Weapon = weapon, Type = type, NewWeapon = weapon != worn, NewType = types != null && type != mine && (style != "ranged" || trial.UsesPoints), usesPoints = trial.UsesPoints };
+                    best = new BestWeapon { Weapon = weapon, Type = type, NewWeapon = weapon != worn, NewType = types != null && type != mine && trial.UsesChoice(style), usesChoice = trial.UsesChoice(style) };
                 }
             }
             return best;
@@ -69,7 +72,7 @@ namespace Pachari.Game
 
         private static double Seconds(CombatManager trial, string style, CombatEnemyDefinition foe, DungeonDefinition dungeon)
         {
-            double hit = trial.RaidHit(foe, style) * trial.LuckyHitsOnAverage(style), every = trial.RaidHitSeconds(style);
+            double hit = trial.RaidHitOnAverage(foe, style) * trial.LuckyHitsOnAverage(style), every = trial.RaidHitSeconds(style);
             var rule = dungeon == null ? null : trial.RuleBiting(dungeon, foe, style);
             if (rule?.Cost == RuleCost.WeakHits) hit *= BossRules.HitShare;
             if (rule?.Cost == RuleCost.SlowHits) every *= BossRules.SlowTimes;
@@ -87,7 +90,7 @@ namespace Pachari.Game
             if (NewType) combat.ChooseType(Type);
             string what = style == "melee" ? $"your {Weapon.DisplayName}" : style == "magic"
                 ? NewWeapon ? $"your {Weapon.DisplayName} with {DamageWords.Of(Type)}" : DamageWords.Of(Type)
-                : !NewWeapon ? DamageWords.Tips(Type) : usesPoints ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : $"your {Weapon.DisplayName}";
+                : !NewWeapon ? DamageWords.Tips(Type) : usesChoice ? $"your {Weapon.DisplayName} with {DamageWords.Tips(Type)}" : $"your {Weapon.DisplayName}";
             bool noShield = !string.IsNullOrEmpty(shield) && string.IsNullOrEmpty(session.Equipment.GetItemId("defence", EquipmentSlot.Tool));
             return $"You take {what}. {(NewWeapon || style != "ranged" ? "It does" : "They do")} the most damage here.{(noShield ? " It needs both hands, so your shield is in your bank." : "")}";
         }

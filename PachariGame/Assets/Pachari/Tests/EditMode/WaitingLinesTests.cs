@@ -29,7 +29,8 @@ namespace Pachari.Tests
         {
             foreach (string kept in new[] { "risks", "losses", "forecasts", "shapes", "trials", "runNeeds", "bareRuns" })
                 ((IDictionary)typeof(CombatManager).GetField(kept, Hidden).GetValue(combat)).Clear();
-            typeof(CombatManager).GetField("paceFor", Hidden).SetValue(combat, default((DungeonDefinition, string, int, float, int, int, int, int, int, bool, Stance)));
+            var pace = typeof(CombatManager).GetField("paceFor", Hidden);
+            pace.SetValue(combat, Activator.CreateInstance(pace.FieldType));
             return combat.ReadAtOnce(read);
         }
 

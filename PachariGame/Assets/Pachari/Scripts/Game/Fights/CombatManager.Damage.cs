@@ -81,19 +81,19 @@ namespace Pachari.Game
             return penetration / (penetration + Mathf.Max(0f, guard));
         }
 
-        /// <summary>What one of the player's hits takes off the current enemy.</summary>
+        /// <summary>What one of the player's hits takes off the current enemy when it does not miss.</summary>
         public int PlayerDamage()
         {
             int level = skills.GetLevel(ActiveSkillId);
             int defence = ActiveSkillId == "magic" ? CurrentEnemy.MagicWard : CurrentEnemy.Armour;
             float damage = BaseDamage(level, WeaponPower, SupportPower) * ArmourMultiplier(defence, level);
-            damage *= ArrowFactor;
-            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f; // the wrong kind costs nothing
+            damage *= AmmoFactor;
+            damage *= 1f + WeakBonus(CurrentEnemy, ActiveSkillId) / 100f;
             if (Guarding) damage *= 1f - GuardRules.SofterPercent / 100f;
             if (UsingCrossbow) damage *= ItemDefinition.CrossbowDamageMultiplier;
             if (UsingWand) damage *= MageWeapons.WandDamage;
             if (UsingHeavyWeapon) damage *= ClassBalance.GreatswordDamage;
-            damage *= ActiveSkillId == "ranged" && OldArrowRule ? ClassBalance.OldArcher : ClassBalance.Damage(ActiveSkillId, level);
+            damage *= IsOldRule(ActiveSkillId) ? ClassBalance.Old(ActiveSkillId) : ClassBalance.Damage(ActiveSkillId, level);
             damage *= 1f + (WornSet?.DamagePercent ?? 0) / 100f;
             damage *= 1f + (GearSum(GearPerk.Damage) + (CurrentEnemy.IsBoss ? GearSum(GearPerk.BossDamage) : 0)) / 100f;
             damage *= 1f + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100f;
@@ -101,6 +101,19 @@ namespace Pachari.Game
             if (BitingRule?.Cost == RuleCost.WeakHits) damage *= (float)BossRules.HitShare;
             return Mathf.Max(1, Mathf.RoundToInt(damage));
         }
+
+        private HitSpread hitSpread;
+        /// <summary>The same for the hit that lands now, a little softer or harder (<see cref="HitSpread"/>).</summary>
+        private int NextHit() => Mathf.Max(1, Mathf.RoundToInt((float)(PlayerDamage() * (hitSpread ??= new HitSpread(() => Random.value)).Next())));
+
+        // For the next enemy. In a real fight the hits just go on.
+        private void SpreadHits()
+        {
+            if (unlucky) hitSpread = HitSpread.Worst();
+        }
+
+        /// <summary>What the last of the player's normal hits really took off.</summary>
+        public int LastHit { get; private set; }
 
         // A hit is a part that grows with the level, then flattens out, plus the gear's power times a weight that
         // keeps growing. So a high level on a stone weapon is weak, and the best weapon is worth far more than

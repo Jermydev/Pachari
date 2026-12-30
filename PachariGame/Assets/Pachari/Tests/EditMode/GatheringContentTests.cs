@@ -105,8 +105,7 @@ namespace Pachari.Tests
                 var necklace = made.Single(i => i.Id.EndsWith("_necklace"));
                 Assert.IsTrue(ring.IsForAnySkill && ring.SkillXpBonusPercent > 0, ring.DisplayName);
                 Assert.IsTrue(necklace.Fits("combat", Pachari.Items.EquipmentSlot.Charm), necklace.DisplayName);
-                Assert.IsTrue(necklace.CombatPower > 0 && necklace.CombatGuard > 0 && necklace.SkillXpBonusPercent > 0,
-                    necklace.DisplayName);
+                Assert.IsTrue(necklace.CombatPower > 0 && necklace.CombatGuard > 0, necklace.DisplayName);
                 Assert.IsNotNull(ring.Icon); Assert.IsNotNull(necklace.Icon);
             }
         }

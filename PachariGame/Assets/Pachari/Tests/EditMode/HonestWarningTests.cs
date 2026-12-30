@@ -30,6 +30,7 @@ namespace Pachari.Tests
             var slots = new[] { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
             for (int i = 0; i < 4; i++) Wear(style, slots[i], parts[i]);
             if (book != null) Wear("magic", EquipmentSlot.Book, book);
+            if (style == "magic") RaidSimulation.GiveRunes(session, database, level);
             if (arrows != null) { Wear("ranged", EquipmentSlot.Ammo, arrows); session.Inventory.Set(arrows, arrowCount); }
             if (potion != null) { session.Inventory.Set(potion, potions); Wear("combat", EquipmentSlot.Potion, potion); }
             return session;
@@ -141,7 +142,7 @@ namespace Pachari.Tests
             return session;
         }
         private const string Plate = "helmet chestplate leggings boots", Cloth = "hood robe leggings shoes";
-        private GameSession KnightAtTheRift() => Close("melee", 99, 66, "worldheart_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
+        private GameSession KnightAtTheRift() => Close("melee", 99, 66, "starmetal_sword", "worldheart_", Plate, "diamond_necklace", 1, shield: "worldheart_shield");
 
         private (string page, string list, FightSafety word) Told(GameSession session, string enemyId, string style)
         {
@@ -173,13 +174,13 @@ namespace Pachari.Tests
             Assert.Greater(falls, 1, "or he is no example any more");
         }
 
-        // With full health this mage holds out for good. With a tenth of it she always fell, but only after 28 enemies.
+        // With full health this mage holds out for good, and with a tenth of it as well: none of 200 fell in an hour. With a little less she always falls.
         [Test]
         public void TheHealthOfNowCountsForMoreThanTheFirstFights()
         {
             GameSession Mage(double share) => Close("magic", 60, 57, "redwood_wand", "frostlace_cloth_", Cloth, "sapphire_necklace", share);
             Assert.AreEqual(Holds, Told(Mage(1), "tide_guard", "magic"));
-            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText, FightSafety.Dangerous), Told(Mage(.1), "tide_guard", "magic"));
+            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText, FightSafety.Dangerous), Told(Mage(.07), "tide_guard", "magic"));
         }
 
         [Test]
@@ -201,7 +202,7 @@ namespace Pachari.Tests
             Assert.IsTrue(knight.Combat.StartAreaCombat(area, stalker, "melee"));
             long night = knight.Combat.PotionsForTime(potion, 9 * 3600);
             Assert.Greater(night, 0);
-            foreach (var (count, isNight) in new[] { (night + 1, true), (night * 9 / 10, false) })
+            foreach (var (count, isNight) in new[] { (night + 1, true), (night * 3 / 4, false) })
             {
                 knight.Inventory.Set(potion.Id, count);
                 knight.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99);

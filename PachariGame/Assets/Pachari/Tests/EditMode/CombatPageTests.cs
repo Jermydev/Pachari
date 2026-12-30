@@ -328,7 +328,7 @@ namespace Pachari.Tests
                             Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
                             string fight = session.Combat.SurvivalText;
                             // Nobody is told how long they hold out, so the fight says nothing then.
-                            bool holds = (fight.Length == 0 || fight == session.Combat.MakeshiftText) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
+                            bool holds = (fight.Length == 0 || fight == session.Combat.MakeshiftText(style)) && session.Combat.EstimatedSecondsToFall >= 9 * 3600;
                             session.Combat.Stop();
                             Assert.AreEqual(holds, word == FightSafety.Calm, $"{where}\nin the fight: {fight}");
                         }

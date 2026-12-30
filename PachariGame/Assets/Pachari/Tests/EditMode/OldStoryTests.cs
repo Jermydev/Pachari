@@ -95,12 +95,12 @@ namespace Pachari.Tests
         /// <summary>
         /// An older game leaves a save alone only when its version is higher than its own. So whoever changes what is saved, or the plan of
         /// the story, counts SaveData.CurrentVersion up and then writes the new numbers here.
-        /// The three switches stand here for the same reason. All three were published on, with save version 34 and online version 15. Whoever turns one off or adds goods from now on raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods. The last 34 here stays (NewAnimals.FirstSaveVersion).
+        /// The four switches stand here for the same reason. The first three were published on, with save version 34 and online version 15; the enemies that dodge were not published yet. Whoever turns one off or adds goods from now on raises both numbers in the same commit (SaveData.CurrentVersion, VersionSync.Current), because the published game does not know the new goods. The last 34 here stays (NewAnimals.FirstSaveVersion).
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldOrASwitchComesWithANewVersion() =>
-            Assert.AreEqual((35, 10, 194, animals: true, mauls: true, workGear: true, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
-                NewAnimals.InThisVersion, NewMauls.InThisVersion, NewWorkGear.InThisVersion, NewAnimals.FirstSaveVersion));
+            Assert.AreEqual((36, 10, 197, animals: true, mauls: true, workGear: true, dodge: false, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
+                NewAnimals.InThisVersion, NewMauls.InThisVersion, NewWorkGear.InThisVersion, EnemiesDodge.InThisVersion, NewAnimals.FirstSaveVersion));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>
         [Test]

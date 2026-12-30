@@ -135,6 +135,7 @@ namespace Pachari.UI
                 string weak = WeakText(dungeon, i);
                 waveRows[i].Name.text = onPhone ? $"Wave {i + 1}: {wave.Count} × {wave.Enemy.DisplayName}" : wave.Count > 1 ? $"{wave.Count} × {wave.Enemy.DisplayName}" : wave.Enemy.DisplayName;
                 waveRows[i].Info.text = $"Level {wave.Enemy.Level}{(onPhone ? ", " : "\n")}{wave.Enemy.MaximumHealth:N0} health for each of you" + (onPhone ? ", " + weak : "\n" + char.ToUpperInvariant(weak[0]) + weak.Substring(1));
+                waveRows[i].Root.tooltip = DamageWords.DodgeAndWrong(wave.Enemy.Spot);
             }
         }
 

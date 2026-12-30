@@ -170,12 +170,12 @@ namespace Pachari.Tests
             var (measured, _) = Small(6000);
             int hit = measured.Combat.PlayerDamage();
 
-            var (session, told) = Small(hit + hit / 3); // one hit leaves a quarter
+            var (session, told) = Small(hit + hit / 4); // one hit leaves a fifth, and never half
             Assert.IsTrue(Until(session.Combat, .1f, () => session.Combat.Form != null), "it was not her last blow");
             Assert.AreEqual(1, told.Count);
             Assert.That(session.Combat.EnemyHealth, Is.InRange(1, hit / 2));
 
-            (session, told) = Small(hit - 1);
+            (session, told) = Small(hit * 3 / 4); // also the softest hit ends it
             Assert.Less(session.Combat.EnemyMaximumHealth, hit + 3);
             Until(session.Combat, .1f, () => false);
             Assert.IsEmpty(told, "nobody is left who could change");

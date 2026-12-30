@@ -129,6 +129,7 @@ namespace Pachari.Game
             if (!data.armourByStyleTold && session.Combat.WearsAboveLevel) session.LoadNotes.Add(ArmourByStyleNote);
             if (!data.stancesTold && session.Skills.GetLevel("defence") >= GuardRules.ToldFrom) session.LoadNotes.Add(GuardRules.Note);
             if (!data.damageTypesTold && CombatSkills.Ids.Any(id => session.Skills.GetXp(id) > 0)) session.LoadNotes.Add(CombatManager.TypesNote);
+            if (EnemiesDodge.IsOn && !data.dodgeTold && CombatSkills.Ids.Any(id => session.Skills.GetXp(id) > 0)) session.LoadNotes.Add(CombatManager.DodgeNote);
             session.LoadNotes.AddRange(session.Combat.TidyHands());
             // A mark goes with the item when its name was replaced. Only the names of what was sold for good are dropped.
             List<string> MarkedNow(List<string> ids) => ids?.Select(ReplacedItems.NameNow)
@@ -170,7 +171,7 @@ namespace Pachari.Game
             session.SupplyOldJob(data, action, awaySeconds);
             if (action != null) session.Runner.TryResume(action, data.actionElapsed);
             // An area or dungeon fight carries on from where it stopped.
-            session.RestoreArrows(data);
+            session.RestoreAmmo(data);
             session.Combat.RestoreHealth(data);
             session.Combat.RestoreFight(data);
             session.RestoreComfort(data);
@@ -345,8 +346,11 @@ namespace Pachari.Game
             data.craftLevelsKnown = true;
             data.keptRecipes = Skills.KeptForTheSave.ToList();
             data.fightNumbersTold = data.armourByStyleTold = data.stancesTold = data.damageTypesTold = true;
+            data.dodgeTold = EnemiesDodge.IsOn;
             data.arrowRuleTold = !Combat.OldArrowRule; // as the crops: the time away of an older save is still owed until it has been counted
             data.firstArrowsGiven = firstArrowsGiven;
+            data.runeRuleTold = !Combat.OldRuneRule;
+            data.firstRunesGiven = firstRunesGiven;
             data.arrowsAreShots = true;
             foreach (var pair in Farming.YieldLeftover) if (pair.Value > 0) data.farmingYieldLeftover.Add(new ItemCountEntry { id = pair.Key, count = pair.Value });
             foreach (var quest in Quests.AllProgress) data.quests.Add(quest);

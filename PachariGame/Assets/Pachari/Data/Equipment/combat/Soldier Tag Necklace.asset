@@ -42,6 +42,8 @@ MonoBehaviour:
   autoPotionThresholdBonus: 2
   gearRarity: 1
   gearSetId: 
-  gearPerks: []
+  gearPerks:
+  - perk: 23
+    amount: 2
   chestLoot: []
   chestRolls: 1

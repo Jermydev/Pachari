@@ -212,6 +212,8 @@
 /* ===== Kinds of damage: the signs of an enemy, the choice under the gear, the six elements (CombatPanel.Types.cs) ===== */
 .damage-signs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 2px 0 4px 0; }
 .damage-sign { flex-shrink: 0; margin: 0 6px 5px 0; padding: 3px 9px; border-width: 1px; border-radius: 4px; border-color: rgb(116, 84, 48); background-color: rgba(18, 12, 8, 0.72); font-size: var(--text-16); -unity-font-style: bold; }
+.damage-sign--wrong { border-color: rgb(150, 70, 52); -unity-font-style: normal; }
+.damage-signs__word { flex-shrink: 0; align-self: center; margin: 0 7px 5px 0; padding: 0; font-size: var(--text-16); color: rgb(226, 212, 184); }
 .damage-sign--small { -unity-font-style: normal; }
 .damage-sign--pick:hover, .damage-sign--pick:focus { border-color: rgb(255, 236, 170); background-color: rgba(70, 48, 26, 0.9); }
 .damage-sign.damage-sign--mine { border-width: 2px; padding: 2px 8px; border-color: rgb(255, 206, 104); }
@@ -227,6 +229,7 @@
 .damage-type__elements > .button { width: 32%; margin: 0 0 3px 0; padding: 2px 2px; min-height: 30px; font-size: var(--text-15); border-width: 2px; border-color: rgba(116, 84, 48, 0.6); }
 .computer.text-140 .damage-type__elements > .button { font-size: var(--text-13); }
 .damage-type .button.damage-type__chosen { border-width: 2px; border-color: rgb(255, 206, 104); background-color: rgba(92, 62, 30, 0.95); -unity-font-style: bold; }
+.damage-type__elements > .button.damage-type__none { opacity: 0.72; }
 .damage-type__points > .button.damage-type__chosen { color: rgb(255, 232, 170); }
 /* Points have their picture above the words, elements before them; the longest word is in the middle column. In a party on a low screen and with larger text only words. */
 .computer .damage-type__points > .button.button--signed { padding: 30px 2px 2px 2px; min-height: 68px; }

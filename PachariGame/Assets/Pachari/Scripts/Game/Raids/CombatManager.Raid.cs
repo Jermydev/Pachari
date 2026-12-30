@@ -10,6 +10,9 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class CombatManager
     {
+        /// <summary>The same with the misses counted, for comparing.</summary>
+        internal double RaidHitOnAverage(CombatEnemyDefinition boss, string style) => RaidHit(boss, style) * (HitChance(boss, style) / 100.0);
+
         /// <summary>One hit on this boss with that style's gear. A skill surge is one player's luck, so it doesn't count in a raid.</summary>
         internal double RaidHit(CombatEnemyDefinition boss, string style) =>
             As(boss, style, () => PlayerDamage() / (1.0 + (extraDamageBonus?.Invoke(ActiveSkillId) ?? 0) / 100.0));
@@ -36,7 +39,7 @@ namespace Pachari.Game
             for (int phase = 0; phase < boss.Phases; phase++)
             {
                 var foe = boss.Foe(phase, StyleLevel(style));
-                seconds += SpecialForecast.PerEnemy(Specials, true, style, StyleLevel(style), RaidHit(foe, style) * LuckyHitsOnAverage(style) * RaidCatalog.DamageTaken(RaidTemper.Hardened),
+                seconds += SpecialForecast.PerEnemy(Specials, true, style, StyleLevel(style), RaidHit(foe, style) * LuckyHitsOnAverage(style) * RaidCatalog.DamageTaken(RaidTemper.Hardened), HitChance(foe, style),
                     RaidHitSeconds(style), EvasionFor(style) / 100.0, new CombatEnemyFacts(boss.HealthPerPlayer / boss.Phases, foe.AttackInterval, true), PlayerMaximumHealth).Seconds;
             }
             return seconds;
@@ -48,27 +51,26 @@ namespace Pachari.Game
             if (boss.IsDungeon || boss.IsGiant) return true;
             string style = ValidStyle(styleId);
             double time = boss.Minutes * 60 * ShareInTime;
-            if (style != "ranged") return SecondsForShare(boss, style) <= time;
-            // With the weakest kind of arrows that is shot until the own share is done, and with makeshift ones when they are gone before.
+            // With the weakest kind of arrows or runes that is used until the own share is done, and with makeshift ones when they are gone before.
             ItemDefinition weakest = null;
             long held = 0;
-            foreach (var (kind, count) in ArrowsInOrder())
+            foreach (var (kind, count) in AmmoInOrder(style))
             {
                 if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
-                double seconds = WithArrows(weakest, () => SecondsForShare(boss, style));
-                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareArrowsShare + SpareArrows) return seconds <= time;
+                double seconds = WithAmmo(weakest, () => SecondsForShare(boss, style));
+                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareAmmoShare + SpareAmmo) return seconds <= time;
             }
-            return WithArrows(null, () => SecondsForShare(boss, style)) <= time;
+            return WithAmmo(null, () => SecondsForShare(boss, style)) <= time;
         }
         private const double ShareInTime = .97; // the moves of a boss cost a few hits more
 
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>
         internal bool CanFightWith(string style) => HasRequiredWeapon(ValidStyle(style));
 
-        /// <summary>Uses one arrow or bolt, if the loaded ammo suits the bow.</summary>
+        /// <summary>Uses one arrow, bolt or rune, if this class has one.</summary>
         internal void UseRaidAmmo(string style)
         {
-            if (style == "ranged") As(CurrentEnemy, style, () => { ConsumeAmmo(); return 0; });
+            if (UsesAmmo(style)) As(CurrentEnemy, style, () => { ConsumeAmmo(); return 0; });
         }
 
         // The formulas read the fight's enemy and style, so they are swapped in for one question and put back.

@@ -37,5 +37,10 @@ MonoBehaviour:
   skillBuffDurationSeconds: 0
   combatPower: 0
   combatGuard: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks:
+  - perk: 23
+    amount: 3
   chestLoot: []
   chestRolls: 1

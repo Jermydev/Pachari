@@ -193,7 +193,9 @@ namespace Pachari.UI
                 root.EnableInClassList("dungeon-wave--unknown", enemy != null && StoryNames.IsHidden(enemy.Id));
                 name.text = phone ? $"{(isBoss ? "BOSS" : $"WAVE {i + 1}")}  ·  {count} × {who}" : count > 1 ? $"{count} × {who}" : who;
                 info.text = enemy == null ? "" : phone ? $"Level {enemy.Level} · {enemy.MaximumHealth:N0} health · {weak}" : $"Level {enemy.Level}";
-                root.tooltip = phone || enemy == null ? moves : $"{enemy.MaximumHealth:N0} health, {weak}.{(moves.Length > 0 ? "\n" : "")}{moves}";
+                string dodges = enemy == null ? "" : DamageWords.DodgeAndWrong(enemy.Spot);
+                root.tooltip = enemy == null ? "" : phone ? string.Join("\n\n", new[] { dodges, moves }.Where(t => t.Length > 0))
+                    : $"{enemy.MaximumHealth:N0} health, {weak}. {dodges}".TrimEnd() + (moves.Length > 0 ? "\n" : "") + moves;
             }
         }
 
@@ -264,7 +266,7 @@ namespace Pachari.UI
             bool lasts = known && !combat.CanBeCrushed(dungeon, selectedCombatSkill) && combat.NeedOf(dungeon, selectedCombatSkill).CanFinish;
             ShowBring(card.Bring, combat, dungeon, selectedCombatSkill, text, ready, lasts);
             card.Bring.EnableInClassList("dungeon-bring--bad", !ready);
-            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksArrows(dungeon, selectedCombatSkill)) SetDisplay(card.Potions, true);
+            if (known && !ready && combat.LacksPotions(dungeon, selectedCombatSkill) && !combat.LacksAmmo(dungeon, selectedCombatSkill)) SetDisplay(card.Potions, true);
         }
 
         // Somebody who is prepared reads it in green. But what runs out before the end of the dungeon stands in the colour of a card that is not ready (dungeon-bring--bad).

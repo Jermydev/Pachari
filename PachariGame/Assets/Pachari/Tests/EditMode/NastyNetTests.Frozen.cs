@@ -179,7 +179,8 @@ namespace Pachari.Tests
 
             evening.Pass(moment == "start" ? 2 : 25);
             if (moment == "fallen") { a.Raids.LeaveFight(); evening.Pass(3); }
-            for (int second = 0; moment == "end" && second < 1200 && host.Raids.Board.fight is { State: RaidState.Running } board && board.health > board.maximum * .02; second++) evening.Pass(1);
+            // Looked at with every step: three players can do the last three hundredths within a second.
+            for (int step = 0; moment == "end" && step < 1200 / Step && host.Raids.Board.fight is { State: RaidState.Running } board && board.health > board.maximum * .03; step++) evening.Pass(Step);
             foreach (var p in evening.Players) { Assert.IsTrue(p.Raids.IsFighting, $"{who}: {p.Id}"); p.MayMiss = nap; }
             int old = host.Raids.Board.fight.id;
 

@@ -13,23 +13,20 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class CombatManager
     {
-        /// <summary>More falls than this in an hour are too many: about one night of ten hours in a hundred.</summary>
-        public const double RiskAnHour = .001;
-        /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
-        /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
+        /// <summary>More falls than this in an hour are too many: about one night of ten hours in a thousand.</summary>
+        public const double RiskAnHour = .0001;
+        /// <summary>A dungeon is tried so often before the first answer, and as often again as long as it is not clear.</summary>
         private const int TriedRuns = 300;
-        /// <summary>
-        /// In the tried runs only this part of the blocks and dodges comes. So many runs with a real luck would only find what goes wrong once in a hundred runs, and that is
-        /// a fall every few hours. Who never falls with this much bad luck is safe.
-        /// </summary>
-        internal const double TrialLuck = .4;
-        /// <summary>
-        /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
-        /// <see cref="RiskAnHour"/> means in the lands.
-        /// </summary>
-        private const double FairerHours = 50;
-        /// <summary>In a run of a minute and a half a quarter of the blocks and dodges is missing then, in a longer one less: the more blows, the more the luck evens out.</summary>
-        internal static double FairerLuck(double runSeconds) => 1 - .25 * Math.Sqrt(Math.Min(1, 90 / runSeconds));
+        /// <summary>This part of the blocks and dodges comes in the tried runs, for so many hours, or less when they are so many times away from what is allowed.</summary>
+        internal const double RareLuck = .75;
+        /// <summary>A ranger avoids more than half of the blows, so with that much of the luck the rare rows of hits that end a night were still too rare in the tried runs: with
+        /// enemies that dodge one was missed in Frostbound Crypt. With half of the luck none was, in 16,000 hours that were played.</summary>
+        internal const double RareLuckOfARanger = .5;
+        internal static double LuckIn(string style) => style == "ranged" ? RareLuckOfARanger : RareLuck;
+        private const double RareHours = 20, FarFrom = 30;
+        /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
+        /// run ends the same way, so the runs say less about the one that goes worse.</summary>
+        private const double LeastReserve = .05, LeastOfAMage = .1;
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
@@ -42,6 +39,8 @@ namespace Pachari.Game
         private const int LongRows = 20, RunsInALongRow = 100;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
+        /// <summary>The same for this player. At 0 every look tries exactly one run, on any PC: so the tests can count the looks.</summary>
+        internal double Patience { get; set; } = PatienceMilliseconds;
         /// <summary>A line of the fight that goes on waits even less: there every picture counts, and what was worked out before stands there meanwhile.</summary>
         internal const double PatienceInTheFight = 4;
         internal const int KeptRisks = 400; // one line of a fight needs up to a hundred of them (WaitingLinesTests)
@@ -50,20 +49,17 @@ namespace Pachari.Game
         {
             public int gear, styleLevel, defenceLevel, runs, quarters;
             public bool isOver, holds;
-            /// <summary>There was a fall with <see cref="TrialLuck"/>: now the runs have <see cref="FairerLuck"/>, for so many seconds up to now.</summary>
-            public bool again;
             public double seconds;
-            /// <summary>How long one run takes.</summary>
-            public double length;
-            /// <summary>The least that was left in the runs so far, in blows.</summary>
-            public double least = double.PositiveInfinity;
             public RunStart carried;
+            /// <summary>What was left in each run and how much it counts, and how many of the counted runs were lost.</summary>
+            public readonly List<(double left, double weight)> reserves = new();
+            public double lost, least;
             /// <summary>The answer before the last change of gear or level.</summary>
             public bool? before;
         }
 
         private readonly Dictionary<FallRisk, double> risks = new();
-        private readonly Dictionary<(DungeonDefinition dungeon, string style, string potion, string arrows), Trial> trials = new();
+        private readonly Dictionary<(DungeonDefinition dungeon, string style, string potion, string ammo), Trial> trials = new();
 
         /// <summary>
         /// The falls to expect in an hour against this enemy when only this potion is drunk, and there are always more of them.
@@ -108,7 +104,7 @@ namespace Pachari.Game
             if (BossMoves.IsStrong(enemy))
             {
                 (kit.Heavy, kit.HeavyEvery) = (BossMoves.StrongBlow * HeavyThrough(style), BossMoves.RhythmOf(enemy.AttackInterval));
-                kit.StrikesBack = StruckBackPercent(style) / 100.0;
+                kit.StrikesBack = StruckBackPercent(style) * HitChance(enemy, style) / 10000.0;
                 kit.DrinkAt = Math.Max(kit.DrinkAt, Math.Min(PlayerMaximumHealth - 1, blow + 1)); // as in the fight: never at less than one blow
             }
             return kit;
@@ -155,61 +151,66 @@ namespace Pachari.Game
 
         /// <summary>The same for a whole dungeon with its boss: no potion is needed at all, or no fall in many tried runs with bad luck.</summary>
         public bool IsStrongEnough(ItemDefinition potion, DungeonDefinition dungeon, string styleId) =>
-            potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), RunArrows(dungeon, ValidStyle(styleId)), double.PositiveInfinity).holds;
+            potion != null && dungeon != null && !CanBeCrushed(dungeon, styleId) && Try(potion, dungeon, ValidStyle(styleId), RunAmmo(dungeon, ValidStyle(styleId)), double.PositiveInfinity).holds;
 
         /// <summary>The same for a screen: tries a few runs on, and answers null as long as it is not known.</summary>
-        /// <param name="rest">For the run that goes on now: the arrows only have to last to its end.</param>
+        /// <param name="rest">For the run that goes on now: the arrows or runes only have to last to its end.</param>
         private bool? IsStrongEnoughSoon(ItemDefinition potion, DungeonDefinition dungeon, string style, bool rest = false) =>
-            CanBeCrushed(dungeon, style) ? false : Try(potion, dungeon, style, RunArrows(dungeon, style, rest), PatienceMilliseconds) is { isOver: true } trial ? trial.holds : null;
+            CanBeCrushed(dungeon, style) ? false : Try(potion, dungeon, style, RunAmmo(dungeon, style, rest), Patience) is { isOver: true } trial ? trial.holds : null;
 
-        private Trial Try(ItemDefinition potion, DungeonDefinition dungeon, string style, ItemDefinition arrows, double milliseconds)
+        private Trial Try(ItemDefinition potion, DungeonDefinition dungeon, string style, ItemDefinition ammo, double milliseconds)
         {
             int quarters = QuartersBefore, gear = GearOf(style, potion), level = skills.GetLevel(style), defence = skills.GetLevel("defence");
-            var key = (dungeon, style, potion.Id, arrows?.Id ?? "");
+            var key = (dungeon, style, potion.Id, ammo?.Id ?? "");
             trials.TryGetValue(key, out var trial);
             // Who was safe there is safe with a higher level too, and with more health.
             bool known = trial != null && trial.gear == gear && (trial.styleLevel == level && trial.defenceLevel == defence && trial.quarters == quarters
                 || trial.isOver && trial.holds && trial.quarters <= quarters && trial.styleLevel <= level && trial.defenceLevel <= defence);
             if (!known)
                 trials[key] = trial = new Trial
-                    { gear = gear, quarters = quarters, styleLevel = level, defenceLevel = defence, before = trial is { isOver: true } ? trial.holds : trial?.before };
+                    { gear = gear, quarters = quarters, styleLevel = level, defenceLevel = defence, least = style == "magic" ? LeastOfAMage : LeastReserve, before = trial is { isOver: true } ? trial.holds : trial?.before };
             if (trial.isOver) return trial;
-            // With a potion that makes up for the hardest blows there no luck can be bad enough.
-            if (trial.runs == 0 && dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
-            bool isMage = style == "magic";
+            if (trial.runs == 0)
+            {
+                // With a potion that makes up for the hardest blows there no luck can be bad enough.
+                if (dungeon.Waves.All(w => HoldsOut(potion, w.Enemy, style))) { trial.isOver = trial.holds = true; return trial; }
+                trial.runs = 1;
+            }
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
-                // First the worst luck there is. Then every run has a luck of its own, worse than a real one, and the same question gets the same answer.
-                bool worst = trial.runs == 0;
+                // Every run has a luck of its own, worse than a real one, and the same question gets the same answer.
                 int before = trial.runs - 1, inARow = RunsInARow;
-                if (isMage && before >= TriedRuns) (before, inARow) = (before - TriedRuns, RunsInALongRow);
-                if (worst) trial.carried = new RunStart { Health = PlayerMaximumHealth };
-                else if (before % inARow == 0) trial.carried = StartOf(style, before / inARow % (TriedRuns / RunsInARow), quarters);
-                var run = PlayWith(arrows, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : TrialLuck);
-                if (worst) trial.length = trial.carried.Seconds;
-                if (trial.again) trial.seconds += trial.carried.Seconds;
-                if (!worst) trial.least = Math.Min(trial.least, trial.carried.Reserve);
-                if (run.CanFall && !worst && !trial.again && !isMage) (trial.again, trial.runs) = (true, 0);
-                else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, arrows, quarters)
-                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600
-                        : trial.runs == TriedRuns && !(isMage && trial.least < LittleLeft) || trial.runs == TriedRuns + LongRows * RunsInALongRow);
-                trial.holds = trial.isOver && !run.CanFall;
+                if (style == "magic" && before >= TriedRuns) (before, inARow) = (before - TriedRuns, RunsInALongRow);
+                if (before % inARow == 0 || trial.carried == null) trial.carried = StartOf(style, before / inARow % (TriedRuns / RunsInARow), quarters);
+                var run = PlayWith(ammo, dungeon, style, potion, trial.runs, out _, trial.carried, LuckIn(style));
+                JudgeByReserve(trial, style == "magic");
+                if (run.CanFall) trial.carried = null; // the next one begins anew
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
             return trial;
         }
 
         /// <summary>
-        /// One run that costs no potion says nothing about the next one: the health is not full again between two runs. Only who drinks nothing in a whole row of them
-        /// with the worst luck needs no potion there. All others are tried out like everybody, or the weakest potion would be called strong enough and fail an hour later.
+        /// The runs are tried with <see cref="LuckIn"/>. Bad runs come more often then, and each one counts only as much as it is rarer in a real fight
+        /// (<see cref="RunStart.Weight"/>). Together with how near the others came to a fall (<see cref="NearFalls"/>) that says how often one really comes, even when it is once
+        /// in ten thousand runs.
         /// </summary>
-        private bool LastsWithoutPotions(DungeonDefinition dungeon, string style, ItemDefinition potion, ItemDefinition arrows, int quarters)
+        private static void JudgeByReserve(Trial trial, bool isMage)
         {
-            var row = StartOf(style, 0, quarters);
-            for (int i = 0; i < RunsInARow; i++)
-                if (!PlayWith(arrows, dungeon, style, potion, null, out _, row).IsHarmless) return false;
-            return true;
+            trial.seconds += trial.carried.Seconds;
+            trial.reserves.Add((trial.carried.Reserve, trial.carried.Weight));
+            if (trial.carried.Reserve < trial.least) trial.lost += trial.carried.Weight;
+            trial.holds = false;
+            trial.isOver = trial.lost > RiskAnHour * RareHours; // more than may be lost in all the hours
+            if (trial.isOver || trial.runs % TriedRuns != 0) return;
+            double distance = NearFalls.Distance(trial.reserves), hours = trial.seconds / 3600, aRun = RiskAnHour * hours / trial.runs;
+            bool Holds(double times) => trial.lost <= RiskAnHour * times * hours && distance >= NearFalls.DistanceOf(aRun * times);
+            trial.holds = Holds(1);
+            // Far above what is allowed a part of the hours is enough, and far below too when one more blow could always have been taken. With less than that left a few runs can
+            // miss the one bad moment, and where a potion hardly ever has to wait, only all the hours can say how it ends when it does.
+            trial.isOver = hours >= RareHours || !Holds(FarFrom) || !double.IsInfinity(distance) && Holds(1.0 / FarFrom) && trial.reserves.Min(r => r.left) >= 1;
+            if (isMage && trial.holds && trial.runs < TriedRuns + LongRows * RunsInALongRow && trial.reserves.Min(r => r.left) < LittleLeft) trial.isOver = false;
         }
 
         // How full the special attacks are when a row of runs begins: as now, then spread evenly over all they can be.
@@ -218,7 +219,9 @@ namespace Pachari.Game
             var fight = new SpecialFight(Specials, true);
             if (row == 0) fight.ChargeLike(Special);
             else fight.ChargeTo(style, skills.GetLevel(style), row * .754877666 % 1, row * .569840291 % 1);
-            return new RunStart { Special = fight, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
+            var hits = new HitLuck(() => UnityEngine.Random.value, row * .414213562 % 1 - row * .732050808 % 1); // as much due as in the middle of a night
+            var spread = new HitSpread(() => UnityEngine.Random.value, row * 1.298871829 % 4 - 2);
+            return new RunStart { Special = fight, Hits = hits, Spread = spread, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
         }
 
         private sealed class BareRuns
@@ -227,35 +230,35 @@ namespace Pachari.Game
             public RunStart carried;
         }
 
-        private readonly Dictionary<(DungeonDefinition dungeon, string style, string arrows), BareRuns> bareRuns = new();
+        private readonly Dictionary<(DungeonDefinition dungeon, string style, string ammo), BareRuns> bareRuns = new();
         private const int TriedBareRuns = 100;
 
         /// <summary>In a dungeon without a potion: the time until a run is lost on average, by runs that are tried out a few with every picture.</summary>
         private double SecondsByBareRuns()
         {
             int kit = KitOf(ActiveSkillId, null);
-            var arrows = RunArrows(activeDungeon, ActiveSkillId, true);
-            var key = (activeDungeon, ActiveSkillId, arrows?.Id ?? "");
+            var ammo = RunAmmo(activeDungeon, ActiveSkillId, true);
+            var key = (activeDungeon, ActiveSkillId, ammo?.Id ?? "");
             if (!bareRuns.TryGetValue(key, out var tried) || tried.kit != kit)
                 bareRuns[key] = tried = new BareRuns { kit = kit, carried = new RunStart { Special = StartOf(ActiveSkillId, 0).Special, Health = PlayerHealth } };
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            while (tried.runs < TriedBareRuns && (tried.runs == 0 || watch.Elapsed.TotalMilliseconds < PatienceMilliseconds))
-                if (PlayWith(arrows, activeDungeon, ActiveSkillId, null, ++tried.runs, out _, tried.carried).CanFall) tried.falls++;
+            while (tried.runs < TriedBareRuns && (tried.runs == 0 || watch.Elapsed.TotalMilliseconds < Patience))
+                if (PlayWith(ammo, activeDungeon, ActiveSkillId, null, ++tried.runs, out _, tried.carried).CanFall) tried.falls++;
             return tried.falls == 0 ? double.PositiveInfinity : Pace.seconds * tried.runs / tried.falls;
         }
 
         // What changes how a dungeon goes.
         private int KitOf(string style, ItemDefinition potion) => HashCode.Combine(GearOf(style, potion), skills.GetLevel(style), skills.GetLevel("defence"));
 
-        // The same without the levels. The arrows of a run are asked for beside it (RunArrows), and here only the points that are chosen for them.
+        // The same without the levels. The arrows or runes of a run are asked for beside it (RunAmmo), and here only the points or the element that is chosen for them.
         private int GearOf(string style, ItemDefinition potion) => HashCode.Combine(equipment?.Version ?? 0,
-            Specials.Version, StanceOf(style), style == "ranged" ? ArrowPoints : DamageTypeOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent, OldArrowRule);
+            Specials.Version, StanceOf(style), UsesAmmo(style) ? Chosen(style) : DamageTypeOf(style), SteadySpeed(style), potion != null ? PotionHealing(potion) : 0, AutoPotionPercent, IsOldRule(style));
 
         /// <summary>The potions that are drunk next are too weak for the fight that runs: the player can fall at any time.</summary>
         public bool PotionTooWeak => CurrentEnemy != null && NextPotion is { } potion && !(activeDungeon == null
             ? IsStrongEnough(potion, CurrentEnemy, ActiveSkillId)
             // After a new level the runs are tried out again; until then the answer from before stands.
-            : IsStrongEnoughSoon(potion, activeDungeon, ActiveSkillId, true) ?? trials[(activeDungeon, ActiveSkillId, potion.Id, RunArrows(activeDungeon, ActiveSkillId, true)?.Id ?? "")].before ?? true);
+            : IsStrongEnoughSoon(potion, activeDungeon, ActiveSkillId, true) ?? trials[(activeDungeon, ActiveSkillId, potion.Id, RunAmmo(activeDungeon, ActiveSkillId, true)?.Id ?? "")].before ?? true);
 
         /// <summary>For the fight that runs. A better kind that lies in the bank is named.</summary>
         private string TooWeakNow() => TooWeakWith(NextPotion, p =>
@@ -339,10 +342,10 @@ namespace Pachari.Game
             var need = NeedOf(dungeon, style);
             bool crushed = CanBeCrushed(dungeon, style);
             if (crushed && need.CanFinish) return (CrushingTextFor(dungeon, style), false);
-            // It is judged with makeshift arrows then, so whatever is wrong the arrows come first.
-            if (!need.IsHarmless && LacksArrows(dungeon, style) && !IsReadyWithoutArrows(dungeon, style, need, isStrong))
-                return (AmmoFor("ranged") == null ? $"Do not go in there like this: you have no {AmmoWord}, so you do half the damage."
-                    : $"Your {AmmoWord} will not last for this dungeon. Bring more: without them you do half the damage.", false);
+            // It is judged with makeshift arrows or weak spells then, so whatever is wrong the arrows and runes come first.
+            if (!need.IsHarmless && LacksAmmo(dungeon, style) && !IsReadyWithoutAmmo(dungeon, style, need, isStrong))
+                return (AmmoFor(style) == null ? $"Do not go in there like this: you have no {AmmoWord(style)}, so you do half the damage."
+                    : $"Your {AmmoWord(style)} will not last for this dungeon. Bring more: without them you do half the damage.", false);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (need.IsHarmless) return ("You are stronger than everything in there.", true);
             if (RunPotion is not { } potion) return (IsHarmlessWhenWhole(dungeon, style) ? TooHurtText : "Do not go in there like this: your potion slot is empty.", false);
@@ -351,22 +354,22 @@ namespace Pachari.Game
             string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
             if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
             if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
-            string arrows = AmmoWarning(dungeon, style) is { Length: > 0 } warning ? " " + warning : "";
-            return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{arrows}{guard}" : $"You look well prepared.{arrows}", true);
+            string ammo = AmmoWarning(dungeon, style) is { Length: > 0 } warning ? " " + warning : "";
+            return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{ammo}{guard}" : $"You look well prepared.{ammo}", true);
         }
 
         /// <summary>
-        /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows. The card shows it as a warning. Empty when they last.
+        /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows or runes. The card shows it as a warning. Empty when they last.
         /// </summary>
-        public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksArrows(dungeon, styleId) ? ""
-            : AmmoFor("ranged") == null ? $"But you have no {AmmoWord}, so you do half the damage." : $"But your {AmmoWord} will not last for all of it.";
+        public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksAmmo(dungeon, styleId) ? ""
+            : AmmoFor(ValidStyle(styleId)) == null ? $"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage." : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
 
-        /// <summary>This archer has no arrows for a whole run of the dungeon.</summary>
-        public bool LacksArrows(DungeonDefinition dungeon, string styleId) =>
-            dungeon != null && !OldArrowRule && ValidStyle(styleId) == "ranged" && HasRequiredWeapon("ranged") && RunArrows(dungeon, "ranged") == null;
+        /// <summary>This archer or mage has not enough arrows or runes for a whole run of the dungeon.</summary>
+        public bool LacksAmmo(DungeonDefinition dungeon, string styleId) =>
+            dungeon != null && ValidStyle(styleId) is var style && UsesAmmo(style) && !IsOldRule(style) && HasRequiredWeapon(style) && RunAmmo(dungeon, style) == null;
 
         // Strong enough for it even so.
-        private bool IsReadyWithoutArrows(DungeonDefinition dungeon, string style, RunNeed need, Func<ItemDefinition, bool> isStrong) =>
+        private bool IsReadyWithoutAmmo(DungeonDefinition dungeon, string style, RunNeed need, Func<ItemDefinition, bool> isStrong) =>
             need.CanFinish && RunPotion is { } potion && PotionsFor(dungeon) >= need.Potions && isStrong(potion);
 
         public const string TooHurtText = "You are too hurt for this. Rest first, or bring a potion.";

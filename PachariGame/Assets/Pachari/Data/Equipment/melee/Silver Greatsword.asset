@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: melee
   equipmentSlot: 4
   skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 2
+  actionSpeedBonusPercent: 4
   yieldBonusPercent: 1
   requiredSkillLevel: 40
   toolTier: 0
@@ -37,7 +37,7 @@ MonoBehaviour:
   skillBuffXpPercent: 0
   skillBuffActionSpeedPercent: 0
   skillBuffDurationSeconds: 0
-  combatPower: 17
+  combatPower: 20
   combatGuard: 0
   autoPotionThresholdBonus: 0
   gearRarity: 0

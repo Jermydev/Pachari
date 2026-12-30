@@ -137,7 +137,7 @@ namespace Pachari.Tests
             foreach (var other in db.GearFor("ranged", EquipmentSlot.Ammo).Where(i => i.IsAmmo && i.Id != worn && i.AmmoFitsWeapon(db.FindItem(session.Equipment.GetItemId("ranged", EquipmentSlot.Tool)))
                 && i.RequiredSkillLevel <= level).OrderByDescending(i => i.RequiredSkillLevel).Take(2)) session.Inventory.Set(other.Id, 2000);
             foreach (var other in db.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i != potion).OrderByDescending(i => i.HealingAmount).Take(2)) session.Inventory.Set(other.Id, 300);
-            Assert.AreEqual(3, session.Combat.ArrowsInOrder().Count);
+            Assert.AreEqual(3, session.Combat.AmmoInOrder("ranged").Count);
             return session;
         }
 
@@ -255,7 +255,8 @@ namespace Pachari.Tests
             var easy = Database().CombatAreas.SelectMany(a => a.Enemies).OrderBy(e => e.Level).First();
             session.Inventory.Set(potion.Id, 10);
             foreach (string style in Styles) StringAssert.StartsWith("Potions: not needed here", Supply.Lines(session.Combat.SuppliesFor(easy, null, style)), style);
-            foreach (string style in new[] { "melee", "magic" }) Assert.AreEqual(1, session.Combat.SuppliesFor(enemy, null, style).Count, "arrows are only for an archer");
+            CollectionAssert.AreEqual(new[] { "Potions" }, session.Combat.SuppliesFor(enemy, null, "melee").Select(s => s.Name), "a knight uses nothing else up");
+            CollectionAssert.AreEqual(new[] { "Potions", "Runes" }, session.Combat.SuppliesFor(enemy, null, "magic").Select(s => s.Name));
         }
 
         [Test]

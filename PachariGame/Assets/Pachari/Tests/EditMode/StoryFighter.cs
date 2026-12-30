@@ -85,6 +85,7 @@ namespace Pachari.Tests
             if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => Spear ? i.IsSpear() : i.IsHeavy())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsHeavy() && !i.IsSpear() && (Style != "magic" || i.IsStaff()));
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
+            if (Style == "magic") RaidSimulation.GiveRunes(session, Database, StyleLevel, 100_000);
             if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);
             Wear(session, "combat", EquipmentSlot.Charm, i => i.Id.EndsWith("_necklace"));
             GearPath.KeepWholeSet(session, Database, Style, Database.AllItems.Where(i => i != null && ItemDefinition.IsBodyArmour(i.EquipmentSlot) && CanMake(i)));

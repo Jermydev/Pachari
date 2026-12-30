@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pachari.Game;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static Pachari.UI.ElementDisplay;
@@ -86,7 +87,7 @@ namespace Pachari.UI
             {
                 OwnSide = 1f,
                 FoeHealth = () => raids.Board.fight.maximum,
-                FoeIsWeak = () => raids.Fighter is { } me && session.Combat.WeakBonus(me.Boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style) > 0,
+                FoeIsWeak = () => raids.Fighter is { } me && session.Combat.IsRight(me.Boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style),
                 OwnType = () => session.Combat.DamageTypeOf(raids.Style),
                 FoeIsBoss = () => raids.Fighter is { } me && (!me.Boss.IsDungeon || me.Boss.Wave(raids.Board.fight.phase).Enemy.IsBoss)
             };
@@ -152,6 +153,7 @@ namespace Pachari.UI
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
+            fightWeak.tooltip = DamageWords.DodgeAndWrong(boss.SpotIn(fight.phase));
             fightWeak.text = weak.Length == 0 ? "No weakness" : $"Weak to {weak}{(boss.IsDungeon ? "" : " now")}";
             fightTemper.text = boss.IsGiant ? "" : RaidCatalog.TemperText(fight.Temper);
             if (boss.IsDungeon) RefreshWave(boss, fight);
@@ -233,12 +235,14 @@ namespace Pachari.UI
             long left = potion == null ? 0 : session.Inventory.Count(potion.Id);
             bool needsNone = !onPhone && potion == null && SupplyText.NeedsNoPotions(me.Supplies);
             string drinks = needsNone ? "" : potion == null ? "Your potion slot is empty." : $"{potion.DisplayName}: {left:N0} left, used below {session.Combat.AutoPotionPercent}% health";
-            string arrows = session.Combat.ArrowLine(me.Style);
-            ownPotions.Show(arrows.Length > 0 ? $"{drinks}\n{arrows}".TrimStart() : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
+            string ammo = session.Combat.AmmoLine(me.Style);
+            ownPotions.Show(ammo.Length > 0 ? $"{drinks}\n{ammo}".TrimStart() : drinks, me.Supplies, session.Combat, me.Style, inGroup: true);
             ownPotions.EnableInClassList("raid__copy--bad", left == 0 && !needsNone || session.Combat.IsMakeshift(me.Style));
-            var type = session.Combat.DamageTypeOf(me.Style);
-            int right = session.Combat.WeakBonus(boss.Foe(raids.Board.fight.phase, raids.BestLevel), me.Style);
-            ownType.text = $"{StyleName(me.Style)} · {(me.Style == "ranged" && session.Combat.UsesPoints ? DamageWords.Upper(DamageWords.Tips(type)) : DamageWords.Name(type))}{(me.Style == "ranged" && !session.Combat.UsesPoints ? $", without {session.Combat.AmmoWord}" : "")}{(right > 0 ? $"\nRight for this part: {right}% more damage." : "")}";
+            var foe = boss.Foe(raids.Board.fight.phase, raids.BestLevel);
+            var (spot, match) = (foe.Spot, session.Combat.MatchOf(foe, me.Style));
+            string suits = spot.CanBeMissed ? $"\n{DamageWords.Upper(DamageWords.Matched(match, session.Combat.HitChance(foe, me.Style), "for this part"))}."
+                : match == TypeMatch.Right ? $"\nRight for this part: {session.Combat.WeakBonus(foe, me.Style)}% more damage." : "";
+            ownType.text = $"{StyleName(me.Style)} · {session.Combat.HitText(me.Style)}{suits}";
             string advice = me.Rule is { } rule ? $"{rule.Name}: {rule.TextTogether} {rule.HelpLine(me.Style)}" : "";
             string note = me.IsDown ? boss.IsGiant ? $"You have fallen. You stand up again in {Math.Ceiling(me.PauseLeft):0} s." : me.HasLeft ? "You gave up. The others fight on." : "You have fallen. The others fight on."
                 : boss.IsDungeon && raids.WaveRestLeft > 0 ? $"The next wave comes in {Math.Ceiling(raids.WaveRestLeft):0} s."

@@ -40,5 +40,10 @@ MonoBehaviour:
   combatPower: 0
   combatGuard: 0
   autoPotionThresholdBonus: 0
+  gearRarity: 0
+  gearSetId: 
+  gearPerks:
+  - perk: 23
+    amount: 4
   chestLoot: []
   chestRolls: 1

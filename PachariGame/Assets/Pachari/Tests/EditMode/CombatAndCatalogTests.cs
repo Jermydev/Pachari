@@ -142,7 +142,8 @@ namespace Pachari.Tests
                 Assert.IsNotNull(elite.Icon);
                 Assert.AreNotEqual(original.Icon, elite.Icon);
                 Assert.IsTrue(elite.Fits(original.EquipmentSkillId, original.EquipmentSlot));
-                Assert.Greater(elite.SkillXpBonusPercent, original.SkillXpBonusPercent);
+                if (elite.IsForFights) Assert.Greater(elite.CombatPower + elite.CombatGuard, original.CombatPower + original.CombatGuard);
+                else Assert.Greater(elite.SkillXpBonusPercent, original.SkillXpBonusPercent);
                 Assert.AreEqual(1, enemies.SelectMany(e => e.Drops).Count(d => d.Item == original));
                 Assert.IsFalse(enemies.SelectMany(e => e.Drops).Any(d => d.Item == elite));
                 var session = GameSession.CreateNew(-1, "Forge", System.DateTime.UtcNow, database);
@@ -501,7 +502,7 @@ namespace Pachari.Tests
         [TestCase("elderwood_bow", "elderwood_crossbow")]
         public void CrossbowsShootSlowerAndHitHarderThanBows(string bowId, string crossbowId)
         {
-            // Seconds to the first shot and the health it takes off, against a foe that survives it.
+            // Seconds to the first shot and the health it takes off on average, against a foe that survives it.
             (float seconds, int damage) FirstShot(string weaponId)
             {
                 var skills = new PlayerSkills();
@@ -519,7 +520,9 @@ namespace Pachari.Tests
                 Assert.IsTrue(combat.StartAreaCombat(range, enemy, "ranged"));
                 float time = 0;
                 while (combat.EnemyHealth == enemy.MaximumHealth && time < 10f) { combat.Tick(.01f); time += .01f; }
-                return (time, enemy.MaximumHealth - combat.EnemyHealth);
+                int hit = combat.PlayerDamage();
+                Assert.That(enemy.MaximumHealth - combat.EnemyHealth, Is.InRange(hit * .8 - 1, hit * 1.2 + 1));
+                return (time, hit);
             }
 
             var bow = FirstShot(bowId);
@@ -584,7 +587,8 @@ namespace Pachari.Tests
             found.UnionWith(SecretRecipes.All.Select(r => database.FindAction(r.Id)?.Item).Where(i => i != null)); // SecretRecipeTests checks that each of them can be found
             found.UnionWith(database.AllItems.Where(GearFinds.IsFound)); // GearTests checks that each of them has a place
             foreach (var chest in found.ToList()) found.UnionWith(chest.ChestLoot.Select(l => l.item));
-            CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i)).Select(i => i.Id));
+            // The better runes can't be made before it is decided where in Alchemy (RuneGenerator.MakeRecipes, RuneTests.NoRecipeMakesRunesYet).
+            CollectionAssert.IsEmpty(database.AllItems.Where(i => !found.Contains(i) && !(i.IsRune && i.AmmoDamagePercent > 0)).Select(i => i.Id));
         }
 
         [Test]

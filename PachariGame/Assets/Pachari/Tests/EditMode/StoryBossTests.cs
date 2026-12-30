@@ -61,7 +61,7 @@ namespace Pachari.Tests
             // The goods of the story are reckoned for a shield. Where they are too weak without one, the card says so, and the next potion is enough.
             if (!line.Contains("SAFE"))
             {
-                Assert.IsTrue(boss == "drowned_crown" || spear && boss == "kiln_king", $"only there, and with a spear on the way to Karn, where most want a blade: {line}");
+                Assert.IsTrue(boss is "drowned_crown" or "kiln_king" or "hollow_sovereign", $"only there: {line}");
                 fighter.Potion = database.HealingItems.Where(i => i.Id.EndsWith("_health_potion") && i.HealingAmount > fighter.Potion.HealingAmount).OrderBy(i => i.HealingAmount).First();
                 line = fighter.Line(Fights);
             }

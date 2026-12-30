@@ -9,13 +9,16 @@ namespace Pachari.Game
     public sealed class HelpCard
     {
         public string Title => Now.title;
-        public string Text => Now.text;
+        public string Text => dodge != null && Skills.EnemiesDodge.IsOn ? dodge : Now.text;
         private readonly (string title, string text) told;
         private (string title, string text)? plain;
+        private string dodge;
         private (string title, string text) Now => StorySwitch.IsOn || plain == null ? told : plain.Value;
         /// <summary>What to draw, as "item:pine_logs", "skill:mining", "nav:bank" or "boss:mirejaw". The screen finds the pictures.</summary>
         public readonly string[] Pictures;
         public HelpCard(string title, string text, params string[] pictures) { told = (title, text); Pictures = pictures; }
+        /// <summary>What it says once enemies dodge (see <see cref="Skills.EnemiesDodge"/>).</summary>
+        internal HelpCard WithDodge(string text) { dodge = text; return this; }
         /// <summary>What it says while the story is switched off.</summary>
         internal HelpCard WithoutStory(string title, string text) { plain = (title, text); return this; }
     }
@@ -65,19 +68,21 @@ namespace Pachari.Game
                 new HelpCard("Seeds", "A plot takes 5 seeds, and missing ones are bought from the Shop when you plant. Higher farming levels open more plots and better crops.", "sign:seeds"),
                 new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:farming")),
             new HelpPage("combat", "How fighting works",
-                new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic"),
+                new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic")
+                    .WithDodge("Every enemy can dodge, but the right type of damage hits 15% more often and does 10% more. The wrong type hits 15% less often and does 10% less."),
                 new HelpCard("Staying alive", "Metal and a shield block whole hits, leather dodges them. Robes have a magic barrier that takes the first damage.", "slot:Shield", "slot:Chest"),
                 new HelpCard("Potions", "Put a health potion in the potion slot. Whenever your health gets low, you drink one, as long as you have some.", "item:minor_health_potion"),
                 new HelpCard("Why did I lose?", "Your potions ran out, your armor is too weak, or the enemy is far above your Defense. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence"),
                 new HelpCard("Running away", "Press Run Away and you keep the health you have left, but the enemy is back at full health next time. After a fall you stand up with a quarter of your health.", "item:minor_health_potion")),
             new HelpPage("damage", "Kinds of damage",
                 new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear"),
-                new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. It costs nothing, but do it before the fight.", "item:oak_bow", "item:oak_staff"),
-                new HelpCard("Arrows and bolts", "A bow needs arrows and a crossbow needs bolts, and better ones add damage. When you run out, you shoot makeshift ones for half the damage.", "item:wood_arrow", "item:pine_bolts"),
+                new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. Do it before the fight.", "item:oak_bow", "item:oak_staff"),
+                new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")),
             new HelpPage("specials", "Special attacks and heavy blows",
-                new HelpCard("Two that go off by themselves", "Each class has six special attacks, and you bring two. They charge while you fight and go off on their own, even while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand"),
+                new HelpCard("Two that go off by themselves", "Each class has six special attacks, and you bring two. They charge while you fight and go off on their own, even while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand")
+                    .WithDodge("Each class has six special attacks, and you bring two. They charge while you fight, go off on their own and never miss, even while the game is closed."),
                 new HelpCard("Choose your two", "Click the two pictures under your gear, or in a fight, to change them. New ones open at levels 5, 20, 35, 50, 70 and 90.", "special:flurry", "special:shield_wall"),
                 new HelpCard("Heavy blows", "A bar fills up before one lands. Press Stance: Attack trains your weapon, Guard withstands a part of it and trains Defense, and from Defense 20 on you can guard heavy blows only.", "boss:mirejaw", "slot:Shield"),
                 new HelpCard("Every dungeon boss has a rule", "The dungeon's page says what it is and what helps. Get that ready before you go in, or the fight takes longer and costs more potions.", "slot:Helmet", "skill:defence", "item:medium_health_potion")),

@@ -33,14 +33,14 @@ namespace Pachari.Game
 
         private (FightSafety word, string text, List<Supply> supplies) OutlookOf(CombatEnemyDefinition enemy, string style)
         {
-            bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows
+            bool makeshift = IsMakeshift(style); // then the first thing that is missing are arrows or runes
             if (!makeshift && IsLostByOldArmour(enemy, style)) return (FightSafety.Dangerous, OldArmourText, new List<Supply>());
             double seconds = InArea(enemy, style, () => SecondsWithAllThere(PlayerMaximumHealth));
             var word = seconds >= NightHeld ? FightSafety.Calm : seconds >= AWhile ? FightSafety.Careful : FightSafety.Dangerous;
             // What is wrong comes first, and then how long everything lasts.
             var supplies = SuppliesFor(enemy, null, style);
             string wrong = WhatIsWrong(seconds, TooStrongText, GuardAdvice(style, enemy));
-            if (makeshift) return (word, $"{MakeshiftText} {wrong}".TrimEnd(), supplies);
+            if (makeshift) return (word, $"{MakeshiftText(style)} {wrong}".TrimEnd(), supplies);
             if (NextPotion is { } potion && !IsStrongEnough(potion, enemy, style))
                 return (word == FightSafety.Calm ? FightSafety.Careful : word, TooWeakWith(potion, p => IsStrongEnough(p, enemy, style), IsArmourTooOld(enemy, style), false), supplies);
             if (seconds >= NotLong && IsTooHurtFor(enemy, style)) return (FightSafety.Dangerous, HurtText, supplies);
@@ -48,7 +48,7 @@ namespace Pachari.Game
         }
 
         /// <summary>What an archer without arrows is told first.</summary>
-        public string MakeshiftText => $"You have no {AmmoWord}, so you do half the damage.";
+        public string MakeshiftText(string style) => $"You have no {AmmoWord(style)}, so you do half the damage.";
         private const string ThenHalf = "After that you do half the damage.";
 
         /// <summary>For a fight that is lost within a few minutes.</summary>

@@ -141,13 +141,13 @@ namespace Pachari.Tests
             string shield = Shield(session);
             session.Inventory.Add("bloodstone_mace", 1);
             var enemies = db.CombatAreas.SelectMany(a => a.Enemies).ToList();
-            var stony = enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Blunt) > 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 0);
+            var stony = enemies.First(e => e.WeakTo.Contains(CombatDamageType.Blunt) && !e.WeakTo.Contains(CombatDamageType.Slashing));
             var best = BestWeapon.For(session, db, "melee", stony);
             Assert.AreEqual(("bloodstone_mace", CombatDamageType.Blunt), (best.Weapon.Id, best.Type), stony.Id);
             Assert.AreEqual("You take your Bloodstone Mace. It does the most damage here.", best.Take(session, "melee"));
             Assert.AreEqual(("bloodstone_mace", shield), (Held(session).Id, Shield(session)));
             Assert.AreEqual(CombatDamageType.Blunt, session.Combat.DamageTypeOf("melee"));
-            var skin = enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 30 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Blunt) == 0);
+            var skin = enemies.First(e => e.Spot.Bonus(CombatDamageType.Slashing) is WeakSpots.Strong or DamageTypes.DamagePercent && !e.WeakTo.Contains(CombatDamageType.Blunt));
             Assert.AreEqual(CombatDamageType.Slashing, BestWeapon.For(session, db, "melee", skin).Type, "and the way back");
             Assert.IsTrue(session.Combat.HasWeaponsOf(CombatDamageType.Blunt));
         }
@@ -156,7 +156,7 @@ namespace Pachari.Tests
         public void AMaceHitsAsHardAndAsOftenAsItsSword()
         {
             var session = Knight(60);
-            var plain = db.CombatAreas.SelectMany(a => a.Enemies).First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Blunt) == 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 0);
+            var plain = db.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Spot.MatchOf(CombatDamageType.Blunt) == e.Spot.MatchOf(CombatDamageType.Slashing));
             (double, double) Blow() => (session.Combat.RaidHit(plain, "melee"), session.Combat.RaidHitSeconds("melee"));
             var sword = Blow();
             session.Inventory.Add("bloodstone_mace", 1);

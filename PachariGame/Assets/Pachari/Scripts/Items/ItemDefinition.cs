@@ -109,11 +109,11 @@ namespace Pachari.Items
         public string DisplayName => PachariLocalization.Get($"item.{id}", displayName);
         public string Rarity => rarity ?? "";
         public string Description => PachariLocalization.Get($"item.{id}.description", description ?? "");
-        /// <summary>The gold for one; for arrows and bolts, of which every shot takes one, for ten (see <see cref="PricedBy"/>).</summary>
+        /// <summary>The gold for one; for arrows, bolts and runes, of which every hit takes one, for ten (see <see cref="PricedBy"/>).</summary>
         public int BaseValue => baseValue;
         /// <summary>The base value is for this many.</summary>
         public int PricedBy => IsAmmo ? 10 : 1;
-        /// <summary>After a price: "10 gold per 10" for arrows and bolts, "10 gold each" for all else.</summary>
+        /// <summary>After a price: "10 gold per 10" for arrows, bolts and runes, "10 gold each" for all else.</summary>
         public string PricedWords => PricedBy > 1 ? $"per {PricedBy}" : "each";
         public double ValueEach => baseValue / (double)PricedBy;
         /// <summary>The gold for so many, whole coins only: nobody gets more by selling in small lots. It stops at the largest number.</summary>
@@ -126,7 +126,8 @@ namespace Pachari.Items
         public Texture2D Icon => icon;
         public string EquipmentSkillId => equipmentSkillId;
         public EquipmentSlot EquipmentSlot => equipmentSlot;
-        public int SkillXpBonusPercent => skillXpBonusPercent;
+        /// <summary>More XP in its skill. Gear for fights gives none, whatever stands in its file: there it is worth what it does in a fight.</summary>
+        public int SkillXpBonusPercent => IsForFights ? 0 : skillXpBonusPercent;
         public int ActionSpeedBonusPercent => actionSpeedBonusPercent;
         public int YieldBonusPercent => yieldBonusPercent;
         /// <summary>None for plain gear, also for the older gear whose rarity text says Rare.</summary>
@@ -223,12 +224,16 @@ namespace Pachari.Items
         // Each bolt hits 36% harder and takes 40% longer. That keeps a crossbow's damage per second within a few
         // percent of a bow of the same tier (its power is one higher).
         public const float CrossbowDamageMultiplier = 1.36f;
-        /// <summary>Ammo for the ranger: arrows for bows, bolts for crossbows. Every shot takes one.</summary>
+        /// <summary>What a hit uses up: arrows for bows, bolts for crossbows and runes for a mage's spells. Every shot and every spell takes one.</summary>
         public bool IsAmmo => equipmentSlot == EquipmentSlot.Ammo && IsEquipment;
         public bool IsBoltAmmo => IsAmmo && id.Contains("bolt");
+        public bool IsRune => IsAmmo && equipmentSkillId == "magic";
+        /// <summary>The element of the spells a rune is for. Its id says it: "rune_fire_3".</summary>
+        public CombatDamageType RuneElement => runeElement ??= IsRune && System.Enum.TryParse(id.Split('_')[1], true, out CombatDamageType element) ? element : CombatDamageType.Neutral;
+        [System.NonSerialized] private CombatDamageType? runeElement;
         public int AmmoDamagePercent => Mathf.Max(0, ammoDamagePercent);
-        /// <summary>True when this ammo is the kind the weapon shoots (arrows for a bow, bolts for a crossbow).</summary>
-        public bool AmmoFitsWeapon(ItemDefinition weapon) => IsAmmo && weapon != null && IsBoltAmmo == weapon.IsCrossbow;
+        /// <summary>True when this ammo is the kind the weapon shoots (arrows for a bow, bolts for a crossbow). Runes go with every weapon of a mage, and need none.</summary>
+        public bool AmmoFitsWeapon(ItemDefinition weapon) => IsRune ? weapon == null || weapon.EquipmentSkillId == "magic" : IsAmmo && weapon != null && IsBoltAmmo == weapon.IsCrossbow;
         public int AutoPotionThresholdBonus => Mathf.Max(0, autoPotionThresholdBonus);
         public int CombatGuard => combatGuard;
         public bool IsEquipment => !string.IsNullOrEmpty(equipmentSkillId);
@@ -275,6 +280,8 @@ namespace Pachari.Items
             (equipmentSlot == slot || (IsRingSlot(equipmentSlot) && IsRingSlot(slot)));
 
         private static bool IsCombatSkill(string skillId) => CombatSkills.Contains(skillId);
+        /// <summary>Weapons, shields, armor, spell books, necklaces, cloaks and the rings of fighters. The rings for any skill are none of these.</summary>
+        public bool IsForFights => equipmentSkillId == "combat" || IsCombatSkill(equipmentSkillId);
 
 #if UNITY_EDITOR
         public void EditorInit(string newId, string newName, int newBaseValue)
@@ -334,10 +341,10 @@ namespace Pachari.Items
             chestLoot = new System.Collections.Generic.List<ChestDrop>(loot ?? NoLoot);
             chestRolls = Mathf.Max(1, rolls);
         }
-        /// <summary>Makes this item ranger ammo: needs the given Ranged level, adds the damage percent per shot.</summary>
-        public void EditorSetAmmo(int requiredLevel, int damagePercent)
+        /// <summary>Makes this item ammo: needs the given level of the class, adds the damage percent per hit.</summary>
+        public void EditorSetAmmo(int requiredLevel, int damagePercent, string skillId = "ranged")
         {
-            equipmentSkillId = "ranged";
+            equipmentSkillId = skillId;
             equipmentSlot = EquipmentSlot.Ammo;
             requiredSkillLevel = Mathf.Clamp(requiredLevel, 1, XpTable.MaxLevel);
             ammoDamagePercent = Mathf.Clamp(damagePercent, 0, 50);

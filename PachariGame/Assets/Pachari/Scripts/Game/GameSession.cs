@@ -120,7 +120,7 @@ namespace Pachari.Game
             Merchant = new TravelingMerchant(database, this);
             Quests = new QuestJournal(Skills, Inventory, database, amount => AddGold(amount + amount * TownBonuses.QuestGoldPercent(Town) / 100),
                 countToGive: CountToGive) { TowerFloor = () => Tower.BestFloor, FullCauldrons = () => Cauldrons.All.Count(c => c.State != CauldronState.Empty), IsInUse = IsInUse, TownLevel = Town.GetLevel };
-            WireArrows();
+            WireAmmo();
             Cauldrons.Filled += Quests.CheckStanding;
             Town.LevelChanged += (_, _) => Quests.CheckStanding();
             Inventory.ItemAdded += (id, _, _) => Statistics.RecordFound(id);

@@ -46,6 +46,7 @@
 .fight-number--hit { color: rgb(255, 236, 190); }
 .fight-number--blow { color: rgb(255, 120, 96); }
 .fight-number--blocked { color: rgb(158, 184, 208); font-size: var(--text-20); }
+.fight-number--miss { color: rgb(196, 190, 178); font-size: var(--text-20); }
 .fight-number--dodged { color: rgb(190, 232, 150); font-size: var(--text-20); }
 .fight-number--barrier { color: rgb(120, 190, 255); font-size: var(--text-20); }
 .fight-number--heal { color: rgb(132, 220, 120); }

@@ -10,7 +10,7 @@ namespace Pachari.Game
     public readonly struct Supply
     {
         public const string Potions = "Potions";
-        /// <summary>"Potions", "Arrows" or "Bolts".</summary>
+        /// <summary>"Potions", "Arrows", "Bolts" or "Runes".</summary>
         public readonly string Name;
         /// <summary>Until the last one is used, on average. Infinite when this fight needs none, 0 when there is none.</summary>
         public readonly double Seconds;
@@ -35,7 +35,7 @@ namespace Pachari.Game
 
     /// <summary>
     /// Counts the supplies of a running fight down. The estimate itself goes up and down with every blow, block and potion. So what is shown runs by the clock, a little faster or
-    /// slower to meet the estimate, and only jumps when something really changed: more potions, better arrows, another enemy.
+    /// slower to meet the estimate, and only jumps when something really changed: more potions, better arrows or runes, another enemy.
     /// </summary>
     public sealed class SupplyClock
     {
@@ -45,13 +45,13 @@ namespace Pachari.Game
         private const double Slowest = .5, Fastest = 1.5;
         /// <summary>A difference of more than this part, and of this many seconds, is a change and not luck. After so long without a look it is just taken new.</summary>
         private const double Jump = .2, JumpSeconds = 45, LongAgo = 5;
-        /// <summary>A fight takes at most this many potions and arrows between two looks.</summary>
+        /// <summary>A fight takes at most this many potions and arrows or runes between two looks.</summary>
         private const int MostUsed = 10;
         /// <summary>
         /// The estimates are a little on the careful side, because luck shares the blows out: in simulated fights this much was there to the end in nine of ten.
         /// With few potions luck counts for more than with many.
         /// </summary>
-        internal const double ArrowShare = .95;
+        internal const double AmmoShare = .95;
         internal static double PotionShare(double drinks) => Math.Max(.7, .97 - .4 / Math.Sqrt(Math.Max(1, drinks)));
 
         private object fight;

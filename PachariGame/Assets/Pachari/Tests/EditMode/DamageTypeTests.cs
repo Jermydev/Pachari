@@ -12,17 +12,24 @@ using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
-    /// <summary>Slashing, piercing, blunt and the six elements: what every enemy is weak to, what the player hits with, and when it can be changed.</summary>
+    /// <summary>
+    /// Slashing, piercing, blunt and the six elements: what every enemy is weak to, what the player hits with, and when it can be changed. All of it while
+    /// enemies do not dodge (<see cref="EnemiesDodge"/>); EnemiesDodgeTests looks at the other rule.
+    /// </summary>
     public class DamageTypeTests
     {
         private SkillDatabase database;
+        private bool wasOn;
 
         [SetUp]
         public void SetUp()
         {
             database = AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
             database.ClearIndex();
+            (wasOn, EnemiesDodge.IsOn) = (EnemiesDodge.IsOn, false);
         }
+
+        [TearDown] public void TearDown() => EnemiesDodge.IsOn = wasOn;
 
         private IEnumerable<CombatEnemyDefinition> Enemies => database.CombatAreas.SelectMany(a => a.Enemies).Concat(database.Dungeons.SelectMany(d => d.Waves.Select(w => w.Enemy)))
             .Where(e => e != null).GroupBy(e => e.Id).Select(g => g.First());
@@ -63,7 +70,7 @@ namespace Pachari.Tests
             foreach (var enemy in Enemies)
             {
                 double Was(char mine) => before[enemy.Id][0] == mine ? 1.3 : before[enemy.Id][1] == mine ? .8 : 1;
-                double Now(CombatDamageType type) => 1 + DamageTypes.Bonus(enemy.WeakTo, type) / 100.0;
+                double Now(CombatDamageType type) => 1 + enemy.Spot.Bonus(type) / 100.0;
                 Assert.GreaterOrEqual(Now(CombatDamageType.Slashing), Was('m'), $"{enemy.Id}: a sword or a greatsword");
                 Assert.GreaterOrEqual(Now(CombatDamageType.Piercing), Was('r'), $"{enemy.Id}: a bow or a crossbow with the points it starts with");
                 foreach (var element in DamageTypes.Elements) Assert.GreaterOrEqual(Now(element), Was('g'), $"{enemy.Id}: {element}");
@@ -76,28 +83,29 @@ namespace Pachari.Tests
             foreach (var enemy in Enemies)
             {
                 Assert.IsTrue(WeakSpots.Knows(enemy.Id), enemy.Id);
-                Assert.IsTrue(enemy.WeakTo.Any(w => DamageTypes.IsHit(w.Type)), $"{enemy.Id}: no hit");
-                Assert.IsTrue(enemy.WeakTo.Any(w => DamageTypes.IsElement(w.Type)), $"{enemy.Id}: no element");
-                Assert.IsTrue(enemy.WeakTo.All(w => w.Percent is DamageTypes.Strong or DamageTypes.Small), enemy.Id);
-                CollectionAssert.AllItemsAreUnique(enemy.WeakTo.Select(w => w.Type), enemy.Id);
-                StringAssert.EndsWith(".", WeakSpots.WhyOf(enemy.Id), enemy.Id);
-                StringAssert.Contains("eak to ", DamageWords.WeakTo(enemy.WeakTo), enemy.Id);
+                Assert.IsTrue(enemy.WeakTo.Any(DamageTypes.IsHit), $"{enemy.Id}: no hit");
+                Assert.IsTrue(enemy.WeakTo.Any(DamageTypes.IsElement), $"{enemy.Id}: no element");
+                Assert.IsTrue(enemy.WeakTo.All(w => enemy.Spot.Bonus(w) is WeakSpots.Strong or WeakSpots.Small), enemy.Id);
+                Assert.IsFalse(enemy.Spot.CanBeMissed, enemy.Id);
+                CollectionAssert.AllItemsAreUnique(enemy.WeakTo, enemy.Id);
+                StringAssert.EndsWith(".", enemy.Spot.Why, enemy.Id);
+                StringAssert.Contains("eak to ", DamageWords.WeakTo(enemy.Spot), enemy.Id);
             }
             foreach (var element in DamageTypes.Elements)
-                Assert.GreaterOrEqual(Enemies.Count(e => !DamageTypes.IsAnyMagic(e.WeakTo) && DamageTypes.Bonus(e.WeakTo, element) > 0), 9, $"enemies of its own for {element}");
+                Assert.GreaterOrEqual(Enemies.Count(e => !DamageTypes.Elements.All(e.WeakTo.Contains) && e.Spot.Bonus(element) > 0), 9, $"enemies of its own for {element}");
         }
 
         [Test]
         public void TheRightKindDoesMoreAndTheWrongOneCostsNothing()
         {
             var session = Fighter();
-            CombatEnemyDefinition Foe(params DamageWeakness[] weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, weak);
+            CombatEnemyDefinition Foe(params (CombatDamageType, int)[] weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new WeakSpot(weak));
             foreach (var (style, right) in new[] { ("melee", CombatDamageType.Slashing), ("ranged", CombatDamageType.Piercing), ("magic", CombatDamageType.Fire) })
             {
                 double none = session.Combat.RaidHit(Foe(), style);
-                Assert.AreEqual(1.3, session.Combat.RaidHit(Foe(new DamageWeakness(right, 30)), style) / none, .02, style);
-                Assert.AreEqual(1.2, session.Combat.RaidHit(Foe(new DamageWeakness(right, 20)), style) / none, .02, style);
-                Assert.AreEqual(none, session.Combat.RaidHit(Foe(new DamageWeakness(CombatDamageType.Blunt, 30), new DamageWeakness(CombatDamageType.Water, 30)), style), style);
+                Assert.AreEqual(1.3, session.Combat.RaidHit(Foe((right, 30)), style) / none, .02, style);
+                Assert.AreEqual(1.2, session.Combat.RaidHit(Foe((right, 20)), style) / none, .02, style);
+                Assert.AreEqual(none, session.Combat.RaidHit(Foe((CombatDamageType.Blunt, 30), (CombatDamageType.Water, 30)), style), style);
             }
         }
 
@@ -228,13 +236,13 @@ namespace Pachari.Tests
             Assert.AreEqual("Your arrows and bolts have blunt tips now.", combat.LastMessage);
             Assert.IsTrue(combat.ChooseType(CombatDamageType.Slashing));
             Assert.AreEqual("Your arrows and bolts have Razor points now.", combat.LastMessage);
-            var weak = new[] { new DamageWeakness(CombatDamageType.Blunt, 30) };
+            var weak = new WeakSpot(new[] { (CombatDamageType.Blunt, 30), (CombatDamageType.Slashing, 20) });
             Assert.AreEqual("Your blunt tips are right for it: 30% more damage.", DamageWords.Right("ranged", CombatDamageType.Blunt, weak));
-            Assert.AreEqual("Nothing is lost. Blunt tips would do 30% more.", DamageWords.Better("ranged", weak[0]));
-            Assert.AreEqual("Nothing is lost. Razor points would do 20% more.", DamageWords.Better("ranged", new DamageWeakness(CombatDamageType.Slashing, 20)));
+            Assert.AreEqual("Nothing is lost. Blunt tips would do 30% more.", DamageWords.Better("ranged", CombatDamageType.Blunt, weak));
+            Assert.AreEqual("Nothing is lost. Razor points would do 20% more.", DamageWords.Better("ranged", CombatDamageType.Slashing, weak));
             var ammo = database.FindItem("yew_arrows");
             Assert.AreEqual($"{ammo.DisplayName} with blunt tips", DamageWords.WithPoints(ammo, CombatDamageType.Blunt));
-            var shell = Enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Blunt) > 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Piercing) == 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 0);
+            var shell = Enemies.First(e => e.Spot.Bonus(CombatDamageType.Blunt) > 0 && e.Spot.Bonus(CombatDamageType.Piercing) == 0 && e.Spot.Bonus(CombatDamageType.Slashing) == 0);
             Assert.AreEqual("You take blunt tips. They do the most damage here.", BestWeapon.For(session, database, "ranged", shell).Take(session, "ranged"));
             var picker = new Pachari.UI.DamageTypePicker();
             picker.Refresh(combat, "ranged");
@@ -255,8 +263,8 @@ namespace Pachari.Tests
             session.Inventory.Set(before, 0);
             Assert.IsTrue(session.Equipment.Restore("ranged", EquipmentSlot.Tool, weapon.Id, database, 60));
             session.Inventory.Set(session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo), 0);
-            Assert.IsFalse(combat.UsesPoints);
-            CombatEnemyDefinition Foe(CombatDamageType weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new[] { new DamageWeakness(weak, 30) });
+            Assert.IsFalse(combat.UsesChoice("ranged"));
+            CombatEnemyDefinition Foe(CombatDamageType weak) => new("dummy", "Dummy", 60, 1000, 10, 10, 10, CombatDamageType.Melee, 2f, 1, null, null, false, new WeakSpot(new[] { (weak, 30) }));
             var mirejaw = RaidCatalog.Find("mirejaw"); // piercing is right in its third part
             foreach (var points in DamageTypes.Hits)
             {
@@ -296,10 +304,11 @@ namespace Pachari.Tests
             picker.Refresh(session.Combat, "magic");
             var buttons = DamageTypes.Elements.Select(e => picker.Q<UnityEngine.UIElements.Button>("element-" + DamageWords.Of(e))).ToList();
             Assert.AreEqual(6, buttons.Count(b => b != null));
-            CollectionAssert.AreEqual(DamageTypes.Elements.Select(DamageWords.Name), buttons.Select(b => b.text));
+            string Named(UnityEngine.UIElements.Button button) => button.text.Split('\n')[0];
+            CollectionAssert.AreEqual(DamageTypes.Elements.Select(DamageWords.Name), buttons.Select(Named), "and below it how many runes there are (RuneTests)");
             session.Combat.ChooseType(CombatDamageType.Ice);
             picker.Refresh(session.Combat, "magic");
-            Assert.AreEqual("Ice", buttons.Single(b => b.ClassListContains("damage-type__chosen")).text);
+            Assert.AreEqual("Ice", Named(buttons.Single(b => b.ClassListContains("damage-type__chosen"))));
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
             picker.Refresh(session.Combat, "magic");
             Assert.IsTrue(buttons.All(b => !b.enabledSelf), "not in a fight");
@@ -312,7 +321,7 @@ namespace Pachari.Tests
         {
             var session = Fighter(60);
             foreach (var spear in database.GearFor("melee", EquipmentSlot.Tool).Where(i => i.IsSpear() && i.RequiredSkillLevel <= 60)) session.Inventory.Set(spear.Id, 1);
-            var pierced = Enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Piercing) == 30 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 0);
+            var pierced = Enemies.First(e => e.Spot.Bonus(CombatDamageType.Piercing) == 30 && e.Spot.Bonus(CombatDamageType.Slashing) == 0);
             var best = BestWeapon.For(session, database, "melee", pierced);
             Assert.AreEqual((true, CombatDamageType.Piercing), (best.NewWeapon, best.Type));
             string said = best.Take(session, "melee");
@@ -320,10 +329,10 @@ namespace Pachari.Tests
             Assert.AreEqual(best.Weapon.Id, session.Equipment.GetItemId("melee", EquipmentSlot.Tool));
             Assert.AreEqual(BestWeapon.AlreadyText, BestWeapon.For(session, database, "melee", pierced).Take(session, "melee"));
 
-            var watery = Enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Water) > 0 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Fire) == 0);
+            var watery = Enemies.First(e => e.Spot.Bonus(CombatDamageType.Water) > 0 && e.Spot.Bonus(CombatDamageType.Fire) == 0);
             Assert.AreEqual("You take water. It does the most damage here.", BestWeapon.For(session, database, "magic", watery).Take(session, "magic"));
             Assert.AreEqual(CombatDamageType.Water, session.Combat.Element);
-            var slashed = Enemies.First(e => DamageTypes.Bonus(e.WeakTo, CombatDamageType.Slashing) == 30 && DamageTypes.Bonus(e.WeakTo, CombatDamageType.Piercing) == 0);
+            var slashed = Enemies.First(e => e.Spot.Bonus(CombatDamageType.Slashing) == 30 && e.Spot.Bonus(CombatDamageType.Piercing) == 0);
             Assert.AreEqual("You take Razor points. They do the most damage here.", BestWeapon.For(session, database, "ranged", slashed).Take(session, "ranged"));
 
             Assert.IsTrue(Start(session, "cave_troll", "magic"), session.Combat.LastMessage);
@@ -405,18 +414,19 @@ namespace Pachari.Tests
         [Test]
         public void TheWordsAreThoseOfThePlan()
         {
-            var both = new[] { new DamageWeakness(CombatDamageType.Slashing, 30), new DamageWeakness(CombatDamageType.Piercing, 20), new DamageWeakness(CombatDamageType.Ice, 20) };
-            var magic = DamageTypes.Weak(30, DamageTypes.Elements.ToArray()).Append(new DamageWeakness(CombatDamageType.Blunt, 20)).ToArray();
+            var both = new WeakSpot(new[] { (CombatDamageType.Slashing, 30), (CombatDamageType.Piercing, 20), (CombatDamageType.Ice, 20) });
+            var magic = new WeakSpot(DamageTypes.Elements.Select(e => (e, 30)).Append((CombatDamageType.Blunt, 20)).ToArray());
             Assert.AreEqual("Weak to slashing. A little weak to piercing and ice.", DamageWords.WeakTo(both));
             Assert.AreEqual("Weak to any magic. A little weak to blunt.", DamageWords.WeakTo(magic));
-            Assert.AreEqual("slashing, piercing and ice", DamageWords.Kinds(both));
-            Assert.AreEqual("everything", DamageWords.Kinds(DamageTypes.Everything(30)));
+            Assert.AreEqual("slashing, piercing and ice", DamageWords.Kinds(both.Right));
+            Assert.AreEqual("everything", DamageWords.Kinds(DamageTypes.Hits.Concat(DamageTypes.Elements)));
             Assert.AreEqual("Your weapon is right for it: 30% more damage.", DamageWords.Right("melee", CombatDamageType.Slashing, both));
             Assert.AreEqual("Your Needle points are right for it: 20% more damage.", DamageWords.Right("ranged", CombatDamageType.Piercing, both));
             Assert.AreEqual("Your ice is right for it: 20% more damage.", DamageWords.Right("magic", CombatDamageType.Ice, both));
             Assert.AreEqual("Any element is right here: 30% more damage.", DamageWords.Right("magic", CombatDamageType.Wind, magic));
-            Assert.AreEqual("Nothing is lost. Water would do 20% more.", DamageWords.Better("magic", new DamageWeakness(CombatDamageType.Water, 20)));
-            Assert.AreEqual("Nothing is lost. A piercing weapon would do 20% more.", DamageWords.Better("melee", new DamageWeakness(CombatDamageType.Piercing, 20)));
+            Assert.AreEqual("Nothing is lost. Ice would do 20% more.", DamageWords.Better("magic", CombatDamageType.Ice, both));
+            Assert.AreEqual("Nothing is lost. A piercing weapon would do 20% more.", DamageWords.Better("melee", CombatDamageType.Piercing, both));
+            Assert.AreEqual("", DamageWords.DodgeAndWrong(both));
             var ammo = database.AllItems.First(i => i.IsAmmo && !i.IsBoltAmmo);
             Assert.AreEqual($"{ammo.DisplayName} with Razor points", DamageWords.WithPoints(ammo, CombatDamageType.Slashing));
             Assert.AreEqual("Blunt tips", DamageWords.BluntPoints, "as the owner wants it");

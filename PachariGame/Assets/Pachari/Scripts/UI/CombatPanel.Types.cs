@@ -27,10 +27,10 @@ namespace Pachari.UI
         private void AddWeakSpots(CombatEnemyDefinition enemy)
         {
             var weak = Box("enemy-card__weak");
-            weak.Add(Text("Weak to", "enemy-card__weak-to"));
+            if (!enemy.Spot.CanBeMissed) weak.Add(Text("Weak to", "enemy-card__weak-to")); // else the signs say it themselves, and what is wrong
             weak.Add(cardSigns = new DamageSigns(type => combat?.ChooseType(type)));
             shownSigns = default; // the new ones are empty, also for the enemy that was there before
-            weak.Add(cardWhy = Text(WeakSpots.WhyOf(enemy.Id), "enemy-card__stats"));
+            weak.Add(cardWhy = Text(enemy.Spot.Why, "enemy-card__stats"));
             weak.EnableInClassList("enemy-card__weak--none", enemy.WeakTo.Count == 0);
             enemyDetails.Add(weak);
             enemyDetails.Add(cardMatchup = Text("", "enemy-card__matchup"));
@@ -42,13 +42,14 @@ namespace Pachari.UI
         {
             string style = selectedCombatSkill;
             var mine = combat.DamageTypeOf(style);
-            string needed = style == "ranged" && !combat.UsesPoints ? combat.AmmoWord : "";
+            string needed = string.Join("|", enemy.WeakTo.Select(type => combat.NeededFor(style, type)));
             var look = (enemy, style, mine, needed);
-            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.WeakTo, style, mine, needed); shownSigns = look; }
+            if (!look.Equals(shownSigns)) { cardSigns.Show(enemy.Spot, style, mine, type => combat.NeededFor(style, type)); shownSigns = look; }
             var (words, good) = combat.MatchupText(enemy, style);
             cardMatchup.text = words;
             SetDisplay(cardMatchup, words.Length > 0);
             cardMatchup.EnableInClassList("enemy-card__matchup--good", good);
+            cardMatchup.EnableInClassList("enemy-card__matchup--bad", combat.MatchOf(enemy, style) == TypeMatch.Wrong);
             SetDisplay(cardWhy, cardWhy.text.Length > 0);
             SetDisplay(cardTaken, cardTaken.text.Length > 0);
         }

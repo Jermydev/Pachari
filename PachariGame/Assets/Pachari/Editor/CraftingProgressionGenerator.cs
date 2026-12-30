@@ -82,34 +82,6 @@ namespace Pachari.Editor
             new("Worldheart", "worldheart_bar", "worldheart_bar", 95),
         };
 
-        // Sword attack by unlock level, from the old sword ladder (Stone 1 ... 99), so a
-        // sword is as strong as the old ones around its level were. Worldheart, the last, has the top attack.
-        /// <summary>A spear takes both hands since December 2026. Its blows are as quick as a sword's, so its power is higher: over time it does as much as the greatsword of the
-        /// same level (measured with the fights of the game).</summary>
-        private static readonly (int level, int power)[] SpearCurve =
-            { (1, 5), (10, 9), (20, 12), (30, 17), (40, 20), (50, 22), (60, 28), (70, 33), (80, 36), (90, 40) };
-
-        private static int SpearPower(int level) => SpearCurve.Last(c => c.level <= Math.Max(1, level)).power;
-
-        private static readonly (int level, int power)[] SwordCurve =
-        {
-            (1, 5), (8, 8), (20, 11), (30, 14), (40, 17), (50, 20), (57, 23), (65, 26),
-            (72, 29), (80, 32), (88, 35), (92, 38), (95, 41),
-        };
-
-        private static int SwordPower(int level)
-        {
-            if (level <= SwordCurve[0].level) return SwordCurve[0].power;
-            for (int i = 1; i < SwordCurve.Length; i++)
-                if (level <= SwordCurve[i].level)
-                {
-                    var (l0, p0) = SwordCurve[i - 1];
-                    var (l1, p1) = SwordCurve[i];
-                    return Mathf.RoundToInt(Mathf.Lerp(p0, p1, (level - l0) / (float)(l1 - l0)));
-                }
-            return SwordCurve[SwordCurve.Length - 1].power;
-        }
-
         // One wood per 10-level tier. The logs keep their Woodcutting level; the weapons made
         // from them unlock at the tier. Stats follow the level (TierPosition), as before.
         private static readonly CraftTier[] WoodTiers =
@@ -349,7 +321,6 @@ namespace Pachari.Editor
             foreach (var tier in GearTiers)
             {
                 int index = Array.IndexOf(GearTiers, tier);
-                int power = 2 + index * 3;
                 string material = tier.name.ToLowerInvariant();
                 string barId = tier.barId;
                 int armourLevel = ArmourTiers.FirstOrDefault(t => t.metal == tier.name).level;
@@ -360,7 +331,6 @@ namespace Pachari.Editor
                 {
                     if (p != 4 && armourLevel == 0) continue;
                     int unlock = p == 4 ? tier.level : armourLevel;
-                    if (p == 4) power = SwordPower(unlock) - 3;
                     string id;
                     if (tier.name == "Iron") id = pieces[p] switch
                     {
@@ -371,8 +341,9 @@ namespace Pachari.Editor
                     string display = $"{tier.name} {pieces[p]}";
                     string owner = p == 4 ? "melee" : "defence";
                     var output = gear(id, display, owner, slots[p], unlock,
-                        p == 4 ? power + 3 : 0, p == 4 ? 0 : PlateGuard(index, slots[p]), 8 + index * 12);
+                        0, p == 4 ? 0 : PlateGuard(index, slots[p]), 8 + index * 12);
                     output.EditorSetValue(8 + index * 12);
+                    if (p == 4) WeaponSteps.Put(output, "sword", unlock);
                     int cost = p switch { 1 => 8, 2 => 6, 4 => 5, _ => 4 };
                     RecipeIngredient[] recipe = tier.name == "Stone"
                         ? new[] { need("stone", "Stone", cost) }
@@ -413,13 +384,13 @@ namespace Pachari.Editor
 
                 string bowId = i == 0 ? "rough_bow" : i == 4 ? "oak_bow" : $"{tier.name.ToLowerInvariant()}_bow";
                 string bowName = i == 0 ? "Roughwood Bow" : i == 4 ? "Oak Longbow" : $"{tier.name} Bow";
-                var bow = gear(bowId, bowName, "ranged", EquipmentSlot.Tool, level, 2 + i * 2, 0, 12 + i * 9);
+                var bow = WeaponSteps.Put(gear(bowId, bowName, "ranged", EquipmentSlot.Tool, level, 0, 0, 12 + i * 9), "bow", level);
                 action(woodworking, i == 0 ? "woodworking.rough_bow" : i == 4 ? "woodworking.oak_bow" : $"woodworking.{bowId}",
                     i == 0 ? "Shape Roughwood Bow" : i == 4 ? "Carve Oak Longbow" : $"Carve {bowName}", level,
                     CraftXp[i], bow, "Bows", 1, need(logsId, logsName, 5 + i / 2));
 
                 string spearId = $"{tier.name.ToLowerInvariant()}_spear";
-                var spear = gear(spearId, $"{tier.name} Spear", "melee", EquipmentSlot.Tool, level, SpearPower(level), 0, 10 + i * 8);
+                var spear = WeaponSteps.Put(gear(spearId, $"{tier.name} Spear", "melee", EquipmentSlot.Tool, level, 0, 0, 10 + i * 8), "spear", level);
                 RecipeIngredient[] spearRecipe = string.IsNullOrEmpty(materialBar)
                     ? new[] { need(logsId, logsName, 3), need("stone", "Stone") }
                     : new[] { need(logsId, logsName, 3 + i / 3), need(materialBar, materialBar == "stone" ? "Stone" : $"{tier.name} Bar") };
@@ -437,8 +408,7 @@ namespace Pachari.Editor
                     need(logsId, logsName, 6 + i / 2));
 
                 string crossbowId = $"{tier.name.ToLowerInvariant()}_crossbow";
-                var crossbow = gear(crossbowId, $"{tier.name} Crossbow", "ranged", EquipmentSlot.Tool, level,
-                    3 + i * 2, 0, 14 + i * 10);
+                var crossbow = WeaponSteps.Put(gear(crossbowId, $"{tier.name} Crossbow", "ranged", EquipmentSlot.Tool, level, 0, 0, 14 + i * 10), "crossbow", level);
                 RecipeIngredient[] crossbowRecipe = string.IsNullOrEmpty(materialBar)
                     ? new[] { need(logsId, logsName, 5), need("stone", "Stone", 2) }
                     : new[] { need(logsId, logsName, 4 + i / 3), need(materialBar, materialBar == "stone" ? "Stone" : $"{tier.name} Bar", 2) };
@@ -453,8 +423,8 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                // The spear takes both hands: over time it does as much as the Worldheart greatsword.
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, kind == "spear" ? 45 : 32, 0, 300);
+                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, 32, 0, 300);
+                if (kind != "staff") WeaponSteps.Put(weapon, kind, 95);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));

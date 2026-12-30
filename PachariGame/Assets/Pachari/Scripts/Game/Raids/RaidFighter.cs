@@ -5,7 +5,7 @@ using Pachari.Skills;
 
 namespace Pachari.Game
 {
-    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier, Special, Wound, Move, Cloud, Withstood, StruckBack }
+    public enum RaidStrike { Hit, Blow, Blocked, Healed, Dodged, Barrier, Special, Wound, Move, Cloud, Withstood, StruckBack, Missed }
 
     /// <summary>How the fight stands at this moment, as far as one player's own blows are concerned.</summary>
     public readonly struct RaidMoment
@@ -229,16 +229,23 @@ namespace Pachari.Game
         // The boss's health belongs to the whole group, so here every rule but the boiling potions is a weaker hit: just as long a fight.
         private double RuleShare => rule == null || rule.Cost == RuleCost.PotionsBoil ? 1 : BossRules.HitShare;
 
+        private HitLuck hitLuck;
+        private HitSpread hitSpread;
+
         private void Hit(RaidMoment now)
         {
             if (!combat.CanFightWith(Style)) return;
             double one = combat.RaidHit(now.Foe, Style) * now.DamageTaken * RuleShare * WeakSpot(now);
-            LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
-            combat.UseRaidAmmo(Style);
-            Count(LastHit);
-            Struck?.Invoke(RaidStrike.Hit, LastHit);
+            int chance = combat.HitChance(now.Foe, Style);
             float every = combat.RaidHitSeconds(Style, true);
-            double perSecond = one * combat.LuckyHitsOnAverage(Style) / every;
+            hitLuck ??= new HitLuck(random.NextDouble);
+            // A hit that a special attack goes off with never misses.
+            bool hits = hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), every));
+            if (hits) LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough() * (hitSpread ??= new HitSpread(random.NextDouble)).Next()) * combat.LuckyHits(Style, random.Next));
+            combat.UseRaidAmmo(Style);
+            if (hits) Count(LastHit);
+            Struck?.Invoke(hits ? RaidStrike.Hit : RaidStrike.Missed, hits ? LastHit : 0);
+            double perSecond = one * combat.LuckyHitsOnAverage(Style) / every * (chance / 100.0);
             Count(special.Strike(Style, combat.StyleLevel(Style), every, perSecond, now.Foe.IsBoss, int.MaxValue, MaximumHealth, 0, out int healed));
             Health = Math.Min(MaximumHealth, Health + healed);
         }

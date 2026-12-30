@@ -70,7 +70,7 @@ namespace Pachari.UI
                 line.Item = i < count ? combat.ItemOf(lasting[i], style, inGroup) : null;
                 if (i >= count) continue;
                 bool isPotion = lasting[i].Name == Supply.Potions;
-                var empty = (isPotion ? null : combat.FirstAmmo?.Icon) ?? EquipmentSlotIcons.For(isPotion ? EquipmentSlot.Potion : EquipmentSlot.Ammo, combat: true);
+                var empty = (isPotion ? null : combat.FirstAmmo(style)?.Icon) ?? EquipmentSlotIcons.For(isPotion ? EquipmentSlot.Potion : EquipmentSlot.Ammo, combat: true);
                 GearPicture.ShowSmall(line.Icon, line.Item?.Icon ?? empty, line.Item != null);
                 line.Icon.EnableInClassList("supply__icon--empty", line.Item == null);
                 line.Root.EnableInClassList("supply--lacks", lacksAmmo && !isPotion);

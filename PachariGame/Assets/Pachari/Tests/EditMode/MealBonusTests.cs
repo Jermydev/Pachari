@@ -56,7 +56,7 @@ namespace Pachari.Tests
             var fed = Fighter(style);
             var meal = Eat(fed, MealFor(style));
             int others = fed.XpBonusSources(style).Where(s => s.source != "Meal").Sum(s => s.percent);
-            double reward = plain.Combat.CurrentEnemy.ExperienceReward, without = XpOfAWin(plain, style), with = XpOfAWin(fed, style);
+            double reward = plain.Combat.XpOf(plain.Combat.CurrentEnemy, style), without = XpOfAWin(plain, style), with = XpOfAWin(fed, style);
             Assert.Greater(with, without, style);
             Assert.That((with - without) / reward, Is.EqualTo(meal.SkillBuffXpPercent / 100.0).Within(1.1 / reward + .002), $"{style}: {without} without and {with} with the meal, {others}% from the rest");
         }

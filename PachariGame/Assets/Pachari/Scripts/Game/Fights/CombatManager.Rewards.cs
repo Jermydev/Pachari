@@ -19,28 +19,41 @@ namespace Pachari.Game
             if (item != null && quantity > 0) pendingLoot.Add(new CombatLootResult(item, quantity));
         }
 
-        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
+        private Dictionary<CombatEnemyDefinition, int> landLevels;
+
+        /// <summary>
+        /// The part of its XP that this enemy pays a fighter of that style now (FightPay.XpLeft). In a dungeon the level of the dungeon counts for all its
+        /// enemies. Raids, the giant and the tower are not among these: they always pay all.
+        /// </summary>
+        public double XpLeft(CombatEnemyDefinition enemy, string style)
+        {
+            if (landLevels == null)
+            {
+                landLevels = new Dictionary<CombatEnemyDefinition, int>();
+                if (database == null) return 1;
+                foreach (var foe in database.CombatAreas.Where(a => a != null).SelectMany(a => a.Enemies))
+                    if (foe != null) landLevels[foe] = foe.Level;
+                foreach (var dungeon in database.Dungeons.Where(d => d != null))
+                    foreach (var wave in dungeon.Waves)
+                        if (wave?.Enemy != null) landLevels[wave.Enemy] = dungeon.RecommendedLevel;
+            }
+            return enemy != null && landLevels.TryGetValue(enemy, out int level) ? FightPay.XpLeft(StyleLevel(style), level) : 1;
+        }
+
+        /// <summary>The XP for a win against this enemy in that style, without bonuses and before the stance.</summary>
+        public int XpOf(CombatEnemyDefinition enemy, string style) => Mathf.Max(1, Mathf.RoundToInt((float)(enemy.ExperienceReward * XpLeft(enemy, style))));
+
+        private int DefenceXpPerEnemyAttack => XpOfABlow(CurrentEnemy, ActiveSkillId) * (Guarding ? 2 : 1) + (UsesShield(ActiveSkillId) ? 1 : 0);
         private int DefenceXpPerDefeat => DefenceXpFor(StanceOf(ActiveSkillId));
         private int StyleXpPerDefeat => StyleXpFor(StanceOf(ActiveSkillId));
-        private int DefenceXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.DefenceXpPercent(stance) / 100);
-        private int StyleXpFor(Stance stance) => Mathf.Max(1, CurrentEnemy.ExperienceReward * GuardRules.StyleXpPercent(stance) / 100);
+        private int DefenceXpFor(Stance stance) => Mathf.Max(1, XpOf(CurrentEnemy, ActiveSkillId) * GuardRules.DefenceXpPercent(stance) / 100);
+        private int StyleXpFor(Stance stance) => Mathf.Max(1, XpOf(CurrentEnemy, ActiveSkillId) * GuardRules.StyleXpPercent(stance) / 100);
 
-        /// <summary>XP bonus of the active style's gear (rings included) plus the equipped necklace or charm.</summary>
+        /// <summary>More XP by Mastery, companions, upgrades, the camp and a meal. Gear gives none in a fight.</summary>
         private int CombatXpBonusPercent => CombatXpBonusFor(ActiveSkillId);
 
-        private int CombatXpBonusFor(string skillId, bool reward = false, bool withMeal = true)
-        {
-            int bonus = equipment?.SkillXpBonusPercent(skillId, database) ?? 0;
-            // The shield's Defence XP goes with using it.
-            if (skillId == "defence" && !UsesShield(ActiveSkillId)) bonus -= EquippedShield?.SkillXpBonusPercent ?? 0;
-            if (skillId == ActiveSkillId)
-            {
-                var charm = WornNow("combat", EquipmentSlot.Charm);
-                if (charm != null && charm.Fits("combat", EquipmentSlot.Charm)) bonus += charm.SkillXpBonusPercent;
-            }
-            var bonusProvider = reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus;
-            return bonus + (WornSet?.XpPercent ?? 0) + (bonusProvider?.Invoke(skillId) ?? 0) + (withMeal ? MealXp(skillId) : 0);
-        }
+        private int CombatXpBonusFor(string skillId, bool reward = false, bool withMeal = true) =>
+            ((reward ? rewardXpBonus ?? extraXpBonus : extraXpBonus)?.Invoke(skillId) ?? 0) + (withMeal ? MealXp(skillId) : 0);
 
         private static long BoostXp(int amount, int bonusPercent) =>
             (long)System.Math.Round(amount * (100.0 + bonusPercent) / 100.0, System.MidpointRounding.AwayFromZero);

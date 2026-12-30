@@ -52,7 +52,7 @@ namespace Pachari.Game
                 defenceXpBefore = combat.skills.GetXp("defence");
                 Report.StyleLevelBefore = combat.skills.GetLevel(combat.ActiveSkillId);
                 combat.EnemyDefeated += Kill;
-                combat.ArrowsOut += OutOfArrows;
+                combat.AmmoOut += OutOfAmmo;
                 if (combat.Goals != null) combat.Goals.Reached += AtGoal;
                 combat.away = Report;
                 combat.stillFor = 0; // nobody watches a boss change
@@ -61,7 +61,7 @@ namespace Pachari.Game
 
             private void Kill(string _) => Report.Kills++;
             private void AtGoal(WorkGoal goal) => Report.Goal = goal;
-            private void OutOfArrows(ItemDefinition _) => Report.ArrowsOutAfter = Fought;
+            private void OutOfAmmo(ItemDefinition _) => Report.AmmoOutAfter = Fought;
 
             /// <summary>Counts on. False when the time for this piece was up first; the next call goes on from there.</summary>
             /// <param name="seconds">All the time away. It may have grown since the last piece.</param>
@@ -98,7 +98,7 @@ namespace Pachari.Game
             private void Leave()
             {
                 combat.EnemyDefeated -= Kill;
-                combat.ArrowsOut -= OutOfArrows;
+                combat.AmmoOut -= OutOfAmmo;
                 combat.away = null;
                 if (combat.Goals != null) combat.Goals.Reached -= AtGoal;
             }
