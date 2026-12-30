@@ -34,6 +34,7 @@ namespace Pachari.Game
         // A wait that ended before this moment of the step: the potion comes first, also before the hit that beats the enemy. Only steps longer than a frame notice it.
         private void DrinkBefore(double secondsAgo)
         {
+            blowAgo = secondsAgo;
             if (potionCooldown + secondsAgo < 0) AutoDrinkPotions(-potionCooldown);
         }
 
