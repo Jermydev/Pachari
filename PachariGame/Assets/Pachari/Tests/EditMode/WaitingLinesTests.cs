@@ -194,6 +194,9 @@ namespace Pachari.Tests
                 Call("Select", database.Get(style));
                 var panel = (CombatPanel)Get("combatPanel");
                 T Of<T>(object from, string name) => (T)from.GetType().GetField(name, Hidden).GetValue(from);
+                var said = Of<SupplyText>(panel, "stagePace");
+                var saidWords = said.Q<Label>(className: "supply-text__words");
+                VisualElement Potions() => said.Query(className: "supply").First();
                 string Pace() => (string)typeof(CombatPanel).GetMethod("PaceText", Hidden).Invoke(panel, new object[] { style });
                 int Until(string what)
                 {
@@ -208,7 +211,13 @@ namespace Pachari.Tests
                         Assert.Less(++looks, 20_000, $"{style}, {what}: it never comes to an end");
                     } while (stage.IsWaiting || bar.IsWaiting);
                     string words = WaitingLinesTests.FromNothing(combat, Pace);
-                    Assert.IsTrue(Of<Label>(panel, "stagePace").text.StartsWith(words), $"{style}, {what}: \"{Of<Label>(panel, "stagePace").text}\" and not \"{words}\"");
+                    Assert.Greater(words.Length, 0, $"{style}, {what}");
+                    Assert.IsTrue(saidWords.text.StartsWith(words), $"{style}, {what}: \"{saidWords.text}\" and not \"{words}\"");
+                    Assert.AreEqual((DisplayStyle.Flex, DisplayStyle.Flex), (said.style.display.value, saidWords.style.display.value), $"{style}, {what}: hidden");
+                    // Beside the time of the potions stands the one that is drunk next, or the empty slot.
+                    var picture = Potions().Q<Image>(className: "supply__icon");
+                    Assert.AreEqual(combat.NextPotion == null, picture.ClassListContains("supply__icon--empty"), $"{style}, {what}");
+                    Assert.AreSame(combat.NextPotion != null ? combat.NextPotion.Icon : EquipmentSlotIcons.For(EquipmentSlot.Potion, combat: true), picture.image, $"{style}, {what}");
                     string line = WaitingLinesTests.FromNothing(combat, () => FightOutlook.Line(combat, database, n => (string)Call("FormatForecastRate", n)));
                     Assert.Greater(line.Length, 0);
                     // The times in it run down by a clock of their own, so only the words before them count.
@@ -225,6 +234,14 @@ namespace Pachari.Tests
                 if (Until("the last potion of the kind in the slot") > 1) waited++;
                 foreach (var potion in database.HealingItems) session.Inventory.Set(potion.Id, 0);
                 Until("the last potion of all");
+                Assert.IsNull(combat.NextPotion);
+                // The times are worked out after the words, so they may take a few pictures more.
+                for (int looks = 0; Potions().Q<Label>(className: "supply__time").text != "Potions: none"; looks++)
+                {
+                    Assert.Less(looks, 20_000, $"{style}: \"{Potions().Q<Label>(className: "supply__time").text}\" stays although there is none left");
+                    panel.UpdateAnimation(0, .02f, false);
+                }
+                Assert.IsTrue(saidWords.text.StartsWith(WaitingLinesTests.FromNothing(combat, Pace)), $"{style}, at the very end: \"{saidWords.text}\"");
                 combat.Stop();
             }
             Assert.Greater(waited, 2, "hardly anything had to wait, so little was tried");
