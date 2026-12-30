@@ -50,6 +50,7 @@ namespace Pachari.Game
 
         private void OnEnemyDefeated()
         {
+            isPaying = true;
             string defeatedEnemyId = CountsAs(CurrentEnemy.Id);
             if (!string.IsNullOrEmpty(defeatedEnemyId)) Records[defeatedEnemyId] = Record(defeatedEnemyId) + 1;
             EnemyDefeated?.Invoke(defeatedEnemyId);
@@ -125,9 +126,14 @@ namespace Pachari.Game
             bool isGoal = activeArea != null && Goals?.Count(WorkGoals.FightId(defeatedEnemyId), 1) == true;
             if (isFull) EndFight(); // last: the map and the goal still ask where the fight was
             if (isGoal) StopAtGoal(defeatedEnemyId);
+            isPaying = false;
+            if (!IsActive) TakeNextAfterFight();
             if (runsOver != null) Goals.Finish(runsOver);
             Changed?.Invoke();
         }
+
+        // A win is paid with what was in the hands, and only then what waits is put on.
+        private bool isPaying;
 
         // The last fight ended because its dungeon was cleared.
         private bool isCleared;

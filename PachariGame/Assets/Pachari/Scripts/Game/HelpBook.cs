@@ -76,7 +76,7 @@ namespace Pachari.Game
                 new HelpCard("Running away", "Press Run Away and you keep the health you have left, but the enemy is back at full health next time. After a fall you stand up with a quarter of your health.", "item:minor_health_potion")),
             new HelpPage("damage", "Kinds of damage",
                 new HelpCard("Knight", "Your weapon decides: swords and greatswords slash, spears pierce, maces and mauls are blunt. \"Take my best\" on the card of an enemy finds the right one in your bank.", "item:steel_sword", "item:steel_greatsword", "item:maple_spear"),
-                new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. Do it before the fight.", "item:oak_bow", "item:oak_staff"),
+                new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. In a fight, a new choice counts from the next enemy on.", "item:oak_bow", "item:oak_staff"),
                 new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
                 new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")
@@ -117,7 +117,7 @@ namespace Pachari.Game
                 new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:oak_bow"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
-                new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),
+                new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Another weapon comes with the next enemy, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),
                 new HelpCard("All bonuses", "Press More under your gear, then All bonuses, to see everything that helps you in a fight and where it comes from.", "skill:melee")),
             new HelpPage("dungeons", "Choosing a fight",
                 new HelpCard("Places", "Pick a place, then an enemy, and fight it for as long as you like. A closed place needs its level, and often wins over one enemy or a dungeon cleared: point at it to read which.", "sign:help_choosing_a_fight"),

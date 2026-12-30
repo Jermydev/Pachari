@@ -57,7 +57,7 @@ namespace Pachari.Tests
         {
             Assert.AreEqual(3600, CombatManager.SecondsToRest, "the card says about an hour");
             string card = HelpBook.Find("fightgear").Cards.Single(c => c.Title == "What stays").Text;
-            foreach (string part in new[] { "stays as it is after a fight", "in about an hour", "Your weapon stays", "the same ring only once" }) StringAssert.Contains(part, card);
+            foreach (string part in new[] { "stays as it is after a fight", "in about an hour", "with the next enemy", "the same ring only once" }) StringAssert.Contains(part, card);
         }
 
         [Test]

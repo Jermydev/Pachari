@@ -9,7 +9,8 @@ namespace Pachari.Game
         /// Why the running fight would soon end in a fall ("your armor is too old for it now"); null when none runs, or when it goes on for
         /// about an hour or more: a fall away from the game costs nothing, so everything won until then is a gain.
         /// </summary>
-        public string WhyFightIsLost
+        public string WhyFightIsLost => WithNext(() => WhyLost);
+        private string WhyLost
         {
             get
             {
@@ -39,7 +40,8 @@ namespace Pachari.Game
         }
 
         /// <summary>The enemy in the open areas that gives the most XP an hour among those the player can hold for a night with the potion that is next. Nothing when there is none.</summary>
-        public (CombatAreaDefinition area, CombatEnemyDefinition enemy) BestHeldFight(string styleId)
+        public (CombatAreaDefinition area, CombatEnemyDefinition enemy) BestHeldFight(string styleId) => WithNext(() => BestHeld(styleId));
+        private (CombatAreaDefinition area, CombatEnemyDefinition enemy) BestHeld(string styleId)
         {
             string style = ValidStyle(styleId);
             (CombatAreaDefinition, CombatEnemyDefinition) best = default;

@@ -9,7 +9,7 @@ namespace Pachari.Game
 {
     /// <summary>
     /// The kind of damage the player does: the weapon of a knight, the points on the arrows, the element of a mage. Every fight, estimate and page asks here.
-    /// It is chosen before a fight and stays through it, like the weapon (<see cref="IsInTheFight"/>).
+    /// Another one that is chosen in a fight waits for the next enemy, like the weapon (<see cref="NextType"/>).
     /// </summary>
     public sealed partial class CombatManager
     {
@@ -129,7 +129,8 @@ namespace Pachari.Game
         /// Before a raid, where nothing can be changed any more later, about what this class hits with: "Weak to fire in part 1 of 3. Resists it in part 3." Each class and each kind
         /// has it equally often, so there is no best one, but a group does well with different ones.
         /// </summary>
-        public string RightPartsText(RaidBoss boss, string styleId)
+        public string RightPartsText(RaidBoss boss, string styleId) => WithNext(() => RightParts(boss, styleId));
+        private string RightParts(RaidBoss boss, string styleId)
         {
             string style = ValidStyle(styleId);
             if (style == "magic" && IsBare(style)) return $"{BareText(style)}.";
@@ -159,29 +160,30 @@ namespace Pachari.Game
         /// <summary>For who chose an element before they opened one after the other: fire, until the level is there.</summary>
         internal void LeaveClosedElement() { if (!IsOpen(Element)) Element = FirstElement; }
 
-        /// <summary>Points and element stay through a fight, as the weapon does.</summary>
+        /// <summary>Points and element stay until the enemy is beaten, as the weapon does: another one that is chosen now waits.</summary>
         public bool IsTypeFixed(string style) => style is "ranged" or "magic" && IsInTheFight(style, EquipmentSlot.Tool);
 
-        /// <summary>Why they can't be changed now.</summary>
-        public string TypeStaysText(string style)
-        {
-            string what = style == "magic" ? "element" : "arrow points";
-            return FightsElsewhere?.Invoke() == true ? $"You can change your {what} after this fight." : $"Run away first to change your {what}.";
-        }
+        /// <summary>When another one that is chosen now counts.</summary>
+        public string TypeStaysText(string style) => $"Your {(style == "magic" ? "element changes" : "arrow points change")} {ChangesWhen}.";
 
-        /// <summary>Other points or another element, for nothing. False in a fight; the message says why.</summary>
+        /// <summary>Other points or another element, for nothing. In a fight they wait for the next enemy, and choosing the present ones takes that back. False only for an element that is not open yet.</summary>
         public bool ChooseType(CombatDamageType type)
         {
             if (!DamageTypes.IsHit(type) && !DamageTypes.IsElement(type)) return false;
             string style = StyleOfChoice(type);
-            if (Chosen(style) == type) return true;
+            if (Chosen(style) == type && NextType(style) == null) return true;
             if (!IsOpen(type)) { LastMessage = AmmoWords.OpensAt(type, OpensAt(type)); Changed?.Invoke(); return false; }
-            if (IsTypeFixed(style)) { LastMessage = TypeStaysText(style); Changed?.Invoke(); return false; }
-            TakeType(type);
-            LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now.{(NeededFor(style, type).Length > 0 ? " " + AmmoWords.NoRunes(type) : "")}" : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
+            if (IsTypeFixed(style)) WaitWith(style, type);
+            else
+            {
+                TakeType(type);
+                LastMessage = TypeText(style, type);
+            }
             Changed?.Invoke();
             return true;
         }
+
+        private string TypeText(string style, CombatDamageType type) => style == "magic" ? $"Your spells are {DamageWords.Of(type)} now.{(NeededFor(style, type).Length > 0 ? " " + AmmoWords.NoRunes(type) : "")}" : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
 
         /// <summary>The same without asking: for loading, and for trying out what a kit could do.</summary>
         internal void TakeType(CombatDamageType type)

@@ -14,7 +14,8 @@ namespace Pachari.Game
         /// How long the player can keep fighting the current enemy before falling, on average: what gets past block,
         /// evasion and barrier, the health got back between fights, and the potions in the bank. Infinity when the fight can be held for good.
         /// </summary>
-        public double EstimatedSecondsToFall
+        public double EstimatedSecondsToFall => WithNext(() => SecondsToFall);
+        private double SecondsToFall
         {
             get
             {
@@ -98,12 +99,13 @@ namespace Pachari.Game
         private const double NightHeld = 9 * 3600, AWhile = 3600, NotLong = 300;
 
         /// <summary>The running fight is lost within a few minutes, and there is no potion to drink.</summary>
-        public bool IsLostSoon => IsActive && CurrentEnemy != null && NextPotion == null && EstimatedSecondsToFall < NotLong;
+        public bool IsLostSoon => WithNext(() => IsActive && CurrentEnemy != null && NextPotion == null && EstimatedSecondsToFall < NotLong);
         /// <summary>What is said about it.</summary>
         public string TooStrongNow => activeDungeon != null ? TooStrongDungeonText : TooStrongText;
 
         /// <summary>A short plain line on what is wrong here, for the pace estimate. Empty when nothing is: how long the potions and the arrows last stands beside it (<see cref="SuppliesNow"/>).</summary>
-        public string SurvivalText
+        public string SurvivalText => WithNext(() => SurvivalLine);
+        private string SurvivalLine
         {
             get
             {
@@ -124,15 +126,15 @@ namespace Pachari.Game
         private double HourShareStanding => System.Math.Min(1.0, EstimatedSecondsToFall / 3600.0);
 
         /// <summary>Approximate defeats in the next hour against the current enemy, counting only the time the player lasts.</summary>
-        public double EstimatedKillsPerHour => WinsAtThisPace * HourShareStanding;
+        public double EstimatedKillsPerHour => WithNext(() => WinsAtThisPace * HourShareStanding);
 
         /// <summary>The pace of now, as the player reads it: what an hour of this fight brings, whether everything lasts that long or not.</summary>
-        public double WinsAtThisPace => !IsActive || CurrentEnemy == null ? 0 : 3600.0 * Pace.wins / Pace.seconds;
+        public double WinsAtThisPace => WithNext(() => !IsActive || CurrentEnemy == null ? 0 : 3600.0 * Pace.wins / Pace.seconds);
         /// <summary>The same for the XP.</summary>
-        public double XpAtThisPace(string skillId) => WinsAtThisPace * XpPerKill(skillId);
+        public double XpAtThisPace(string skillId) => WithNext(() => WinsAtThisPace * XpPerKill(skillId));
 
         /// <summary>The XP of the next hour, including the same bonuses used by the combat loop, counting only the time the player lasts.</summary>
-        public double EstimatedXpPerHour(string skillId) => EstimatedKillsPerHour * XpPerKill(skillId);
+        public double EstimatedXpPerHour(string skillId) => WithNext(() => EstimatedKillsPerHour * XpPerKill(skillId));
 
         private double XpPerKill(string skillId)
         {

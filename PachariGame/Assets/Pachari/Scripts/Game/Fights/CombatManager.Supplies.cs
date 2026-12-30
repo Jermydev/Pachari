@@ -13,9 +13,9 @@ namespace Pachari.Game
     public sealed partial class CombatManager
     {
         /// <summary>What the fight against this enemy, or run after run of this dungeon, uses up of what is there now. The player goes in with this health; full when left out.</summary>
-        public List<Supply> SuppliesFor(CombatEnemyDefinition enemy, DungeonDefinition dungeon, string styleId, int? health = null)
+        public List<Supply> SuppliesFor(CombatEnemyDefinition enemy, DungeonDefinition dungeon, string styleId, int? health = null) => WithNext(() => SuppliesOf(enemy, dungeon, ValidStyle(styleId), health));
+        private List<Supply> SuppliesOf(CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style, int? health)
         {
-            string style = ValidStyle(styleId);
             if (enemy == null && dungeon == null) return new List<Supply>();
             List<Supply> Now((string, CombatEnemyDefinition, DungeonDefinition) fight) => SuppliesIn(fight, health ?? PlayerMaximumHealth);
             return dungeon == null ? InArea(enemy, style, () => Now((style, enemy, null))) : As(BossOf(dungeon), style, () => Now((style, null, dungeon)));
@@ -26,7 +26,8 @@ namespace Pachari.Game
         private (int bank, int gear) suppliesOf;
 
         /// <summary>The same for the fight that runs: the times run down calmly, and do not jump with every blow.</summary>
-        public IReadOnlyList<Supply> SuppliesNow
+        public IReadOnlyList<Supply> SuppliesNow => WithNext(() => SuppliesHere);
+        private IReadOnlyList<Supply> SuppliesHere
         {
             get
             {
@@ -64,7 +65,7 @@ namespace Pachari.Game
         /// </summary>
         /// <param name="inGroup">In a raid, a dungeon done together and the tower only the potions in the slot are drunk.</param>
         public ItemDefinition ItemOf(Supply supply, string styleId, bool inGroup = false) =>
-            supply.Name != Supply.Potions ? AmmoFor(ValidStyle(styleId)) : inGroup ? SlotPotion : NextPotion;
+            supply.Name == Supply.Potions ? inGroup ? SlotPotion : NextPotion : inGroup ? AmmoFor(ValidStyle(styleId)) : WithNext(() => AmmoFor(ValidStyle(styleId)));
 
         // The potion in the slot, when there is one left.
         private ItemDefinition SlotPotion => RunPotion is { } slot && inventory.Count(slot.Id) > 0 ? slot : null;

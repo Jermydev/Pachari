@@ -188,8 +188,10 @@ namespace Pachari.Tests
             Assert.IsTrue(session.IsInUse("rune_ice_2"));
             Assert.IsFalse(session.IsInUse("rune_fire_1"));
             Fight(session, "goblin_scout");
-            Assert.IsFalse(session.Combat.TryEquipItem("magic", EquipmentSlot.Ammo, db.FindItem("rune_fire_1")), "not in a fight");
-            Assert.AreEqual(CombatDamageType.Ice, session.Combat.Element);
+            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Ammo, db.FindItem("rune_fire_1")), session.Combat.LastMessage);
+            Assert.AreEqual((CombatDamageType.Ice, CombatDamageType.Fire), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault()), "in a fight it waits for the next enemy");
+            session.Combat.Stop();
+            Assert.AreEqual(CombatDamageType.Fire, session.Combat.Element);
         }
 
         // ---- Forecasts ----

@@ -124,6 +124,17 @@ namespace Pachari.Skills
             wornIds = null;
         }
 
+        /// <summary>The same gear once more, to try something out with it.</summary>
+        internal EquipmentLoadout Copy()
+        {
+            var copy = new EquipmentLoadout();
+            foreach (var pair in equipped) copy.equipped[pair.Key] = pair.Value;
+            return copy;
+        }
+
+        /// <summary>Whoever keeps sums by the version must not take a copy for the gear itself: copies have numbers below zero.</summary>
+        internal void MarkAsCopy(int number) => Version = -1 - number;
+
         /// <summary>True if this item is in any slot of any skill.</summary>
         public bool Wears(string itemId) => itemId != null && (wornIds ??= new HashSet<string>(equipped.Values)).Contains(itemId);
 

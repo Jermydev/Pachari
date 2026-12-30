@@ -114,7 +114,7 @@ namespace Pachari.Game
         {
             if (dungeon == null || dungeon.Waves.Count == 0) return default;
             string style = styleId != null ? ValidStyle(styleId) : ActiveSkillId;
-            return NeedWith(dungeon, style, RunAmmo(dungeon, style)).need;
+            return WithNext(() => NeedWith(dungeon, style, RunAmmo(dungeon, style)).need);
         }
 
         // The same when only these arrows or runes are used, and how many of them from the beginning of each wave to the end of the run.
@@ -216,8 +216,8 @@ namespace Pachari.Game
         private bool NeverEnds(DungeonDefinition dungeon) => NeedOf(dungeon) is { CanFinish: false, IsHarmless: true };
 
         /// <summary>Why no other run starts by itself, in one sentence; empty when one does. Whoever can fall in it goes on, and falls.</summary>
-        public string WhyNoOtherRun(DungeonDefinition dungeon) => !NeverEnds(dungeon) ? ""
-            : IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord(ActiveSkillId)} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.";
+        public string WhyNoOtherRun(DungeonDefinition dungeon) => WithNext(() => !NeverEnds(dungeon) ? ""
+            : IsMakeshift(ActiveSkillId) ? $"You have no {AmmoWord(ActiveSkillId)} left, and your hits are too weak for another run without them." : "Your hits are too weak for another run.");
 
         /// <summary>What the runs that go on now brought, or the last ones: from going in until the last boss fell.</summary>
         public RunHaul Haul { get; private set; }
