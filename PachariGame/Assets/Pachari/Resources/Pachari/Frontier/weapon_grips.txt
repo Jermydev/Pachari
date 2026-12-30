@@ -82,7 +82,7 @@ item_iron_greatsword greatsword 34 66 190 231 22 52.9
 item_iron_sword sword 26 56 203 227 22 43.2
 item_iron_mace sword 19 64 195 217 41 76.1
 item_oak_spear spear 40 108 148 228 21 54.7
-item_kilnblade sword 26 57 200 229 21 44.3
+item_kilnblade sword 26 52 202 231 23 52.6
 item_mirejaw_cleaver sword 22 61 185 227 28 61.6
 item_steel_greatsword greatsword 34 64 193 231 22 53.0
 item_mirejaw_greatsword greatsword 34 46 204 250 5 46.7
