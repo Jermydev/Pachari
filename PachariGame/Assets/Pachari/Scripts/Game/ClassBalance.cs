@@ -19,20 +19,24 @@ namespace Pachari.Game
         /// weapons of each class together. The bows, the swords and the staffs do not get better in the same steps, so this has a number for every ten levels and
         /// goes evenly from one to the next. ClassBalanceTests measures it.
         /// </summary>
-        private static readonly float[] ArcherEveryTenLevels = { 1.22f, 1.21f, 1.15f, 1.235f, 1.14f, 1.055f, 1.095f, 1.065f, .99f, 1.03f, 1.02f };
-        private static float Archer(int level)
+        private static readonly float[] ArcherEveryTenLevels = { 1.23f, 1.26f, 1.195f, 1.23f, 1.115f, 1.02f, 1.005f, 1.005f, 1.03f, 1.055f, 1.05f };
+        private static float Archer(int level) => Between(ArcherEveryTenLevels, level);
+
+        private static float Between(float[] everyTenLevels, int level)
         {
             float at = Mathf.Clamp(level, 0, 100) / 10f;
-            int step = Mathf.Min((int)at, ArcherEveryTenLevels.Length - 2);
-            return Mathf.Lerp(ArcherEveryTenLevels[step], ArcherEveryTenLevels[step + 1], at - step);
+            int step = Mathf.Min((int)at, everyTenLevels.Length - 2);
+            return Mathf.Lerp(everyTenLevels[step], everyTenLevels[step + 1], at - step);
         }
 
         /// <summary>
         /// A mage with the runes of their level hits as hard as before there were runes: what the best runes of the six elements add on average at a level, this takes away, and
-        /// what the staffs and wands got more so that each is clearly better than the one before. It falls so slowly that a level more never makes a mage weaker (RuneTests).
+        /// what the staffs and wands got more so that each is clearly better than the one before. Over time a mage does about a tenth more than a knight, with the weapons of their
+        /// levels. It falls so slowly that a level more never makes a mage weaker (RuneTests).
         /// </summary>
-        private static float Mage(int level) => MageBeforeRunes / (1f + BetterGearAdds * Mathf.InverseLerp(20, 99, level));
-        private const float MageBeforeRunes = 1.14f, BetterGearAdds = .26f;
+        private static readonly float[] MageEveryTenLevels = { 1.14f, 1.25f, 1.17f, 1.04f, 1.03f, 1.02f, .95f, .95f, .96f, .91f, .86f };
+        private static float Mage(int level) => Between(MageEveryTenLevels, level);
+        private const float MageBeforeRunes = 1.14f;
 
         /// <summary>For the time away from before the game knew that arrows and runes run out (CombatManager.OldArrowRule and OldRuneRule): the same at every level.</summary>
         public static float Old(string style) => style == "magic" ? MageBeforeRunes : 1.07f;
