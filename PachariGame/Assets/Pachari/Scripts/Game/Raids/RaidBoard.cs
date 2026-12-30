@@ -29,6 +29,8 @@ namespace Pachari.Game
         public RaidDungeonLine dungeon = new();
         /// <summary>The roles the players have picked for the next raid or dungeon. Who has none is not here.</summary>
         public List<RaidRoleLine> roles = new();
+        /// <summary>The class and the level of everyone in the camp, as far as the host has heard them (Raids.Levels.cs).</summary>
+        public List<RaidLevelLine> levels = new();
 
         /// <summary>The board as one player gets it: only their own rewards are on it.</summary>
         public RaidBoard For(string player)

@@ -50,8 +50,8 @@ namespace Pachari.Game
         public double GearDropPercent => RaidCatalog.PieceDropPercent * GearIds.Count;
         public IReadOnlyList<RaidSupply> Supplies { get; }
         public int Phases => weaknesses.Length;
-        /// <summary>Nobody further below the boss than <see cref="RaidCatalog.LevelsBelow"/> can go along.</summary>
-        public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : Level - RaidCatalog.LevelsBelow;
+        /// <summary>Nobody below the boss can go along.</summary>
+        public int MinimumLevel => IsGiant ? RaidCatalog.GiantMinimumLevel : Level;
 
         internal RaidBoss(string id, string name, string description, int level, int healthPerPlayer, int attack, int armour,
             int ward, float attackSeconds, IReadOnlyList<DamageWeakness>[] weaknesses, int gold, int xp, string shardId, string[] gear, params RaidSupply[] supplies)
@@ -90,7 +90,6 @@ namespace Pachari.Game
     public static class RaidCatalog
     {
         public const int MinimumPlayers = 2, MaximumPlayers = 4;
-        public const int LevelsBelow = 15;
         public const int GiantMinimumLevel = 15;
 
         /// <summary>The boss hits this much harder for every minute the fight lasts.</summary>

@@ -29,15 +29,15 @@ namespace Pachari.Tests
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
             // Whoever switches the mauls on after a version went out without them raises the number as well.
-            Assert.AreEqual((17, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
+            Assert.AreEqual((18, NewMauls.IsOn ? 742241215u : 1777080073u), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
         private static double Magic(string style) => style == "magic" ? 1 : 0;
 
-        private static RaidResult Roll(RaidBoss boss, bool won, double share, int level, int seed = 1)
+        private static RaidResult Roll(RaidBoss boss, bool won, double share, int seed = 1)
         {
             var result = new RaidResult { Boss = boss, Won = won };
-            RaidRewards.Roll(result, share, level, Magic, Database(), new System.Random(seed));
+            RaidRewards.Roll(result, share, Magic, Database(), new System.Random(seed));
             return result;
         }
 
@@ -75,27 +75,14 @@ namespace Pachari.Tests
         private void TheLobbyPromisesExactlyWhatAWinPays([Values(0, 1, 2, 3, 4, 5)] int index)
         {
             var boss = RaidCatalog.Bosses[index];
-            for (int level = boss.MinimumLevel; level <= XpTable.MaxLevel; level++)
-            {
-                var paid = Roll(boss, true, 1, level);
-                long style = paid.Xp.Single(x => x.skillId == "magic").xp, defence = paid.Xp.Single(x => x.skillId == "defence").xp;
-                string text = Pachari.UI.RaidView.WinText(boss, level);
-                StringAssert.Contains($"{paid.Gold:N0} gold", text);
-                if (style < 1_000_000) StringAssert.Contains($"{style:N0} combat XP", text);
-                if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defense XP", text);
-                bool less = paid.Gold < boss.Gold || style < boss.Xp;
-                Assert.AreEqual(less, text.Contains("so you get"), $"level {level}: it says why it is less, and only then");
-            }
-        }
-
-        [Test]
-        public void ALevelSixtyPlayerIsToldWhatMirejawReallyPaid()
-        {
-            // In the playtest the page promised the whole reward to a player far above the boss.
-            string text = Pachari.UI.RaidView.WinText(RaidCatalog.Bosses[0], 60);
-            StringAssert.Contains("3,289 gold", text);
-            StringAssert.Contains("16,000 combat XP, 5,600 Defense XP", text);
-            StringAssert.Contains("30 levels above it, so you get 44%", text);
+            var paid = Roll(boss, true, 1);
+            long style = paid.Xp.Single(x => x.skillId == "magic").xp, defence = paid.Xp.Single(x => x.skillId == "defence").xp;
+            Assert.AreEqual(((long)boss.Gold, (long)boss.Xp), (paid.Gold, style), "all of it, whoever wins");
+            string text = Pachari.UI.RaidView.WinText(boss);
+            StringAssert.Contains($"{paid.Gold:N0} gold", text);
+            if (style < 1_000_000) StringAssert.Contains($"{style:N0} combat XP", text);
+            if (defence < 1_000_000) StringAssert.Contains($"{defence:N0} Defense XP", text);
+            StringAssert.DoesNotContain("levels", text);
         }
 
         private static string BestMade(SkillDatabase db, int level, Func<ItemDefinition, bool> kind) => db.Skills.Where(s => s.Group == SkillGroup.Crafting).SelectMany(s => s.Actions)
@@ -173,7 +160,7 @@ namespace Pachari.Tests
             int gear = 0;
             for (int seed = 0; seed < 2000; seed++)
             {
-                var win = Roll(boss, true, 1, 70, seed);
+                var win = Roll(boss, true, 1, seed);
                 Assert.That(win.Loot[0].count, Is.InRange(1, 3));
                 Assert.AreEqual(boss.ShardId, win.Loot[0].item.Id);
                 if (win.Loot.Count > 1) { gear++; CollectionAssert.Contains(boss.GearIds, win.Loot[1].item.Id); }
@@ -184,12 +171,11 @@ namespace Pachari.Tests
             Assert.AreEqual(RaidCatalog.LostShare / 2, RaidRewards.Share(false, 2500, 5000));
             Assert.AreEqual(1, RaidRewards.Share(true, 1250, 5000), "a quarter of an even part is enough");
             Assert.AreEqual(.4, RaidRewards.Share(true, 500, 5000), .001);
-            var lost = Roll(boss, false, RaidCatalog.LostShare, 70);
+            var lost = Roll(boss, false, RaidCatalog.LostShare);
             Assert.AreEqual(boss.Gold * RaidCatalog.LostShare, lost.Gold, 1);
             Assert.AreEqual(boss.Xp * RaidCatalog.LostShare, lost.Xp.Single(x => x.skillId == "magic").xp);
             Assert.AreEqual(boss.Xp * RaidCatalog.LostShare * GuardRules.DefenceXpPercent(Stance.Attack) / 100, lost.Xp.Single(x => x.skillId == "defence").xp);
             Assert.IsEmpty(lost.Loot);
-            Assert.Less(Roll(boss, true, 1, 55).Xp[0].xp, boss.Xp * .4, "a low player isn't carried up");
         }
 
         [Test]
@@ -299,9 +285,9 @@ namespace Pachari.Tests
             foreach (var boss in RaidCatalog.Bosses.Where(b => !b.IsGiant && !b.IsDungeon))
             {
                 var lost = new RaidResult { Boss = boss, Won = false };
-                RaidRewards.Roll(lost, RaidRewards.Share(false, boss.HealthPerPlayer, boss.HealthPerPlayer), boss.Level, s => s == "melee" ? 1 : 0, db, new System.Random(1));
+                RaidRewards.Roll(lost, RaidRewards.Share(false, boss.HealthPerPlayer, boss.HealthPerPlayer), s => s == "melee" ? 1 : 0, db, new System.Random(1));
                 var won = new RaidResult { Boss = boss, Won = true };
-                RaidRewards.Roll(won, 1, boss.Level, s => s == "melee" ? 1 : 0, db, new System.Random(1));
+                RaidRewards.Roll(won, 1, s => s == "melee" ? 1 : 0, db, new System.Random(1));
                 Assert.Greater(lost.Gold, 0, boss.Id);
                 Assert.LessOrEqual(lost.Gold, RaidRewards.SuppliesCost(boss, db), boss.Id);
                 // A win pays twice the best area for its time, so a tenth of it is a fifth of normal fighting.
@@ -359,7 +345,7 @@ namespace Pachari.Tests
             RaidResult Paid(Func<string, double> mealXp)
             {
                 var result = new RaidResult { Boss = boss, Won = true };
-                RaidRewards.Roll(result, 1, boss.Level, me.DamageWith, db, new System.Random(3), me.PartStanding, mealXp);
+                RaidRewards.Roll(result, 1, me.DamageWith, db, new System.Random(3), me.PartStanding, mealXp);
                 return result;
             }
             long Of(RaidResult result, string skill) => result.Xp.Single(x => x.skillId == skill).xp;

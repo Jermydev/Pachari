@@ -160,11 +160,12 @@ namespace Pachari.Tests
         {
             var best = database.FindItem("divine_health_potion");
             var boss = RaidCatalog.Find("nightmaw");
+            const int level = 75; // nobody goes in so low, but here one move can take everything
             foreach (bool isPrepared in new[] { true, false })
             {
-                var session = Player(boss.MinimumLevel, style);
+                var session = Player(level, style);
                 if (!isPrepared) session.Skills.SetXp("defence", XpTable.XpForLevel(25));
-                var foe = boss.Foe(0, boss.MinimumLevel);
+                var foe = boss.Foe(0, level);
                 double blow = session.Combat.IncomingDamageFrom(foe, style) * RaidCatalog.BlowStrength(boss, RaidTemper.Steady, 600);
                 Assert.Less(blow, session.Combat.PlayerMaximumHealth, "a normal one does not");
                 Assert.AreEqual(isPrepared, blow * BossMoves.HardestBlow(foe, 1) < session.Combat.PlayerMaximumHealth);
@@ -432,7 +433,7 @@ namespace Pachari.Tests
             Dictionary<string, long> Paid(Stance stance)
             {
                 var result = new RaidResult { Boss = RaidCatalog.Bosses[0], Won = true };
-                RaidRewards.Roll(result, 1, 50, s => s == "melee" ? 100 : 0, database, new System.Random(1), (_, way) => way == stance ? 1 : 0);
+                RaidRewards.Roll(result, 1, s => s == "melee" ? 100 : 0, database, new System.Random(1), (_, way) => way == stance ? 1 : 0);
                 return result.Xp.ToDictionary(x => x.skillId, x => x.xp);
             }
             double whole = Paid(Stance.Attack)["melee"];

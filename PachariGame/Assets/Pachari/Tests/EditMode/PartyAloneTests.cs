@@ -35,6 +35,10 @@ namespace Pachari.Tests
             return (session, view);
         }
 
+        /// <summary>What every game in the camp tells the host by itself: the class it would bring, and its level.</summary>
+        private static void Says(Raids raids, ulong id, int level) =>
+            raids.HearDungeon(id, new DungeonReadyMessage { dungeon = raids.ChosenDungeon.Id, style = "melee", level = level, why = "", kit = new RaidKit() });
+
         private static bool IsShown(VisualElement element)
         {
             for (; element != null; element = element.parent) if (element.style.display == DisplayStyle.None) return false;
@@ -84,6 +88,7 @@ namespace Pachari.Tests
                 session.Inventory.Set(each.ItemId, 10000);
                 Assert.IsTrue(raids.Give(boss, each.ItemId, each.PerPlayer * 2));
             }
+            for (ulong id = 1; id <= 4; id++) Says(raids, id, 60);
             for (ulong id = 1; id <= 4; id++)
                 raids.HearReady(id, new RaidReadyMessage { boss = boss.Id, ready = true, style = "melee", kit = RaidKit.Of(session.Skills, session.Equipment) });
             view.Refresh();
@@ -108,6 +113,38 @@ namespace Pachari.Tests
             Assert.IsFalse(raids.StartDungeon());
             Assert.IsFalse(raids.IsFighting);
             Assert.AreEqual(chosen, raids.Board.boss);
+        }
+
+        [Test]
+        public void WhatIsTooHighForTheLowestInTheCampIsLockedAndSaysWho()
+        {
+            var (session, view) = Page(friend: true);
+            Says(session.Raids, 2, 48);
+            view.Refresh();
+            VisualElement Card(string name) => view.Element.Q(name);
+            void IsLocked(string name, bool locked, string why)
+            {
+                Assert.AreEqual(locked, Card(name).ClassListContains("raid-card--locked"), name);
+                Assert.AreEqual(locked, Card(name).Query<Label>().ToList().Any(l => l.text == "Locked"), name);
+                Assert.AreEqual(why, Card(name).tooltip ?? "", name);
+            }
+            foreach (var boss in RaidCatalog.Bosses)
+                IsLocked("raid-card-" + boss.Id, boss.Level > 48, boss.Level > 60 ? $"Level {boss.Level} needed. You are level 60 as a Knight."
+                    : boss.Level > 48 ? $"Level {boss.Level} needed. Rowan is level 48 as a Knight." : "");
+            IsLocked("raid-card-" + RaidCatalog.Giant.Id, false, "");
+            view.LookAt("galeshriek");
+            StringAssert.Contains("Level 60 needed. Rowan is level 48 as a Knight.", Texts(view));
+            CollectionAssert.DoesNotContain(Buttons(view), "I am ready");
+
+            view.ShowPage(true);
+            foreach (var dungeon in session.Raids.Dungeons)
+                Assert.AreEqual(dungeon.Level > 48, Card(dungeon.Id.Replace('.', '-')).ClassListContains("raid-card--locked"), dungeon.Name);
+
+            Says(session.Raids, 2, 60);
+            view.ShowPage(false);
+            view.LookAt("galeshriek");
+            StringAssert.DoesNotContain("Rowan is level", Texts(view));
+            IsLocked("raid-card-galeshriek", false, "");
         }
 
         [Test]

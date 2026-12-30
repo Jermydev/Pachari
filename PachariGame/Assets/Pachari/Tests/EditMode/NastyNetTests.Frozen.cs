@@ -167,7 +167,7 @@ namespace Pachari.Tests
         // Raids and dungeons -------------------------------------------------------------------------
 
         [Test] public void AHostWhoStandsStillInAFightKeepsNobodyInItAndPaysAllOrNobody() => Cases.Run(this);
-        private void AHostWhoStandsStillInAFightKeepsNobodyInItAndPaysAllOrNobody([Values("duskwyrm", "dungeon.void_citadel")] string fight,
+        private void AHostWhoStandsStillInAFightKeepsNobodyInItAndPaysAllOrNobody([Values("nightmaw", "dungeon.void_citadel")] string fight,
             [Values("start", "middle", "fallen", "end")] string moment, [Values(10, 30, 40, 50, 90)] int nap, [Values] bool messagesFirst)
         {
             var (evening, boss) = InAFight(nap + fight.Length * 100 + moment.Length, 3, fight, _ => Stance.Attack);
@@ -231,7 +231,7 @@ namespace Pachari.Tests
         }
 
         [Test] public void ADeadLineToTheHostInAFightLetsThatGuestGoAndTheOthersFinishIt() => Cases.Run(this);
-        private void ADeadLineToTheHostInAFightLetsThatGuestGoAndTheOthersFinishIt([Values("duskwyrm", "dungeon.void_citadel")] string fight, [Values(20, 60)] int seconds)
+        private void ADeadLineToTheHostInAFightLetsThatGuestGoAndTheOthersFinishIt([Values("nightmaw", "dungeon.void_citadel")] string fight, [Values(20, 60)] int seconds)
         {
             var (evening, boss) = InAFight(seconds + fight.Length, 3, fight, _ => Stance.Attack);
             if (!boss.IsDungeon) foreach (var supply in boss.Supplies) evening.Ledger.Add(supply.ItemId, supply.PerPlayer * 3);

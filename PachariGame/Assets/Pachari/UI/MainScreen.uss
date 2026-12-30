@@ -6655,6 +6655,8 @@
 .raid-card:hover { background-color: rgb(57, 35, 26); }
 .raid-card--viewed { border-color: rgb(214, 186, 112); background-color: rgb(44, 38, 28); }
 .raid-card--won { border-bottom-color: rgb(146, 208, 120); }
+.raid-card--locked { opacity: 0.55; }
+.raid-card--locked.raid-card--viewed { opacity: 0.85; }
 .raid-card__picture { width: 62px; height: 78px; flex-shrink: 0; margin-right: 8px; }
 .raid-card__body { flex-grow: 1; flex-shrink: 1; }
 .raid-card__name { margin: 0; padding: 0; font-size: var(--text-16); white-space: normal; -unity-font-style: bold; color: rgb(239, 226, 194); }

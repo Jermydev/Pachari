@@ -94,7 +94,7 @@ namespace Pachari.UI
             foreach (var row in dungeonRows)
             {
                 row.Root.EnableInClassList("raid-card--viewed", row.Dungeon == dungeon);
-                row.Mark.text = row.Dungeon == chosen && raids.InCamp ? "Chosen" : "";
+                row.Mark.text = MarkOf(row.Root, row.Dungeon, row.Dungeon == chosen);
                 row.Root.EnableInClassList("raid-card--won", session.Combat.DefeatedCount(row.Dungeon.Dungeon.Id) > 0);
             }
             dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
@@ -161,7 +161,7 @@ namespace Pachari.UI
             SetDisplay(why, reason.Length > 0);
             SetDisplay(dungeonReady, true);
             dungeonReady.text = raids.IsReadyForDungeon ? "I am not ready" : "I am ready";
-            dungeonReady.SetEnabled(free);
+            dungeonReady.SetEnabled(free || raids.IsReadyForDungeon);
             dungeonReady.EnableInClassList("button--primary", !raids.IsReadyForDungeon);
             SetDisplay(dungeonStart, raids.IsHost);
             dungeonStart.SetEnabled(raids.IsHost && raids.WhyNotStartDungeon().Length == 0);

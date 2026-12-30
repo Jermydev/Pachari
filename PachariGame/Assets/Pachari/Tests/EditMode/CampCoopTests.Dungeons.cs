@@ -96,9 +96,9 @@ namespace Pachari.Tests
         {
             var net = new Net();
             var host = JoinDungeon(net, 1);
+            host.Raids.ChooseDungeon(Sanctum); // before the others came
             var low = JoinDungeon(net, 2, 20);
             var lost = JoinDungeon(net, 3, open: false);
-            host.Raids.ChooseDungeon(Sanctum);
             Pass(net, 4, host, low, lost);
             Assert.IsFalse(low.Raids.SetReadyForDungeon(true));
             Assert.IsFalse(lost.Raids.SetReadyForDungeon(true));
@@ -117,6 +117,9 @@ namespace Pachari.Tests
             DungeonSimulation.Open(lost.Session, "ashen_sanctum");
             Pass(net, 3, host, low, lost);
             Assert.IsFalse(host.Raids.Board.dungeon.cannot.Any(c => c.player == "3"));
+            Assert.IsFalse(lost.Raids.SetReadyForDungeon(true), "the other one is still too low");
+            net.Leave(low.Lobby);
+            Pass(net, 3, host, lost);
             Assert.IsTrue(lost.Raids.SetReadyForDungeon(true));
         }
 

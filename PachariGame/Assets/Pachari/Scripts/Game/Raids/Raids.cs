@@ -225,6 +225,12 @@ namespace Pachari.Game
             if (Array.IndexOf(RaidFighter.Styles, styleId) < 0 || !CanUse(styleId)) return false;
             if (Fighter != null) return Fighter.Style == styleId;
             style = styleId;
+            if (IsReady)
+            {
+                // The host goes by the class that comes along.
+                if (WhyNotReady(Chosen).Length > 0) IsReady = false;
+                TellReady();
+            }
             Changed?.Invoke();
             return true;
         }
@@ -241,6 +247,7 @@ namespace Pachari.Game
             if (!IsOpen) return OnlyWeekends;
             if (Fighter != null) return "You are in a fight.";
             if (session.Tower.IsRunning) return InTheTower;
+            if (!boss.IsGiant) return WhyTooHigh(boss);
             return BestLevel >= boss.MinimumLevel ? ""
                 : $"You need level {boss.MinimumLevel} as a Knight, Ranger or Mage. Your best is {BestLevel}.";
         }
@@ -413,7 +420,7 @@ namespace Pachari.Game
                 Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);
-            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, me.PartStanding, me.XpBonusWith);
+            RaidRewards.Roll(result, share, me.DamageWith, database, random, me.PartStanding, me.XpBonusWith);
             Pay(result, won && share >= 1);
         }
 
@@ -497,6 +504,7 @@ namespace Pachari.Game
             var dungeonBefore = Board.dungeon;
             if (board.dungeon?.ready == null || board.dungeon.cannot == null) board.dungeon = new RaidDungeonLine();
             board.roles ??= new List<RaidRoleLine>();
+            board.levels ??= new List<RaidLevelLine>();
             Board = board;
             sinceBoard = hostSilence = 0;
             SettleIfOver();
