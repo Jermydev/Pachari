@@ -81,8 +81,7 @@ namespace Pachari.Tests
             for (int run = 0; run < tries; run++)
             {
                 var session = RaidSimulation.Crafted(database, level, potions ? 1000000 : 0);
-                RightType.Prepare(session.Combat, dungeon);
-                string style = StyleFor(session.Combat, dungeon, dungeon.Phases - 1, "melee");
+                string style = RightType.ClassFor(session.Combat, dungeon, level); // as the group does
                 Open(session, dungeon.Dungeon.Id);
                 string potion = session.Equipment.GetItemId("combat", Pachari.Items.EquipmentSlot.Potion);
                 long before = session.Inventory.Count(potion);

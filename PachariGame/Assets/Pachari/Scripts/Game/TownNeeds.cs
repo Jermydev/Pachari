@@ -60,7 +60,7 @@ namespace Pachari.Game
                 "linen_cloth 600 quartz 1200",
                 "silk_cloth 1400 uncut_amethyst 4000",
                 "voidweave_cloth 4000 uncut_ruby 8000",
-                "starsilk_cloth 5000 voidbound_grimoire 600 uncut_diamond 14000"),
+                "starsilk_cloth 5000 starsilk_cloth_hood 600 uncut_diamond 14000"),
             ["blacksmith"] = Levels(
                 "copper_bar 60 stone 100",
                 "iron_bar 600 coal 1200",

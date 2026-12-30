@@ -69,7 +69,7 @@ namespace Pachari.Game
                 new HelpCard("Mastery", "Some levels give a bonus, a title or a dye that you keep, and at some you choose one of two bonuses. Press Mastery to see them all.", "skill:farming")),
             new HelpPage("combat", "How fighting works",
                 new HelpCard("Use its weakness", "Every enemy is weak to a kind of hit and to a kind of magic, and the right one does 20 or 30% more damage. The wrong one costs you nothing.", "skill:melee", "skill:ranged", "skill:magic")
-                    .WithDodge("Every enemy can dodge, but the right type of damage hits 15% more often and does 10% more. The wrong type hits 15% less often and does 10% less."),
+                    .WithDodge("Every enemy has an element, and one other element beats it: that one hits 15% more often and does 10% more. What an enemy resists hits 15% less often and does 10% less."),
                 new HelpCard("Staying alive", "Metal and a shield block whole hits, leather dodges them. Robes have a magic barrier that takes the first damage.", "slot:Shield", "slot:Chest"),
                 new HelpCard("Potions", "Put a health potion in the potion slot. Whenever your health gets low, you drink one, as long as you have some.", "item:minor_health_potion"),
                 new HelpCard("Why did I lose?", "Your potions ran out, your armor is too weak, or the enemy is far above your Defense. A fall costs some XP and, from level 15 on, sometimes a piece of gear, but never a legendary one.", "skill:defence"),
@@ -79,7 +79,8 @@ namespace Pachari.Game
                 new HelpCard("Ranger and Mage", "A Ranger picks the points for all arrows, a Mage the element for all spells. Do it before the fight.", "item:oak_bow", "item:oak_staff"),
                 new HelpCard(AmmoWords.HelpTitle, AmmoWords.Help, "item:wood_arrow", "item:pine_bolts", "item:rune_fire_1"),
                 new HelpCard("Which hit?", "Slash skin, cloth and plants, and pierce hide, feathers and scales. Blunt hits break shells, stone and metal.", "item:marsh_wolf_pelt", "item:obsidian"),
-                new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")),
+                new HelpCard("Which magic?", "Fire for fur, plants and ice, water for flames, ice for scales and insects, earth for crystal and bones, lightning for metal and sea creatures, wind for feathers and cloth.", "skill:magic")
+                    .WithDodge("Water beats fire, fire beats ice, ice beats wind, wind beats earth, earth beats lightning, and lightning beats water.")),
             new HelpPage("specials", "Special attacks and heavy blows",
                 new HelpCard("Two that go off by themselves", "Each class has six special attacks, and you bring two. They charge while you fight and go off on their own, even while the game is closed.", "special:heavy_blow", "special:aimed_shot", "special:firebrand")
                     .WithDodge("Each class has six special attacks, and you bring two. They charge while you fight, go off on their own and never miss, even while the game is closed."),
@@ -113,7 +114,7 @@ namespace Pachari.Game
                 new HelpCard("Sets", "You can craft a set for every skill: 3 pieces give a bonus and all 6 a bigger one. Legendary sets give a bonus at 3 pieces and a big one at 5.", "slot:Helmet", "slot:Legs", "slot:Boots"),
                 new HelpCard("Where to find it", "Geodes, hollow logs, deep fishing spots, chests, raids and the tower, and most skills while you work. Right click a piece to see its places.", "item:crystal_geode", "item:mossy_hollow_log")),
             new HelpPage("fightgear", "Your fighting gear",
-                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands, and a wand leaves one for a spell book. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:apprentice_spell_book"),
+                new HelpCard("One hand or two", "Staves, bows, crossbows, greatswords, mauls and spears need both hands. A sword or a mace with a shield is safest.", "item:steel_greatsword", "item:oak_staff", "item:oak_bow"),
                 new HelpCard("Armor for your class", "Metal needs your Knight level, leather Ranger and cloth Mage. Enemies 20 levels above your armor hit much harder, and from 30 levels on one blow can take all your health.", "slot:Chest", "slot:Legs"),
                 new HelpCard("Rings, necklaces and cloaks", "Special ones come from chests, raids and the tower. They fit all three classes.", "slot:Ring"),
                 new HelpCard("What stays", "Your health stays as it is after a fight, and comes back in about an hour while you do not fight. Your weapon stays for the whole fight, and you can wear the same ring only once.", "item:minor_health_potion", "slot:Ring"),

@@ -36,7 +36,6 @@ namespace Pachari.Tests
             ("worldheart_helmet", "Nightfall Helmet"), ("worldheart_chestplate", "Nightfall Chestplate"), ("worldheart_leggings", "Nightfall Leggings"),
             ("worldheart_boots", "Nightfall Boots"), ("worldheart_shield", "Nightfall Shield"), ("worldheart_arrowheads", "Nightfall Arrowheads"),
             ("worldheart_arrows", "Nightfall Arrows"), ("worldheart_bolt_heads", "Nightfall Bolt Heads"), ("worldheart_bolts", "Nightfall Bolts"),
-            ("worldheart_codex", "Nightfall Codex"),
         };
 
         [Test]

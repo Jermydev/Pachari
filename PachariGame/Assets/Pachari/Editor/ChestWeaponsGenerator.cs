@@ -23,7 +23,7 @@ namespace Pachari.Editor
             ("hobgoblin_camp", "goblin_toasting_fork", "Goblin Toasting Fork", "melee", 10, 12, 0),
             ("sunken_mine", "geode_crossbow", "Geode Crossbow", "ranged", 15, 12, 0),
             ("sunken_mine", "mine_door_shield", "Mine Door Shield", "defence", 16, 0, 4), // 16 as the Bulwark Shield, or it would block less than that one
-            ("ashen_sanctum", "cinder_wand", "Karn's Cinder Wand", "magic", 30, 16, 0),
+            ("ashen_sanctum", "cinder_wand", "Karn's Cinder Wand", "magic", 30, 20, 0),
             ("tidal_court", "sea_court_trident", "Sea Court Trident", "melee", 45, 24, 0),
             ("clockwork_cellar", "minute_hand_greatsword", "Tock's Minute Hand", "melee", 45, 22, 0),
             ("clockwork_cellar", "cuckoo_crossbow", "Cuckoo Crossbow", "ranged", 45, 22, 0),
@@ -31,12 +31,12 @@ namespace Pachari.Editor
             ("frostbound_crypt", "long_winter_greatsword", "Long Winter Greatsword", "melee", 65, 32, 0),
             ("void_citadel", "black_sun_spear", "Black Sun Spear", "melee", 75, 42, 0),
             ("void_citadel", "blackguard_crossbow", "Blackguard Crossbow", "ranged", 75, 32, 0),
-            ("void_citadel", "black_sun_wand", "Black Sun Wand", "magic", 75, 27, 0),
+            ("void_citadel", "black_sun_wand", "Black Sun Wand", "magic", 75, 39, 0),
             ("buried_sun", "noonday_greatsword", "Noonday Greatsword", "melee", 88, 43, 0),
             ("starfall_raid", "ninefold_spear", "Ninefold Spear", "melee", 90, 50, 0),
-            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 30, 0),
+            ("starfall_raid", "casting_vote_wand", "Casting Vote", "magic", 90, 46, 0),
             ("hollow_throne", "high_table_greatsword", "High Table Greatsword", "melee", 95, 51, 0),
-            ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 31, 0),
+            ("hollow_throne", "long_evening_wand", "Long Evening Wand", "magic", 95, 51, 0),
         };
 
         /// <summary>The mauls of the chests, which wait behind <see cref="NewMauls"/>. The fifth is the anchor of the Tidemother (RaidContentGenerator).</summary>

@@ -23,7 +23,7 @@ namespace Pachari.UI
             ["Quick Hands"] = ("quick_hands", "item:hawk_feather"), ["Full Baskets"] = ("full_baskets", "item:meadow_keeper_basket"),
             ["Nothing Wasted"] = ("nothing_wasted", "item:coal"), ["Full Shelves"] = ("full_shelves", "event:leftover_stock"),
             ["Watchful Eye"] = ("watchful_eye", "special:aimed_shot"), ["Rich Soil"] = ("rich_soil", "item:plant_food"),
-            ["Good Student"] = ("good_student", "item:apprentice_spell_book"), ["Good Trader"] = ("good_trader", "item:old_coin"),
+            ["Good Student"] = ("good_student", "item:pressed_flower_book"), ["Good Trader"] = ("good_trader", "item:old_coin"),
             ["Second Wind"] = ("second_wind", "special:second_wind"), ["Deep Focus"] = ("deep_focus", "item:candle_cap"),
         };
 

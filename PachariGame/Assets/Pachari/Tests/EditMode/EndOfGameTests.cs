@@ -154,8 +154,9 @@ namespace Pachari.Tests
         [Test]
         public void WhatIsLostIsSaidOnceWhereItHasItsOwnLine()
         {
-            var worn = database.AllItems.First(i => i.IsEquipment && i.GearPerks.Count > 0);
-            var other = database.AllItems.First(i => i.IsEquipment && i.EquipmentSlot == worn.EquipmentSlot && i.GearPerks.Count == 0);
+            ItemDefinition Plain(ItemDefinition like) => database.AllItems.FirstOrDefault(i => i.IsEquipment && i.EquipmentSlot == like.EquipmentSlot && i.GearPerks.Count == 0);
+            var worn = database.AllItems.First(i => i.IsEquipment && i.GearPerks.Count > 0 && Plain(i) != null); // every ring has something of its own
+            var other = Plain(worn);
             StringAssert.Contains("You lose:", GearLook.Difference(worn, other));
             StringAssert.DoesNotContain("You lose:", GearLook.Difference(worn, other, withLost: false));
         }

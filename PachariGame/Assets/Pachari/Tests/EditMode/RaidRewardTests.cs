@@ -29,7 +29,7 @@ namespace Pachari.Tests
             uint sum = 2166136261;
             foreach (char letter in all) sum = unchecked((sum ^ letter) * 16777619);
             // Whoever switches the mauls or the enemies that dodge on after a version went out without them raises the number as well.
-            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 313992746u : 3950053228u : NewMauls.IsOn ? 742241215u : 1777080073u;
+            uint now = EnemiesDodge.IsOn ? NewMauls.IsOn ? 1414018615u : 292790592u : NewMauls.IsOn ? 584328724u : 3768870923u;
             Assert.AreEqual((19, now), (Pachari.Online.VersionSync.Current, sum), all);
         }
 
@@ -60,6 +60,8 @@ namespace Pachari.Tests
                 foreach (var area in db.CombatAreas)
                     foreach (var enemy in area.Enemies.Where(e => e.Level <= boss.Level))
                     {
+                        session.Combat.Stop();
+                        if (style == "magic") session.Combat.TakeType(enemy.Spot.Right.FirstOrDefault(DamageTypes.IsElement)); // a mage brings what beats the enemy
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                         bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0) / session.Combat.XpLeft(enemy, style));
                         bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));
@@ -129,19 +131,18 @@ namespace Pachari.Tests
                 }
                 if (RaidFighter.Styles.Contains(skill))
                 {
-                    // Each is compared with what is made of its own kind: a greatsword, a crossbow with bolts, a wand with a book.
+                    // Each is compared with what is made of its own kind: a greatsword, a crossbow with bolts, a wand.
                     string shield = session.Equipment.GetItemId("defence", EquipmentSlot.Tool), arrows = session.Equipment.GetItemId("ranged", EquipmentSlot.Ammo);
                     if (item.IsHeavy()) Assert.IsTrue(GreatswordTests.TakeUp(session, db, boss.Level));
                     if (item.IsSpear()) { Beside("defence", EquipmentSlot.Tool, null); Wear(BestMade(db, boss.Level, i => i.IsSpear())); }
                     if (item.IsCrossbow) { Wear(BestMade(db, boss.Level, i => i.IsCrossbow)); Beside("ranged", EquipmentSlot.Ammo, BestMade(db, boss.Level, i => i.IsBoltAmmo)); }
-                    if (item.IsWand()) { Wear(BestMade(db, boss.Level, i => i.IsWand())); Beside("magic", EquipmentSlot.Book, BestMade(db, boss.Level, i => i.IsSpellBook())); }
+                    if (item.IsWand()) Wear(BestMade(db, boss.Level, i => i.IsWand()));
                     double before = Dps(skill);
                     Wear(id);
                     // Since December 2026 a raid weapon has the speed of the found weapons, and none is weaker than one that a player finds alone up to its level (WeaponPeersTests): it used to be 1.08 to 1.13.
                     Assert.That(Dps(skill) / before, Is.InRange(1.08, 1.25), id);
                     if (item.IsTwoHanded() && skill == "melee") session.Equipment.Restore("defence", EquipmentSlot.Tool, shield, db, boss.Level);
                     if (item.IsCrossbow) Beside("ranged", EquipmentSlot.Ammo, arrows);
-                    if (item.IsWand()) Beside("magic", EquipmentSlot.Book, null);
                 }
                 else
                 {

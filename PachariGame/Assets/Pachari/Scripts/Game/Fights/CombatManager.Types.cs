@@ -17,7 +17,7 @@ namespace Pachari.Game
 
         /// <summary>The points on every arrow and bolt.</summary>
         public CombatDamageType ArrowPoints { get; private set; } = FirstPoints;
-        /// <summary>The element of all spells, whatever staff, wand or book is worn.</summary>
+        /// <summary>The element of all spells, whatever staff or wand is worn.</summary>
         public CombatDamageType Element { get; private set; } = FirstElement;
 
         /// <summary>What this class hits with now. Without arrows a bow pierces, and without runes a spell has no element.</summary>
@@ -48,7 +48,7 @@ namespace Pachari.Game
         }
 
         /// <summary>What this class has to get first for this kind: "arrows", or the runes of that element. Empty when it is there.</summary>
-        public string NeededFor(string style, CombatDamageType type) => style == "magic" ? OldRuneRule || RunesHeld(type) > 0 ? "" : AmmoWords.Runes(type) : IsBare(style) ? AmmoWord(style) : "";
+        public string NeededFor(string style, CombatDamageType type) => style == "magic" ? OldRuneRule || RunesHeld(type) > 0 ? "" : IsOpen(type) ? AmmoWords.Runes(type) : $"Mage level {OpensAt(type)} and {AmmoWords.Runes(type)}" : IsBare(style) ? AmmoWord(style) : "";
 
         /// <summary>What the kinds of damage mean for this class: the right one, or that a better one is there and nothing is lost without it. Empty when there is nothing to say.</summary>
         public (string text, bool good) MatchupText(CombatEnemyDefinition enemy, string style)
@@ -101,8 +101,7 @@ namespace Pachari.Game
         {
             string style = ValidStyle(styleId);
             var foes = dungeon.Waves.Where(w => w?.Enemy != null).ToList();
-            var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t))
-                .OrderBy(t => foes.Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(t) / 100.0) / (w.Enemy.Spot.HitChance(t) / 100.0))).ThenBy(t => NeededFor(style, t).Length > 0).First();
+            var best = DamageTypes.Of(style).Where(t => style != "melee" || HasWeaponsOf(t)).OrderBy(t => HitsToClear(dungeon, t)).ThenBy(t => NeededFor(style, t).Length > 0).First();
             int right = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Right);
             int wrong = foes.Count(w => w.Enemy.Spot.MatchOf(best) == TypeMatch.Wrong);
             string many = $"Right for {right} of {foes.Count}{(wrong > 0 ? $", wrong for {wrong}" : "")}.";
@@ -110,6 +109,19 @@ namespace Pachari.Game
             if (style == "ranged" && IsBare(style) && best == CombatDamageType.Piercing) return $"{BareText(style)}. That is best here. {many}";
             string needed = NeededFor(style, best);
             return $"Best here: {(style == "ranged" ? DamageWords.Tips(best) : DamageWords.Of(best))}{(needed.Length > 0 ? $", but you need {needed} for that" : "")}. {many}";
+        }
+
+        // How long everybody in there lasts against this kind.
+        internal static double HitsToClear(DungeonDefinition dungeon, CombatDamageType type) => dungeon.Waves.Where(w => w?.Enemy != null)
+            .Sum(w => w.Count * w.Enemy.MaximumHealth / (1 + w.Enemy.Spot.Bonus(type) / 100.0) / (w.Enemy.Spot.HitChance(type) / 100.0));
+
+        /// <summary>For a mage who is not ready for this dungeon and has chosen a worse element than could be cast: which one to bring, beside the potion. Empty when it is the best one.</summary>
+        private string ElementAdvice(DungeonDefinition dungeon, string style)
+        {
+            if (style != "magic" || !EnemiesDodge.IsOn) return "";
+            var best = DamageTypes.Elements.Where(IsOpen).OrderBy(t => HitsToClear(dungeon, t)).ThenBy(t => NeededFor(style, t).Length > 0).First();
+            if (HitsToClear(dungeon, best) >= HitsToClear(dungeon, Element) * .95) return "";
+            return NeededFor(style, best).Length > 0 ? $" Bring {AmmoWords.Runes(best)} too: {DamageWords.Of(best)} is best in there." : $" Choose {DamageWords.Of(best)} first: it is best in there.";
         }
 
         /// <summary>
@@ -138,6 +150,14 @@ namespace Pachari.Game
         private static string StyleOfChoice(CombatDamageType type) => DamageTypes.IsElement(type) ? "magic" : "ranged";
         private CombatDamageType Chosen(string style) => style == "magic" ? Element : ArrowPoints;
 
+        /// <summary>The Mage level from which there are runes of this element: one opens after the other.</summary>
+        public int OpensAt(CombatDamageType element) => RunesOf(element).LastOrDefault()?.RequiredSkillLevel ?? 1;
+        /// <summary>The mage can cast this element. Arrow points are open to everybody.</summary>
+        public bool IsOpen(CombatDamageType type) => !DamageTypes.IsElement(type) || skills.GetLevel("magic") >= OpensAt(type);
+
+        /// <summary>For who chose an element before they opened one after the other: fire, until the level is there.</summary>
+        internal void LeaveClosedElement() { if (!IsOpen(Element)) Element = FirstElement; }
+
         /// <summary>Points and element stay through a fight, as the weapon does.</summary>
         public bool IsTypeFixed(string style) => style is "ranged" or "magic" && IsInTheFight(style, EquipmentSlot.Tool);
 
@@ -154,6 +174,7 @@ namespace Pachari.Game
             if (!DamageTypes.IsHit(type) && !DamageTypes.IsElement(type)) return false;
             string style = StyleOfChoice(type);
             if (Chosen(style) == type) return true;
+            if (!IsOpen(type)) { LastMessage = AmmoWords.OpensAt(type, OpensAt(type)); Changed?.Invoke(); return false; }
             if (IsTypeFixed(style)) { LastMessage = TypeStaysText(style); Changed?.Invoke(); return false; }
             TakeType(type);
             LastMessage = style == "magic" ? $"Your spells are {DamageWords.Of(type)} now.{(NeededFor(style, type).Length > 0 ? " " + AmmoWords.NoRunes(type) : "")}" : $"Your arrows and bolts have {DamageWords.Tips(type)} now.";
@@ -197,7 +218,11 @@ namespace Pachari.Game
         public const string TypesNote = "New: enemies are weak to kinds of damage now, not to classes. What you use still works. If you like, look at an enemy and take the right type.";
 
         private void SaveTypes(SaveData data) => (data.arrowPoints, data.element) = (ArrowPoints.ToString(), Element.ToString());
-        private void RestoreTypes(SaveData data) => (ArrowPoints, Element) = (SavedType(data.arrowPoints, "ranged"), SavedType(data.element, "magic"));
+        private void RestoreTypes(SaveData data)
+        {
+            (ArrowPoints, Element) = (SavedType(data.arrowPoints, "ranged"), SavedType(data.element, "magic"));
+            if (!OldRuneRule) LeaveClosedElement(); // the time away from before the runes still has its element (GameSession.Away)
+        }
 
         /// <summary>A kind from a save for this class. What is missing or unknown is Needle or fire.</summary>
         internal static CombatDamageType SavedType(string saved, string style) =>

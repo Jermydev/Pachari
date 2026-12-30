@@ -10,12 +10,21 @@ namespace Pachari.Game
     /// What a hit uses up: the arrows of a bow, the bolts of a crossbow and the runes of a mage's spells. One rule for both classes. The first kind does what the weapon does and
     /// better ones add to it. Without any an archer shoots makeshift arrows, which always pierce, and a mage casts weak spells, which have no element: those never run out and do
     /// half the damage. The best kind goes first and then the others in the bank. An archer has a slot for the kind that goes before all others, and an empty slot means none; a
-    /// mage only chooses the element, and another one is never used. It is the same with friends and in the tower. Every forecast counts what is really there.
+    /// mage only chooses the element, and another one is never used. A staff takes two runes for a spell, all else one for a hit. It is the same with friends and in the tower. Every forecast counts what is really there.
     /// </summary>
     public sealed partial class CombatManager
     {
         /// <summary>What a hit without arrows, bolts or runes still does.</summary>
         public const float MakeshiftDamage = .5f;
+
+        /// <summary>
+        /// The same for this player. Nobody gives a new mage runes, and without any the first goblins must not be too much: a mage learns with weak spells, which lose
+        /// hardly anything at first (3% at level 5, 13% at level 10) and more with each level, until it is half at level 20, after about an hour of fights. An archer has the arrows that came with the first bow.
+        /// </summary>
+        public float MakeshiftShare(string style) => style == "magic" ? System.Math.Max(MakeshiftDamage, 1 - skills.GetLevel("magic") * skills.GetLevel("magic") / 800f) : MakeshiftDamage;
+
+        // Every sentence about it says "half the damage", and as long as it is less than that, "less damage".
+        private string InWords(string text, string style) => MakeshiftShare(ValidStyle(style)) > MakeshiftDamage ? text.Replace("half the damage", "less damage") : text;
 
         /// <summary>An archer and a mage use something up with every hit, a knight nothing.</summary>
         public static bool UsesAmmo(string style) => style is "ranged" or "magic";
@@ -28,8 +37,8 @@ namespace Pachari.Game
         /// <summary>The same for the runes, which came later: a spell takes nothing and has its element.</summary>
         internal bool OldRuneRule { get; set; }
         private bool IsOldRule(string style) => style == "magic" ? OldRuneRule : style == "ranged" && OldArrowRule;
-        // Every normal hit takes one. What a special attack adds takes none.
-        private int AmmoPerHit(string style) => style == "ranged" && OldArrowRule ? 2 : 1;
+        /// <summary>Every shot and every spell of a wand takes one, a spell of a staff two. What a special attack adds takes none.</summary>
+        internal int AmmoPerHit(string style) => style == "magic" ? MageWeapons.RunesFor(EquippedFocus) : style == "ranged" && OldArrowRule ? 2 : 1;
         /// <summary>What a kind added then: 10, 11, 11, 12, 12 and so on up to 15.</summary>
         private static int OldPercent(ItemDefinition ammo) => 10 + (ammo.AmmoDamagePercent / 2 + 1) / 2;
 
@@ -60,7 +69,7 @@ namespace Pachari.Game
         public string MakeshiftName(string style) => style == "magic" ? AmmoWords.WeakSpell : HoldsCrossbow ? "Makeshift Bolts" : "Makeshift Arrows";
 
         /// <summary>On the slot while there are none.</summary>
-        public string NoAmmoText(string style) => style == "magic" ? AmmoWords.WeakSpellsText
+        public string NoAmmoText(string style) => style == "magic" ? InWords(AmmoWords.WeakSpellsText, style)
             : $"{MakeshiftName(style)} do half the damage. Put {AmmoWord(style)} from your bank here. Woodworking makes them, and the Shop sells the first ones.";
 
         /// <summary>For the pages of a raid and the tower: what is used now and how many are left, or that there are none. Empty for a knight.</summary>
@@ -72,7 +81,8 @@ namespace Pachari.Game
             : ArrowKinds.LastOrDefault(i => i.AmmoFitsWeapon(WornNow("ranged", EquipmentSlot.Tool)) || WornNow("ranged", EquipmentSlot.Tool) == null && !i.IsBoltAmmo);
 
         /// <summary>With fewer the slot warns: less than about 20 minutes of shooting.</summary>
-        public const int FewAmmo = 500;
+        internal bool IsLowOnAmmo(string style, long count) => count < FewAmmo * AmmoPerHit(style);
+        private const int FewAmmo = 500;
 
         private ItemDefinition LoadedAmmo => WornNow("ranged", EquipmentSlot.Ammo);
 
@@ -163,7 +173,7 @@ namespace Pachari.Game
 
         // What the arrows or runes make of a hit.
         private float AmmoFactor => !UsesAmmo(ActiveSkillId) ? 1f : AmmoInUse is { } ammo ? 1f + (IsOldRule(ActiveSkillId) ? OldPercent(ammo) : ammo.AmmoDamagePercent) / 100f
-            : IsOldRule(ActiveSkillId) ? 1f : MakeshiftDamage;
+            : IsOldRule(ActiveSkillId) ? 1f : MakeshiftShare(ActiveSkillId);
 
         private void ConsumeAmmo()
         {

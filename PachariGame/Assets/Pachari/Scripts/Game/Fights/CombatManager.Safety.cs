@@ -25,8 +25,8 @@ namespace Pachari.Game
         internal static double LuckIn(string style) => style == "ranged" ? RareLuckOfARanger : RareLuck;
         private const double RareHours = 20, FarFrom = 30;
         /// <summary>With less than this part of a blow left one point of health decides, and that is as good as a fall. More for a mage: without blocks and dodges nearly every
-        /// run ends the same way, so the runs say less about the one that goes worse.</summary>
-        private const double LeastReserve = .05, LeastOfAMage = .1;
+        /// run ends the same way, and the few that go worse go much worse: in the Void Citadel hundreds ended with a third of a blow left and one in 2,400 with none.</summary>
+        private const double LeastReserve = .05, LeastOfAMage = .5;
         /// <summary>Runs are tried one after the other, as they are really played: the special attacks keep their charge. A mage has no luck, so without that every
         /// run would be the same one. The first row begins as full as they are now, each other one with another charge. They begin with the health of now, or with full health
         /// in the middle of a run: whoever comes hurt drinks first, and has to be as safe as the others.</summary>
@@ -35,7 +35,7 @@ namespace Pachari.Game
         /// A mage neither blocks nor dodges. So less luck changes nothing in the tried runs: a fall in them comes in the real ones too, and the one that comes later is easily missed. In
         /// Buried Sun a mage fell in the 94th run, every evening. So whoever had less than this left at the worst moment, in blows of the enemy, is tried on in more and longer rows.
         /// </summary>
-        private const double LittleLeft = .25;
+        private const double LittleLeft = 1;
         private const int LongRows = 20, RunsInALongRow = 100;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
@@ -344,16 +344,16 @@ namespace Pachari.Game
             if (crushed && need.CanFinish) return (CrushingTextFor(dungeon, style), false);
             // It is judged with makeshift arrows or weak spells then, so whatever is wrong the arrows and runes come first.
             if (!need.IsHarmless && LacksAmmo(dungeon, style) && !IsReadyWithoutAmmo(dungeon, style, need, isStrong))
-                return (AmmoFor(style) == null ? $"Do not go in there like this: you have no {AmmoWord(style)}, so you do half the damage."
-                    : $"Your {AmmoWord(style)} will not last for this dungeon. Bring more: without them you do half the damage.", false);
+                return (InWords(AmmoFor(style) == null ? $"Do not go in there like this: you have no {AmmoWord(style)}, so you do half the damage."
+                    : $"Your {AmmoWord(style)} will not last for this dungeon. Bring more: without them you do half the damage.", style), false);
             if (!need.CanFinish) return ("Your hits are too weak to win here. Get a better weapon first.", false);
             if (need.IsHarmless) return ("You are stronger than everything in there.", true);
             if (RunPotion is not { } potion) return (IsHarmlessWhenWhole(dungeon, style) ? TooHurtText : "Do not go in there like this: your potion slot is empty.", false);
-            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true), false);
+            if (!isStrong(potion)) return (TooWeakWith(potion, isStrong, IsArmourTooOld(dungeon, style), true) + ElementAdvice(dungeon, style), false);
             long held = PotionsFor(dungeon);
-            string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "";
-            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{guard}", false);
-            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{guard}", false);
+            string guard = GuardAdvice(style, dungeon.Waves.Select(w => w.Enemy).ToArray()) is { Length: > 0 } advice ? " " + advice : "", element = ElementAdvice(dungeon, style);
+            if (held < need.Potions * FarTooFew) return ($"Do not go in there like this: you have far too few potions.{MoreOf(potion)}{element}{guard}", false);
+            if (held < need.Potions) return ($"This will be close. Bring more potions, or stronger ones.{MoreOf(potion)}{element}{guard}", false);
             string ammo = AmmoWarning(dungeon, style) is { Length: > 0 } warning ? " " + warning : "";
             return (need.CanFall ? $"You look prepared, but with very bad luck you can still fall.{ammo}{guard}" : $"You look well prepared.{ammo}", true);
         }
@@ -362,7 +362,7 @@ namespace Pachari.Game
         /// The second sentence of <see cref="WhatToBring(DungeonDefinition, string)"/> for whoever is prepared but will run out of arrows or runes. The card shows it as a warning. Empty when they last.
         /// </summary>
         public string AmmoWarning(DungeonDefinition dungeon, string styleId) => !LacksAmmo(dungeon, styleId) ? ""
-            : AmmoFor(ValidStyle(styleId)) == null ? $"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage." : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
+            : AmmoFor(ValidStyle(styleId)) == null ? InWords($"But you have no {AmmoWord(ValidStyle(styleId))}, so you do half the damage.", styleId) : $"But your {AmmoWord(ValidStyle(styleId))} will not last for all of it.";
 
         /// <summary>This archer or mage has not enough arrows or runes for a whole run of the dungeon.</summary>
         public bool LacksAmmo(DungeonDefinition dungeon, string styleId) =>

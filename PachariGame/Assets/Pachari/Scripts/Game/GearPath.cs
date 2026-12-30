@@ -41,8 +41,7 @@ namespace Pachari.Game
         {
             if (session == null || database == null) return new List<GearPiece>();
             var outfit = BestOutfit(session, database, style);
-            return Slots.Concat(HasFreeHand(session, database, style) ? BookSlot : Array.Empty<(EquipmentSlot slot, string name)>())
-                .Select(s => Piece(session, database, style, s.slot, s.name, outfit)).ToList();
+            return Slots.Select(s => Piece(session, database, style, s.slot, s.name, outfit)).ToList();
         }
 
         private static readonly EquipmentSlot[] ArmourSlots = { EquipmentSlot.Helmet, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Boots };
@@ -104,11 +103,6 @@ namespace Pachari.Game
         internal static SmithingArmourSet WaitsBehind(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
             session.Combat.BetterSetThan(style, item) is { } set && Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot)))
                 && !BestOutfit(session, database, style).Contains(item) ? set : null;
-
-        // A mage with a wand has a hand free for a spell book.
-        private static readonly (EquipmentSlot slot, string name)[] BookSlot = { (EquipmentSlot.Book, "Spell book") };
-        private static bool HasFreeHand(GameSession session, SkillDatabase database, string style) =>
-            style == "magic" && database.FindItem(session.Equipment.GetItemId("magic", EquipmentSlot.Tool)).IsWand();
 
         /// <summary>The one piece to get next, or null when all five are as good as they can be for now.</summary>
         public static GearPiece Next(IReadOnlyList<GearPiece> pieces)
@@ -200,7 +194,7 @@ namespace Pachari.Game
             if (item.IsCrossbow) power *= ItemDefinition.CrossbowDamageMultiplier / ItemDefinition.CrossbowIntervalMultiplier;
             else if (item.IsWand()) power *= MageWeapons.WandDamage / MageWeapons.WandInterval;
             else if (item.IsHeavy()) power *= ClassBalance.GreatswordDamage / ClassBalance.GreatswordInterval;
-            return power + item.CombatGuard + (item.IsSpellBook() ? ClassDefence.BarrierOf(item) : 0);
+            return power + item.CombatGuard;
         }
     }
 

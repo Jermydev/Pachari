@@ -64,23 +64,23 @@ namespace Pachari.Tests
                     Assert.IsTrue(enemy.Spot.Bonus(type) is 0 or WeakSpots.Small or WeakSpots.Strong, enemy.Id);
                 }
             }
-            CollectionAssert.AreEqual(new[] { 18500, 30000, 44000, 52500, 66000, 86500 }, RaidCatalog.Bosses.Select(b => b.HealthPerPlayer));
+            CollectionAssert.AreEqual(new[] { 20700, 34700, 48700, 60400, 77000, 103400 }, RaidCatalog.Bosses.Select(b => b.HealthPerPlayer));
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
                 for (int part = 0; part < boss.Phases; part++)
                     foreach (var type in DamageTypes.Hits.Concat(DamageTypes.Elements))
                         Assert.AreEqual((100, boss.WeakIn(part).Contains(type) ? 30 : 0), (boss.SpotIn(part).HitChance(type), boss.SpotIn(part).Bonus(type)), $"{boss.Id}, part {part + 1}");
-            Assert.AreEqual(5 * 3600 * (2 + .556 * 99 + .0067 * 99 * 99), RaidCatalog.GiantPool(99), .001);
+            Assert.AreEqual(5 * 3600 * (2 + .533 * 99 + .00945 * 99 * 99), RaidCatalog.GiantPool(99), .001);
             Assert.AreEqual(1500, TowerCatalog.HealthOf(1));
         }
 
-        /// <summary>What hits an enemy better than another kind stays the same or gets more: nobody has to look for other gear.</summary>
+        /// <summary>The kind of hit that was right for an enemy stays right: no knight and no archer has to look for other gear. The spells follow the circle now.</summary>
         [Test]
         public void WhatWasRightIsStillRightAndTheHealthMakesUpForTheMisses()
         {
             foreach (var enemy in Enemies)
             {
                 var (before, health) = With(false, () => (enemy.Spot, enemy.MaximumHealth));
-                foreach (var type in before.Right.Where(t => before.Bonus(t) == WeakSpots.Strong && !enemy.Spot.Wrong.Contains(t)))
+                foreach (var type in before.Right.Where(t => DamageTypes.IsHit(t) && before.Bonus(t) == WeakSpots.Strong && !enemy.Spot.Wrong.Contains(t)))
                     Assert.AreEqual(TypeMatch.Right, enemy.Spot.MatchOf(type), $"{enemy.Id}: {type}");
                 Assert.IsFalse(enemy.Spot.Wrong.Any(t => DamageTypes.IsHit(t) && before.Bonus(t) > 0), enemy.Id);
                 Assert.AreEqual(health * DamageTypes.HealthShare(enemy.Spot.Dodge), enemy.MaximumHealth, 1.01, enemy.Id);
@@ -106,6 +106,39 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>The owner's rule: one element for each enemy. What beats it is right, its own and the one it beats are wrong, and the other three are plain.</summary>
+        [Test]
+        public void EveryEnemyHasOneElementAndOneOtherBeatsIt()
+        {
+            Assert.AreEqual("Water Fire Ice Wind Earth Lightning", string.Join(" ", DamageTypes.Circle));
+            CollectionAssert.AreEquivalent(DamageTypes.Elements, DamageTypes.Circle);
+            void Check(WeakSpot spot, string what)
+            {
+                Assert.IsNotNull(spot.Element, what);
+                var element = spot.Element.Value;
+                Assert.AreEqual(element, DamageTypes.WhatItBeats(DamageTypes.WhatBeats(element)), what);
+                CollectionAssert.AreEqual(new[] { DamageTypes.WhatBeats(element) }, spot.Right.Where(DamageTypes.IsElement), what);
+                CollectionAssert.AreEqual(new[] { element, DamageTypes.WhatItBeats(element) }, spot.Wrong.Where(DamageTypes.IsElement), what);
+                Assert.IsTrue(spot.Right.Any(DamageTypes.IsHit), what);
+            }
+            foreach (var enemy in Enemies) Check(enemy.Spot, enemy.Id);
+            foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant))
+                for (int part = 0; part < boss.Phases; part++)
+                {
+                    if (boss.Id == "duskwyrm" && part == 3)
+                    {
+                        Assert.IsNull(boss.SpotIn(part).Element);
+                        Assert.AreEqual(9, boss.SpotIn(part).Right.Count, "in its last part everything is right");
+                        continue;
+                    }
+                    Check(boss.SpotIn(part), $"{boss.Id}, part {part + 1}");
+                    if (boss.Id == "duskwyrm" && part == 2) continue;
+                    foreach (var next in boss.SpotIn(part + 1).Right) CollectionAssert.Contains(boss.SpotIn(part).Wrong, next, $"{boss.Id}, part {part + 1}: right in the next part, wrong in this one");
+                }
+            var pool = TowerCatalog.Pool(database);
+            for (int floor = 1; floor <= 60; floor++) Check(TowerCatalog.Floor(pool, 1234, floor).Foe.Spot, $"floor {floor}");
+        }
+
         [Test]
         public void EveryEnemyHasSomethingForEveryClassAndOneLineWhy()
         {
@@ -119,14 +152,14 @@ namespace Pachari.Tests
                 Assert.IsTrue(spot.CanBeMissed, enemy.Id);
                 Assert.That(spot.Dodge, Is.InRange(WeakSpots.Rooted, WeakSpots.Flying), enemy.Id);
                 // Not all that is not right is wrong.
-                Assert.That(spot.Wrong.Count, Is.InRange(1, 3), enemy.Id);
+                Assert.That(spot.Wrong.Count, Is.InRange(2, 3), enemy.Id);
                 Assert.LessOrEqual(spot.Wrong.Count(DamageTypes.IsHit), 1, enemy.Id);
                 StringAssert.EndsWith(".", spot.Why, enemy.Id);
                 StringAssert.EndsWith(".", spot.WhyWrong, enemy.Id);
                 StringAssert.StartsWith("Weak to ", DamageWords.WeakTo(spot), enemy.Id);
             }
             foreach (var element in DamageTypes.Elements)
-                Assert.GreaterOrEqual(Enemies.Count(e => e.WeakTo.Count(DamageTypes.IsElement) < 3 && e.WeakTo.Contains(element)), 9, $"enemies of its own for {element}");
+                Assert.GreaterOrEqual(Enemies.Count(e => e.WeakTo.Contains(element)), 9, $"enemies for {element}");
         }
 
         /// <summary>What a new player begins with is wrong for nobody in the first area.</summary>
@@ -340,7 +373,7 @@ namespace Pachari.Tests
             var session = Fighter(91);
             DungeonSimulation.Open(session, dungeon.Id);
             var combat = session.Combat;
-            combat.TakeType(CombatDamageType.Water);
+            combat.TakeType(CombatDamageType.Wind);
             var (minor, small) = (database.FindItem("minor_health_potion"), database.FindItem("small_health_potion"));
             Assert.IsFalse(combat.IsStrongEnough(minor, dungeon, "magic"));
             Assert.IsTrue(combat.IsStrongEnough(small, dungeon, "magic"), "the next one never fails");
@@ -425,9 +458,9 @@ namespace Pachari.Tests
         public void TheLobbySaysWhereTheOwnKindIsRightAndWhereWrong()
         {
             var session = Fighter(99);
-            var mirejaw = RaidCatalog.Find("mirejaw"); // blunt, fire, earth / slashing, lightning, wind / piercing, water, ice
+            var mirejaw = RaidCatalog.Find("mirejaw"); // earth: blunt and wind / water: slashing and lightning / ice: piercing and fire
             Assert.AreEqual("Your weapon is right in part 2 of 3 and wrong in part 1.", session.Combat.RightPartsText(mirejaw, "melee"));
-            Assert.AreEqual("Your fire is right in part 1 of 3 and wrong in part 3.", session.Combat.RightPartsText(mirejaw, "magic"));
+            Assert.AreEqual("Your fire is right in part 3 of 3 and wrong in part 2.", session.Combat.RightPartsText(mirejaw, "magic"));
             Assert.AreEqual("Your weapon is right in parts 1 and 4 of 4 and wrong in part 3.", session.Combat.RightPartsText(RaidCatalog.Find("duskwyrm"), "melee"));
             foreach (var dungeon in database.Dungeons)
                 foreach (string style in RaidFighter.Styles)
@@ -437,18 +470,37 @@ namespace Pachari.Tests
         [Test]
         public void TheSignsShowWhatIsRightAndWhatIsWrong()
         {
-            var owl = Enemies.First(e => e.Id == "frost_owl"); // piercing and fire; not blunt and ice
+            var owl = Enemies.First(e => e.Id == "frost_owl"); // ice: piercing and fire; not blunt, ice and wind
             var signs = new DamageSigns(_ => { });
             signs.Show(owl.Spot, "ranged", CombatDamageType.Blunt);
             CollectionAssert.AreEqual(new[] { "Weak to:", "Wrong:" }, signs.Query<Label>(className: "damage-signs__word").ToList().Select(l => l.text));
-            CollectionAssert.AreEqual(new[] { "Piercing", "Fire", "Blunt", "Ice" }, signs.Query<Button>().ToList().Select(b => b.text));
-            CollectionAssert.AreEqual(new[] { "Blunt", "Ice" }, signs.Query<Button>(className: "damage-sign--wrong").ToList().Select(b => b.text));
+            CollectionAssert.AreEqual(new[] { "Piercing", "Fire", "Blunt", "Ice", "Wind" }, signs.Query<Button>().ToList().Select(b => b.text));
+            CollectionAssert.AreEqual(new[] { "Blunt", "Ice", "Wind" }, signs.Query<Button>(className: "damage-sign--wrong").ToList().Select(b => b.text));
             Assert.AreEqual("Blunt", signs.Query<Button>(className: "damage-sign--mine").ToList().Single().text);
             Assert.AreEqual("Piercing", signs.Query<Button>(className: "damage-sign--pick").ToList().Single().text);
             With(false, () => { signs.Show(owl.Spot, "ranged", CombatDamageType.Blunt); return 0; });
             CollectionAssert.AreEqual(new[] { "Piercing +30%", "Fire +20%" }, signs.Query<Button>().ToList().Select(b => b.text));
             Assert.AreEqual(0, signs.Query<Label>(className: "damage-signs__word").ToList().Count);
             Assert.AreEqual("Miss", FightEffects.TextOf(FightNumber.Miss, 0));
+        }
+
+        /// <summary>The card of a dungeon names the element beside the potions, for a mage who is not ready and has chosen a worse one.</summary>
+        [Test]
+        public void TheCardOfADungeonNamesTheElementToo()
+        {
+            var citadel = database.Dungeons.Single(d => d.Id == "void_citadel");
+            var session = Fighter(75);
+            session.Inventory.Set(session.Equipment.GetItemId("combat", EquipmentSlot.Potion), 1);
+            var order = DamageTypes.Elements.OrderBy(e => CombatManager.HitsToClear(citadel, e)).ToList();
+            string best = DamageWords.Of(order[0]);
+            string Card(string style) { var (text, ready) = session.Combat.WhatToBring(citadel, style); Assert.IsFalse(ready, text); return text; }
+            session.Combat.TakeType(order[0]);
+            StringAssert.DoesNotContain("best in there", Card("magic"));
+            session.Combat.TakeType(order[^1]);
+            StringAssert.Contains($" Choose {best} first: it is best in there.", Card("magic"));
+            StringAssert.DoesNotContain("best in there", session.Combat.WhatToBring(citadel, "melee").text);
+            foreach (var rune in database.GearFor("magic", EquipmentSlot.Ammo).Where(i => i.RuneElement == order[0])) session.Inventory.Set(rune.Id, 0);
+            StringAssert.Contains($" Bring {best} runes too: {best} is best in there.", Card("magic"));
         }
 
         /// <summary>The help stays as short as it is, and nothing in it says that the wrong kind costs nothing.</summary>
@@ -486,13 +538,14 @@ namespace Pachari.Tests
         public void AnotherClassIsAdvisedOnlyWhenItBringsWhatSuitsBetter()
         {
             var session = Fighter(30);
-            var mirejaw = RaidCatalog.Find("mirejaw"); // blunt, fire, earth / slashing, lightning, wind / piercing, water, ice
+            var mirejaw = RaidCatalog.Find("mirejaw"); // earth: blunt and wind / water: slashing and lightning / ice: piercing and fire
+            session.Combat.ChooseType(CombatDamageType.Wind);
             string Advised(int part) => session.Combat.BetterStyle(mirejaw.Foe(part, 30), "melee", _ => true);
-            Assert.AreEqual("magic", Advised(0), "his fire");
+            Assert.AreEqual("magic", Advised(0), "his wind");
             Assert.IsNull(Advised(1), "the sword is right");
             Assert.AreEqual("ranged", Advised(2));
             session.Combat.ChooseType(CombatDamageType.Water);
-            Assert.AreEqual("magic", Advised(0), "nobody brings blunt, fire or earth now, but his water is not wrong as the sword is");
+            Assert.AreEqual("magic", Advised(0), "nobody brings blunt or wind now, but his water is not wrong as the sword is");
             session.Combat.ChooseType(CombatDamageType.Lightning);
             session.Combat.ChooseType(CombatDamageType.Slashing);
             Assert.IsNull(Advised(0), "all of them are wrong");

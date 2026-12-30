@@ -71,11 +71,11 @@ namespace Pachari.Tests
 
         /// <summary>
         /// Run after run really played with a potion that fails in the end: the card must not call it strong enough. In the Sanctum the tried runs drank at the door every time,
-        /// which only the first one does. Before the Sun Queen it is the length of the fight: with all the misses of a bad luck the mage came past the bad moment, with a real one not.
+        /// which only the first one does. In the Void Citadel nearly all runs of the mage end alike, and a few go much worse: 900 tried runs did not show it, four times as many do.
         /// In the Tidal Court one run in 500 is lost: that is worked out from how near the tried runs came to it (NearFalls).
         /// </summary>
         [TestCase("ashen_sanctum", 33, CombatDamageType.Water, "tiny_health_potion", true, 30)]
-        [TestCase("buried_sun", 88, CombatDamageType.Fire, "small_health_potion", false, 30)]
+        [TestCase("buried_sun", 92, CombatDamageType.Lightning, "minor_health_potion", true, 30)]
         [TestCase("tidal_court", 49, CombatDamageType.Piercing, "tiny_health_potion", true, 90)]
         public void APotionThatFailsInTheEndIsNotCalledStrongEnough(string id, int level, CombatDamageType kind, string weak, bool withAmmo, int hours)
         {
@@ -177,7 +177,7 @@ namespace Pachari.Tests
 
         // ---- One hit, one arrow or rune ----
 
-        /// <summary>Every spell and every shot takes one, whether it hits or is dodged. A special attack takes none of its own and is never dodged. Alone and in a group.</summary>
+        /// <summary>Every spell of a staff takes two runes and every shot one arrow, whether it hits or is dodged. A special attack takes none of its own and is never dodged. Alone and in a group.</summary>
         [TestCase("magic", false)]
         [TestCase("ranged", false)]
         [TestCase("ranged", true)]
@@ -185,6 +185,7 @@ namespace Pachari.Tests
         {
             EnemiesDodge.IsOn = true;
             const int level = 60, held = 1_000_000;
+            int each = style == "magic" ? 2 : 1;
             var session = Fighter(style, level, held, crossbow);
             var combat = session.Combat;
             combat.TakeType(style == "magic" ? CombatDamageType.Ice : CombatDamageType.Blunt); // both are wrong for the owl, which dodges 25%
@@ -201,14 +202,14 @@ namespace Pachari.Tests
             {
                 int before = hits, gone = specials;
                 combat.Tick(.05f);
-                Assert.AreEqual(hits + misses, start - Held(session), $"after {hits} hits, {misses} misses and {specials} special attacks");
+                Assert.AreEqual((hits + misses) * each, start - Held(session), $"after {hits} hits, {misses} misses and {specials} special attacks");
                 if (specials > gone) Assert.Greater(hits, before, "the hit that a special attack goes off with is never dodged");
                 if (i % 1000 == 0) Stay(session, level);
             }
             Assert.AreEqual(.4, misses / (double)(hits + misses), .03);
             Assert.Greater(specials, 50, "there were special attacks");
 
-            var boss = RaidCatalog.Find("mirejaw"); // slashing, lightning and wind are right in its second part; piercing, water and ice wrong
+            var boss = RaidCatalog.Find("mirejaw"); // earth, water and ice; piercing is wrong in its second part
             var raider = Fighter(style, 30, held, crossbow);
             raider.Combat.TakeType(style == "magic" ? CombatDamageType.Water : CombatDamageType.Piercing);
             int part = Enumerable.Range(0, boss.Phases).First(p => raider.Combat.MatchOf(boss.Foe(p, 30), style) == TypeMatch.Wrong);
@@ -219,7 +220,7 @@ namespace Pachari.Tests
             for (int i = 0; i < 8000 && !me.IsDown; i++)
             {
                 me.Tick(.25f, new RaidMoment(boss.Foe(part, 30), 1, .001));
-                Assert.AreEqual(hits + misses, start - Held(raider), $"in a group, after {hits} hits, {misses} misses and {specials} special attacks");
+                Assert.AreEqual((hits + misses) * each, start - Held(raider), $"in a group, after {hits} hits, {misses} misses and {specials} special attacks");
             }
             Assert.Greater(misses, 30);
             Assert.Greater(specials, 5);
@@ -384,7 +385,7 @@ namespace Pachari.Tests
         {
             EnemiesDodge.IsOn = dodge;
             var old = JsonUtility.FromJson<SaveData>(File.ReadAllText("Assets/Pachari/Tests/EditMode/OldSaves/version35.json"));
-            Assert.AreEqual((35, false, false, false), (old.version, old.runeRuleTold, old.firstRunesGiven, old.dodgeTold));
+            Assert.AreEqual((35, false, false, false), (old.version, old.runeRuleTold, old.runeHintTold, old.dodgeTold));
             var session = GameSession.FromSave(0, old, database);
             var now = session.ToSaveData(old.LastSavedUtc);
             string Json(System.Reflection.FieldInfo field, SaveData of)
@@ -397,7 +398,7 @@ namespace Pachari.Tests
             var before = JsonUtility.FromJson<SaveData>(File.ReadAllText("Assets/Pachari/Tests/EditMode/OldSaves/version35.json")); // loading may have changed the other one
             // The clock, and the merchant who came nearer in the meantime.
             var changed = Fields.Where(f => Json(f, before) != Json(f, now)).Select(f => f.Name).Except(new[] { "lastSavedUtcTicks", "clockMarkUtcTicks", "merchantArrivalIn" }).ToList();
-            CollectionAssert.AreEquivalent(new[] { "version", "firstRunesGiven" }.Concat(dodge ? new[] { "dodgeTold" } : new string[0]), changed);
+            CollectionAssert.AreEquivalent(new[] { "version", "runeHintTold" }.Concat(dodge ? new[] { "dodgeTold" } : new string[0]), changed);
             Assert.AreEqual((36, CombatDamageType.Water, CombatDamageType.Slashing, true), (now.version, session.Combat.Element, session.Combat.ArrowPoints, session.Combat.IsActive));
             Assert.AreEqual((1, dodge ? 1 : 0, 0), (session.LoadNotes.Count(n => n == AmmoWords.RunesNote), session.LoadNotes.Count(n => n == CombatManager.DodgeNote), session.LoadNotes.Count(n => n == GameSession.ArrowsNote)));
             Assert.IsFalse(now.runeRuleTold, "the time away is still owed by the old rule");

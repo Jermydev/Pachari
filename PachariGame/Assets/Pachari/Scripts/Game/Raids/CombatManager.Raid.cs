@@ -58,7 +58,7 @@ namespace Pachari.Game
             {
                 if (weakest == null || kind.AmmoDamagePercent < weakest.AmmoDamagePercent) weakest = kind;
                 double seconds = WithAmmo(weakest, () => SecondsForShare(boss, style));
-                if ((held += count) >= seconds / RaidHitSeconds(style) * SpareAmmoShare + SpareAmmo) return seconds <= time;
+                if ((held += count) >= seconds / RaidHitSeconds(style) * AmmoPerHit(style) * SpareAmmoShare + SpareAmmo) return seconds <= time;
             }
             return WithAmmo(null, () => SecondsForShare(boss, style)) <= time;
         }
@@ -67,7 +67,7 @@ namespace Pachari.Game
         /// <summary>Whether the player has a weapon for this style (melee also works bare-handed).</summary>
         internal bool CanFightWith(string style) => HasRequiredWeapon(ValidStyle(style));
 
-        /// <summary>Uses one arrow, bolt or rune, if this class has one.</summary>
+        /// <summary>Uses the arrow, the bolt or the runes of one hit, if this class has some.</summary>
         internal void UseRaidAmmo(string style)
         {
             if (UsesAmmo(style)) As(CurrentEnemy, style, () => { ConsumeAmmo(); return 0; });

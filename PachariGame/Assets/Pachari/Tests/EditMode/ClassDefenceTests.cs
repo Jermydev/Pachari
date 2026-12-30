@@ -41,7 +41,7 @@ namespace Pachari.Tests
             Assert.AreEqual((0, 0), (combat.MaximumBarrierFor("melee"), combat.MaximumBarrierFor("ranged")));
             Assert.That(combat.BlockChanceFor("melee"), Is.InRange(50, ClassDefence.MostBlock));
             Assert.AreEqual(35, combat.EvasionFor("ranged"));
-            Assert.AreEqual(.15 * combat.PlayerMaximumHealth, combat.MaximumBarrierFor("magic"), 1);
+            Assert.AreEqual(.19 * combat.PlayerMaximumHealth, combat.MaximumBarrierFor("magic"), 1);
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace Pachari.Tests
         {
             var db = Database();
             foreach (var (style, of, first, last) in new (string, Func<ItemDefinition, int>, int, int)[]
-                     { ("melee", ClassDefence.BlockOf, 20, 41), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 2, 15) })
+                     { ("melee", ClassDefence.BlockOf, 20, 41), ("ranged", ClassDefence.EvasionOf, 5, 35), ("magic", ClassDefence.BarrierOf, 3, 19) })
             {
                 var sums = Levels.Select(level => Set(db, style, level).Sum(of)).ToList();
                 Assert.AreEqual((first, last), (sums[0], sums[^1]), style);
@@ -134,7 +134,7 @@ namespace Pachari.Tests
                 combat.BarrierHit += Held;
                 combat.Tick(.05f);
                 combat.BarrierHit -= Held;
-                if (taken > 0) { used = true; if (combat.PlayerHealth < health) Assert.LessOrEqual(combat.Barrier, 0, "health goes down only once the barrier is gone"); }
+                if (taken > 0) { used = true; if (combat.PlayerHealth < health && kills == beforeKills) Assert.LessOrEqual(combat.Barrier, 0, "health goes down only once the barrier is gone"); }
                 if (kills > beforeKills) Assert.AreEqual(combat.MaximumBarrier, combat.Barrier, "full again");
             }
             Assert.IsTrue(used);
@@ -191,7 +191,7 @@ namespace Pachari.Tests
             // As short as that: in ten minutes a level 30 fighter gains a level, and wins faster than the one whose level stands still.
             var away = Live(combatAway, 4, seconds => { for (double t = 0; t < seconds; t += 60) { combatAway.SimulateAway(60); Keep(gone); } });
             string said = $"{style} {level}: estimate {expected:0.0} and {expectedKills:0}, live {played.perFight:0.0} and {played.perHour:0}, away {away.perFight:0.0} and {away.perHour:0}";
-            double close = Math.Max(2.5, expected * .08); // a little luck stays in four hours of hits
+            double close = Math.Max(style == "magic" ? 7 : 2.5, expected * .08); // a little luck stays in four hours of hits; a mage loses only what a miss lets through the barrier
             Assert.That(played.perFight, Is.EqualTo(expected).Within(close), said);
             Assert.That(away.perFight, Is.EqualTo(played.perFight).Within(close), said);
             Assert.That(played.perHour, Is.EqualTo(expectedKills).Within(expectedKills * .03), said);
@@ -272,7 +272,7 @@ namespace Pachari.Tests
             var db = Database();
             StringAssert.Contains("Defense 57  ·  +11% block", ItemCatalog.Stats(db.FindItem("worldheart_chestplate")));
             StringAssert.Contains("+9% evasion", ItemCatalog.Stats(db.FindItem("thunderbird_leather_body")));
-            StringAssert.Contains("+4% barrier", ItemCatalog.Stats(db.FindItem("worldweave_cloth_robe")));
+            StringAssert.Contains("+5% barrier", ItemCatalog.Stats(db.FindItem("worldweave_cloth_robe")));
             StringAssert.Contains("+20% block", ItemCatalog.Stats(db.FindItem("worldheart_shield")));
             Assert.AreEqual("+8 defense, +1% evasion", EquipmentCompare.Difference(
                 new GearStats(0, 10, 0, 0, 0, evasion: 2), new GearStats(0, 18, 0, 0, 0, evasion: 3)));

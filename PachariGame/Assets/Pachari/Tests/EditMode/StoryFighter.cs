@@ -85,7 +85,13 @@ namespace Pachari.Tests
             if (!BothHands || !Wear(session, Style, EquipmentSlot.Tool, i => Spear ? i.IsSpear() : i.IsHeavy())) Wear(session, Style, EquipmentSlot.Tool, i => !i.IsHeavy() && !i.IsSpear() && (Style != "magic" || i.IsStaff()));
             foreach (var slot in Armour) Wear(session, Style, slot);
             if (Style == "ranged") Wear(session, Style, EquipmentSlot.Ammo);
-            if (Style == "magic") RaidSimulation.GiveRunes(session, Database, StyleLevel, 100_000);
+            if (Style == "magic")
+            {
+                RaidSimulation.GiveRunes(session, Database, StyleLevel, 100_000);
+                var hunted = Database.CombatAreas.SelectMany(a => a.Enemies).FirstOrDefault(e => e.Id == Quest.TargetEnemyId);
+                if (Dungeon != null || hunted != null) // the card names it, and the signs of an enemy
+                    session.Combat.TakeType(DamageTypes.Elements.Where(session.Combat.IsOpen).OrderBy(e => Dungeon != null ? CombatManager.HitsToClear(Dungeon, e) : -hunted.Spot.Bonus(e) - hunted.Spot.HitChance(e)).First());
+            }
             if (Style == "melee" && !session.Combat.BothHandsTaken("melee")) Wear(session, "defence", EquipmentSlot.Tool);
             Wear(session, "combat", EquipmentSlot.Charm, i => i.Id.EndsWith("_necklace"));
             GearPath.KeepWholeSet(session, Database, Style, Database.AllItems.Where(i => i != null && ItemDefinition.IsBodyArmour(i.EquipmentSlot) && CanMake(i)));

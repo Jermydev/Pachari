@@ -49,7 +49,7 @@ namespace Pachari.Editor
                     },
                     Loot(("dungeon_coins", 39, 4, 9), ("silver_bar", 30, 3, 6), ("stormglass_shard", 15, 2, 4), ("large_health_potion", 7, 1, 2),
                         Weapon("mainspring_sabre", "Tock's Mainspring Saber", 3600, "melee", 45, 22), Weapon("coilspring_bow", "Coilspring Bow", 3600, "ranged", 45, 21),
-                        Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 21)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
+                        Weapon("pendulum_staff", "Pendulum Staff", 3600, "magic", 45, 23)), Chest("clockwork_cellar_chest", "Clockmaker's Strongbox")),
 
                 new DungeonDefinition("frostbound_crypt", "The Frostbound Crypt", 65, "Defeat Hroth, the Winter King, to win the Frozen Coffer.", new[]
                     {
@@ -61,7 +61,7 @@ namespace Pachari.Editor
                     },
                     Loot(("cobalt_bar", 39, 4, 9), ("moonpetal_elixir", 30, 3, 6), ("starfall_core", 15, 2, 4), ("ancient_dragon_scale", 7, 1, 2),
                         Weapon("winterbite", "Hroth's Winter Axe", 6400, "melee", 65, 32), Weapon("whitewind_bow", "Whitewind Bow", 6400, "ranged", 65, 28),
-                        Weapon("rime_crosier", "Rime Crosier", 6400, "magic", 65, 29)), Chest("frostbound_crypt_chest", "Frozen Coffer")),
+                        Weapon("rime_crosier", "Rime Crosier", 6400, "magic", 65, 31)), Chest("frostbound_crypt_chest", "Frozen Coffer")),
 
                 new DungeonDefinition("buried_sun", "Temple of the Buried Sun", 88, "Defeat Neferis, the Buried Sun, to win the Sun Queen's Casket.", new[]
                     {
@@ -73,7 +73,7 @@ namespace Pachari.Editor
                     },
                     Loot(("starmetal_bar", 39, 4, 9), ("rift_silk", 30, 3, 6), ("phoenix_feather", 15, 2, 4), ("divine_health_potion", 7, 1, 2),
                         Weapon("sunfang_khopesh", "Sunfang Khopesh", 12000, "melee", 88, 43), Weapon("dunewind_bow", "Dunewind Bow", 12000, "ranged", 88, 33),
-                        Weapon("sun_scepter", "Scepter of the Buried Sun", 12000, "magic", 88, 35)), Chest("buried_sun_chest", "Sun Queen's Casket"))
+                        Weapon("sun_scepter", "Scepter of the Buried Sun", 12000, "magic", 88, 40)), Chest("buried_sun_chest", "Sun Queen's Casket"))
             };
 
             db.EditorSetCombatContent(db.EditorCatalog.Where(i => i != null).Concat(added).Distinct().ToList(), db.CombatAreas,

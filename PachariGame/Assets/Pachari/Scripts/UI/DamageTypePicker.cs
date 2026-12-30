@@ -43,11 +43,11 @@ namespace Pachari.UI
             note.AddToClassList("damage-type__note");
         }
 
-        // The element, and how many runes of it there are.
+        // The element, and how many runes of it there are, or the level that opens it.
         private void ShowRunes(Button button, CombatDamageType type)
         {
             long held = combat.RunesHeld(type);
-            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? BankView.ShortCount(held) : "none")}</size>";
+            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? BankView.ShortCount(held) : combat.IsOpen(type) ? "none" : $"level {combat.OpensAt(type)}")}</size>";
             if (button.text != text) button.text = text;
             button.EnableInClassList("damage-type__none", held == 0);
         }
@@ -75,8 +75,9 @@ namespace Pachari.UI
             {
                 var type = (CombatDamageType)button.userData;
                 button.EnableInClassList("damage-type__chosen", type == (isMage ? combat.Element : combat.ArrowPoints));
-                button.SetEnabled(!isFixed);
-                button.tooltip = isFixed ? combat.TypeStaysText(style) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
+                bool isOpen = combat.IsOpen(type);
+                button.SetEnabled(!isFixed && isOpen);
+                button.tooltip = !isOpen ? AmmoWords.OpensAt(type, combat.OpensAt(type)) : isFixed ? combat.TypeStaysText(style) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
                 if (isMage) ShowRunes(button, type);
             }
             note.text = isMage ? $"{combat.BareText(style)}." : $"{combat.BareText(style)}, whatever you choose here.";

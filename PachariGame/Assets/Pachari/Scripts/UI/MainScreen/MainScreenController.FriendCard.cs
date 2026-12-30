@@ -308,7 +308,7 @@ namespace Pachari.UI
             for (int i = 0; i < cells.Count; i += 3)
             {
                 var line = Div("equipment-doll__row");
-                for (int k = i; k < i + 3; k++) line.Add(Cell(cells[k].slot, cells[k].shield, fights && k % 3 == 2 && cells[k - 1].slot == EquipmentSlot.Chest && weapon.IsTwoHanded()));
+                for (int k = i; k < i + 3; k++) line.Add(Cell(cells[k].slot, cells[k].shield, fights && style != "magic" && k % 3 == 2 && cells[k - 1].slot == EquipmentSlot.Chest && weapon.IsTwoHanded()));
                 doll.Add(line);
             }
             box.Add(doll);

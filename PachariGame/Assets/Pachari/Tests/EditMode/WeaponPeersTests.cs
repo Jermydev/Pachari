@@ -35,12 +35,6 @@ namespace Pachari.Tests
             session.Equipment.Unequip(style, EquipmentSlot.Tool, session.Inventory);
             Assert.IsTrue(session.Equipment.Restore(style, EquipmentSlot.Tool, weapon.Id, database, level), weapon.Id);
             session.Equipment.Unequip("ranged", EquipmentSlot.Ammo, session.Inventory); // arrows fit no crossbow
-            session.Equipment.Unequip("magic", EquipmentSlot.Book, session.Inventory);
-            if (weapon.IsWand()) // a wand is as good as a staff only with a book in the other hand
-            {
-                var book = database.AllItems.Where(i => i.IsSpellBook() && i.RequiredSkillLevel <= level && crafted.Contains(i.Id)).OrderByDescending(i => i.RequiredSkillLevel).First();
-                Assert.IsTrue(session.Equipment.Restore("magic", EquipmentSlot.Book, book.Id, database, level), book.Id);
-            }
             // Neither the spear nor the sword is the right kind here.
             var foe = new CombatEnemyDefinition("dummy", "Dummy", 30, 1000000, 1, 8, 8, CombatDamageType.Neutral, 4.5f, 0, null, null, true);
             return session.Combat.RaidHit(foe, style) / session.Combat.RaidHitSeconds(style);

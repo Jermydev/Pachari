@@ -21,7 +21,7 @@ MonoBehaviour:
   equipmentSkillId: ranged
   equipmentSlot: 4
   skillXpBonusPercent: 3
-  actionSpeedBonusPercent: 5
+  actionSpeedBonusPercent: 6
   yieldBonusPercent: 1
   requiredSkillLevel: 60
   toolTier: 0

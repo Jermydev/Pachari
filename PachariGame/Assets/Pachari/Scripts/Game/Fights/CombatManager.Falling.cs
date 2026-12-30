@@ -81,6 +81,6 @@ namespace Pachari.Game
         }
 
         /// <summary>One hint after a fall: the crushing blow, the potions that ran out, or what helps against the boss.</summary>
-        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { !IsMakeshift(ActiveSkillId) ? "" : $"You had no {AmmoWord(ActiveSkillId)}, so you did half the damage.", NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
+        private string WhatWasMissing => WasCrushed ? CrushedText : string.Join(" ", new[] { !IsMakeshift(ActiveSkillId) ? "" : InWords($"You had no {AmmoWord(ActiveSkillId)}, so you did half the damage.", ActiveSkillId), NextPotion != null ? "" : RunPotion == null ? "Your potion slot was empty." : "You had no potions left, and the fight was not over.", RuleAdvice, CurrentEnemy != null ? GuardAdvice(ActiveSkillId, CurrentEnemy) : "" }.Where(t => !string.IsNullOrEmpty(t)));
     }
 }

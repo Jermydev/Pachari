@@ -402,7 +402,7 @@ namespace Pachari.Editor
                 // which needs Magic 50.
                 string staffId = $"{tier.name.ToLowerInvariant()}_staff";
                 string staffName = tier.name == "Ash" ? "Ashen Staff" : $"{tier.name} Staff";
-                var staff = gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 2 + i * 2, 0, 12 + i * 9);
+                var staff = WeaponSteps.Put(gear(staffId, staffName, "magic", EquipmentSlot.Tool, level, 0, 0, 12 + i * 9), "staff", level);
                 action(woodworking, tier.name == "Birch" ? "woodworking.ashen_staff" : $"woodworking.{staffId}",
                     tier.name == "Ash" ? "Carve Ash Staff" : $"Carve {staffName}", level, CraftXp[i], staff, "Staves", 1,
                     need(logsId, logsName, 6 + i / 2));
@@ -423,8 +423,7 @@ namespace Pachari.Editor
                 string display = kind == "bow" ? "Starwood Longbow" : kind == "spear" ? "Starwood Spear" :
                     kind == "staff" ? "Starwood Staff" : "Starwood Crossbow";
                 string id = $"starwood_{kind}";
-                var weapon = gear(id, display, owner, EquipmentSlot.Tool, 95, 32, 0, 300);
-                if (kind != "staff") WeaponSteps.Put(weapon, kind, 95);
+                var weapon = WeaponSteps.Put(gear(id, display, owner, EquipmentSlot.Tool, 95, 0, 0, 300), kind, 95);
                 string category = kind == "spear" ? "Spears" : kind == "staff" ? "Staves" : kind == "bow" ? "Bows" : "Crossbows";
                 action(woodworking, $"woodworking.{id}", $"Shape {display}", 95, CraftXp[14] + 80,
                     weapon, category, 1, need("starwood_logs", "Starwood Logs", 12), need("worldheart_bar", "Worldheart Bar"));
@@ -482,7 +481,7 @@ namespace Pachari.Editor
                 "woodworking" => new[] { "Bows", "Crossbows", "Arrows", "Bolts", "Spears", "Staves", "Wands", FishingRodsCategory },
                 "leatherworking" => new[] { "Armor", "Charms" },
                 "alchemy" => new[] { HealthPotionsCategory, "Batch Brewing", "Fight Brews", "Work Brews", PotionsCategory },
-                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor", MageGearGenerator.BookCategory },
+                "weaving" => new[] { ThreadCategory, StringsCategory, ClothCategory, "Armor" },
                 _ => new[] { "Simple Meals", "Hearty Recipes" },
             };
             int index = Array.IndexOf(order, category);

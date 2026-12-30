@@ -301,8 +301,8 @@ namespace Pachari.Tests
                 double saves = 1 - Health(best) / Health(worst);
                 if (saves < .05) continue; // less than one hit more or less for many enemies
                 var session = RaidSimulation.Crafted(db, dungeon.RecommendedLevel);
-                // The elements open their grades at different levels: here all have the same runes, so that only the kind counts.
-                foreach (var rune in db.GearFor("magic", EquipmentSlot.Ammo)) session.Inventory.Set(rune.Id, rune.RequiredSkillLevel <= 1 ? 1_000_000 : 0);
+                // The elements open their grades at different levels: here all have the weak runes, so that only the kind counts.
+                foreach (var rune in db.GearFor("magic", EquipmentSlot.Ammo)) session.Inventory.Set(rune.Id, rune.AmmoDamagePercent == 0 ? 1_000_000 : 0);
                 var potion = db.FindItem(session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
                 double Seconds(CombatDamageType type)
                 {
@@ -325,8 +325,8 @@ namespace Pachari.Tests
         [Test]
         public void TheOldRuleForArrowsChangesNothingForTheOtherClasses()
         {
-            var session = RaidSimulation.Crafted(Database(), 40);
-            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(40), style)).ToArray();
+            var session = RaidSimulation.Crafted(Database(), 50);
+            double[] Hits() => new[] { "melee", "magic", "ranged" }.Select(style => session.Combat.RaidHit(Foe(50), style)).ToArray();
             var now = Hits();
             session.Combat.OldArrowRule = true;
             var then = Hits();

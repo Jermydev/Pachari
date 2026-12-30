@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Pachari.Items
 {
     // Saves store the number: add new slots at the end only, and give them a number of their own.
+    /// <summary>Book was the second hand of a mage, for the spell books that are gone (RetiredItems). Old saves still name it, so its number is never used again.</summary>
     public enum EquipmentSlot { Helmet, Chest, Legs, Boots, Tool, Accessory, Charm, Potion, Ring1, Ring2, Bait, Ammo, Tackle, Book = 20 }
 
     /// <summary>
@@ -224,7 +225,7 @@ namespace Pachari.Items
         // Each bolt hits 36% harder and takes 40% longer. That keeps a crossbow's damage per second within a few
         // percent of a bow of the same tier (its power is one higher).
         public const float CrossbowDamageMultiplier = 1.36f;
-        /// <summary>What a hit uses up: arrows for bows, bolts for crossbows and runes for a mage's spells. Every shot and every spell takes one.</summary>
+        /// <summary>What a hit uses up: arrows for bows, bolts for crossbows and runes for a mage's spells. Every shot and every spell of a wand takes one, a spell of a staff two.</summary>
         public bool IsAmmo => equipmentSlot == EquipmentSlot.Ammo && IsEquipment;
         public bool IsBoltAmmo => IsAmmo && id.Contains("bolt");
         public bool IsRune => IsAmmo && equipmentSkillId == "magic";
