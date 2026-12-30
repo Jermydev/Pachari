@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Jade Ring
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: jade_ring
-  displayName: Jade Ring
+  displayName: Tourmaline Ring
   rarity: 
   description: 'Green as a pond, and about as deep.'
   baseValue: 21

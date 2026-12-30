@@ -31,7 +31,7 @@ namespace Pachari.Game
             Gear.GroupBy(g => g).Select(g => (item: g.Key, count: (long)g.Count())).Concat(Finds)
                 .OrderByDescending(f => WelcomeSummary.RankOf(f.item)).ThenByDescending(f => f.item.ValueEach * f.count).ToList();
 
-        /// <summary>"3 × Dusty Geode opened: Acorn Hood (Uncommon), 2× Uncut Jade, 250 gold". Of many chests only the best, and how much more there is.</summary>
+        /// <summary>"3 × Dusty Geode opened: Acorn Hood (Uncommon), 2× Uncut Tourmaline, 250 gold". Of many chests only the best, and how much more there is.</summary>
         public string Summary()
         {
             var best = BestFirst();

@@ -50,8 +50,8 @@ namespace Pachari.Tests
         /// square as the small one, so nothing on the page gets smaller by it.
         /// </summary>
         [TestCase("herbalism", 21)]
-        [TestCase("fishing", 24)]
-        [TestCase("mining", 9)]
+        [TestCase("fishing", 25)]
+        [TestCase("mining", 11)]
         [TestCase("woodcutting", 10)]
         public void TheLargePicturesOfWhatIsGatheredAreSharpAndEachHasItsSmallOne(string skill, int atLeast)
         {

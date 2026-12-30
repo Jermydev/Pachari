@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Jade Necklace
   m_EditorClassIdentifier: Pachari::Pachari.Items.ItemDefinition
   id: jade_necklace
-  displayName: Jade Necklace
+  displayName: Tourmaline Necklace
   rarity: 
   description: 'The first pretty thing most smiths ever make.'
   baseValue: 34

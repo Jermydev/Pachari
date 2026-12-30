@@ -90,8 +90,8 @@ item_karns_forge_maul maul 34 67 189 216 39 72.5
 item_steel_sword sword 26 55 204 227 21 43.3
 item_steel_mace sword 19 67 190 230 27 71.9
 item_yew_spear spear 40 108 148 228 21 62.9
-item_cinderknife sword 21 53 200 249 8 51.1
-item_elite_cinderknife sword 21 57 199 251 9 50.5
+item_cinderknife sword 21 53 200 249 8 48.3
+item_elite_cinderknife sword 21 57 199 251 9 48.5
 item_maple_spear spear 40 109 148 229 21 62.9
 item_sea_court_trident spear 40 107 146 246 8 59.7
 item_silver_greatsword greatsword 34 64 193 231 22 53.0

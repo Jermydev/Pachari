@@ -118,14 +118,15 @@ namespace Pachari.Game
     }
 
     /// <summary>
-    /// The words a player reads for the top tree and the top metal. Ids, asset files and the old words in the generators
-    /// stay as they were (starwood_*, worldheart_*): saves, trades between players and quests hang on the ids.
+    /// The words a player reads for the top tree, the top metal and the first gem (a pink Tourmaline since December 29, 2026: Jade looked too much like Emerald).
+    /// Ids, asset files and the old words in the generators stay as they were (starwood_*, worldheart_*, jade_*): saves, trades between players and quests hang on the ids.
     /// Old saves show the new names and lose nothing. Only what is shown goes through here.
     /// </summary>
     public static class ShownNames
     {
         public const string Wood = "Heartwood";
         public const string Metal = "Nightfall";
+        public const string Gem = "Tourmaline";
 
         // Names that got another spelling (December 27, 2026). The generators and the files keep the old one, so no second item is made.
         private static readonly (string old, string now)[] Spelled =
@@ -140,7 +141,7 @@ namespace Pachari.Game
         {
             if (name == null) return null;
             foreach (var (old, now) in Spelled) name = name.Replace(old, now);
-            return name.Replace("Starwood", Wood).Replace("Worldheart", Metal);
+            return name.Replace("Starwood", Wood).Replace("Worldheart", Metal).Replace("Jade", Gem);
         }
     }
 }
