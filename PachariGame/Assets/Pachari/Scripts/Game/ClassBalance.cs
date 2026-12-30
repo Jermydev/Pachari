@@ -32,7 +32,7 @@ namespace Pachari.Game
         /// what the staffs and wands got more so that each is clearly better than the one before. It falls so slowly that a level more never makes a mage weaker (RuneTests).
         /// </summary>
         private static float Mage(int level) => MageBeforeRunes / (1f + BetterGearAdds * Mathf.InverseLerp(20, 99, level));
-        private const float MageBeforeRunes = 1.14f, BetterGearAdds = .26f;
+        private const float MageBeforeRunes = 1.14f, BetterGearAdds = .28f;
 
         /// <summary>For the time away from before the game knew that arrows and runes run out (CombatManager.OldArrowRule and OldRuneRule): the same at every level.</summary>
         public static float Old(string style) => style == "magic" ? MageBeforeRunes : 1.07f;

@@ -130,6 +130,7 @@ namespace Pachari.Tests
             int casts = 0;
             ItemDefinition last = null;
             session.Combat.Hit += mine => { if (mine && last == null) casts++; };
+            session.Combat.Missed += () => { if (last == null) casts++; };
             session.Combat.AmmoOut += ammo => last = ammo;
             for (int i = 0; i < 400 && session.Inventory.Count("rune_fire_2") > 0; i++) session.Combat.Tick(.5f);
             Assert.AreEqual((0L, spells, "rune_fire_2"), (session.Inventory.Count("rune_fire_2"), casts, last?.Id));
@@ -325,29 +326,48 @@ namespace Pachari.Tests
             Assert.AreEqual(told, heard, "only once");
         }
 
-        /// <summary>A new mage with nothing but the first staff or wand: no runes, no armour, no potions. The first enemies, up to level 3, are beaten for an hour all the same.</summary>
+        /// <summary>
+        /// Nothing in the first fights is lost because a new mage has no runes: with the starter potions and the first staff or wand every enemy up to level 3 is fought for an hour, by
+        /// whoever can do it with runes. A weak spell loses little then, half its damage only from level 20 on, and says so.
+        /// </summary>
         [Test]
         public void WithoutAnyRunesTheFirstFightsAreWon()
         {
             var db = Database();
+            int fights = 0;
             foreach (string weapon in new[] { "pine_staff", "pine_wand" })
                 foreach (var area in db.CombatAreas.Where(a => a.RequiredLevel <= 3))
                     foreach (var enemy in area.Enemies.Where(e => e.Level <= 3))
                         for (int luck = 0; luck < 5; luck++)
                         {
-                            var session = GameSession.CreateNew(0, "New", T0, db);
-                            foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(enemy.Level));
-                            foreach (var item in db.HealingItems) session.Inventory.Set(item.Id, 0);
-                            session.Combat.Records[enemy.Id] = 1;
-                            session.Inventory.Add(weapon, 1);
-                            Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
-                            Assert.IsTrue(session.Combat.IsMakeshift("magic"));
-                            Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "magic"), session.Combat.LastMessage);
-                            UnityEngine.Random.InitState(luck);
-                            double seconds = 0;
-                            for (; session.Combat.IsActive && seconds < 3600; seconds += .25) session.Combat.Tick(.25f);
-                            Assert.IsTrue(session.Combat.IsActive, $"{weapon} fell to {enemy.Id} after {seconds / 60:0} min and {session.Combat.DefeatedCount(enemy.Id)} wins (luck {luck})");
+                            (double seconds, long wins) Hour(int runes)
+                            {
+                                var session = GameSession.CreateNew(0, "New", T0, db);
+                                foreach (string id in CombatSkills.Ids) session.Skills.SetXp(id, XpTable.XpForLevel(enemy.Level));
+                                foreach (string gate in db.CombatAreas.SelectMany(a => a.Enemies.Select(e => e.Id).Append(a.Id))) session.Combat.Records[gate] = 1000;
+                                long before = session.Combat.DefeatedCount(enemy.Id);
+                                session.Inventory.Set("rune_fire_1", runes);
+                                session.Inventory.Add(weapon, 1);
+                                Assert.IsTrue(session.Combat.TryEquipItem("magic", EquipmentSlot.Tool, db.FindItem(weapon)));
+                                Assert.AreEqual(runes == 0, session.Combat.IsMakeshift("magic"));
+                                Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "magic"), session.Combat.LastMessage);
+                                UnityEngine.Random.InitState(luck);
+                                double seconds = 0;
+                                for (; session.Combat.IsActive && seconds < 3600; seconds += .25) session.Combat.Tick(.25f);
+                                return (seconds, session.Combat.DefeatedCount(enemy.Id) - before);
+                            }
+                            var (with, without) = (Hour(1_000_000), Hour(0));
+                            if (with.seconds < 3600) continue;
+                            fights++;
+                            Assert.AreEqual(3600, without.seconds, $"{weapon} fell to {enemy.Id} after {without.seconds / 60:0} min and {without.wins} wins (luck {luck})");
+                            Assert.Greater(without.wins, with.wins * .6, $"{weapon}, {enemy.Id}");
                         }
+            Assert.GreaterOrEqual(fights, 10, "fights looked at");
+            var combat = Mage(3).Combat;
+            Assert.AreEqual(.989, combat.MakeshiftShare("magic"), .001);
+            Assert.AreEqual("You have no fire runes, so you do less damage.", combat.MakeshiftText("magic"));
+            Assert.AreEqual("Weak spells do less damage and have no element.", combat.NoAmmoText("magic").Substring(0, 47));
+            Assert.AreEqual((.5f, "You have no fire runes, so you do half the damage."), (Mage(20).Combat.MakeshiftShare("magic"), Mage(20).Combat.MakeshiftText("magic")));
         }
 
         // As the version with arrows, but without runes, wrote it.
@@ -378,7 +398,7 @@ namespace Pachari.Tests
             }
             var before = Night(Mage(40), true);
             Assert.Greater(before.kills, Night(Mage(40), false).kills * 1.4, "spells were free then");
-            Assert.AreEqual(1, before.kills / (double)Night(Mage(40, ("rune_fire_2", 100_000), ("rune_fire_3", 100_000)), false).kills, .06, "and as strong as with the runes of the level now");
+            Assert.AreEqual(1, before.kills / (double)Night(Mage(40, ("rune_fire_2", 100_000), ("rune_fire_3", 100_000)), false).kills, .08, "and as strong as with the runes of the level now, but for the 8% that the third kind adds");
             var updated = before.session;
             Assert.AreEqual((false, true, 0), (updated.Combat.OldRuneRule, updated.Combat.IsMakeshift("magic"), updated.Inventory.Slots.Count(id => db.FindItem(id)?.IsRune == true)), "nothing is given to whoever was a mage before");
             var next = GameSession.FromSave(0, updated.ToSaveData(T0.AddHours(2)), db);

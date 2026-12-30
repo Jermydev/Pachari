@@ -87,7 +87,7 @@ namespace Pachari.Game
                     Bring(10, "hunters_draught"), Bring(60, "moonweave_cloth"), Bring(25, "smoked_fillet_platter"), Bring(80, "raw_taimen")));
             book.Stop(
                 Goods("quest.act7.last-camp", 50, 1.5, "cooking", new[] { Brew(25, "superior_health_potion") },
-                    Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed")),
+                    Bring(25, "bear_supper"), Bring(200, "bear_leather"), Bring(6, "briar_rod"), Bring(1500, "moonreed"), Level("runecarving", 40).AddedIn(11)), // the Maple Staff, before the Winter King
                 new QuestDefinition { Id = "quest.act7.gargoyles", TargetEnemyId = "basalt_gargoyle", Goal = 40,
                     GoldReward = QuestPay.FightGold(65, 1.1), XpSkillId = "melee", XpReward = QuestPay.FightXp(65, 1.1),
                     RequiredSkillId = "combat", RequiredSkillLevel = 65, ItemRewards = new[] { R(10, "greater_health_potion") } });

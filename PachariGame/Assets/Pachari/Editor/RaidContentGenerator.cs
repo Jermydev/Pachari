@@ -33,7 +33,7 @@ namespace Pachari.Editor
         {
             ("mirejaw_cleaver", "Mirejaw Cleaver", "melee", 30, 18, 0, 6, 4, 0),
             ("mirejaw_bow", "Mirejaw Bow", "ranged", 30, 15, 0, 6, 4, 0),
-            ("mirejaw_staff", "Mirejaw Staff", "magic", 30, 20, 0, 6, 4, 0),
+            ("mirejaw_staff", "Mirejaw Staff", "magic", 30, 19, 0, 6, 4, 0),
             ("mirejaw_shield", "Mirejaw Shield", "defence", 30, 0, 10, 3, 3, 0),
             ("tidemother_sabre", "Tidemother Saber", "melee", 50, 24, 0, 7, 5, 0),
             ("tidemother_bow", "Tidemother Bow", "ranged", 50, 25, 0, 7, 5, 0),

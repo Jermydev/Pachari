@@ -77,9 +77,11 @@ namespace Pachari.Tests
             var session = GameSession.FromSave(0, old, database);
             var now = session.ToSaveData(old.LastSavedUtc);
 
-            Assert.GreaterOrEqual(now.gold, old.gold); // more, of items too: sets that pay more today, and bounties of the day before
+            var books = old.items.Where(i => RetiredItems.IsSpellBook(i.id)).ToList(); // gone from the game, and paid for
+            Assert.AreEqual(books.Count > 0, session.LoadNotes.Any(n => n.StartsWith("Spell books are gone")));
+            Assert.GreaterOrEqual(now.gold, old.gold + books.Sum(b => b.count * RetiredItems.ValueOf(b.id))); // more, of items too: sets that pay more today, and bounties of the day before
             CollectionAssert.AreEquivalent(old.skills.Select(e => (e.id, e.xp)), now.skills.Select(e => (e.id, e.xp)));
-            foreach (var item in old.items) Assert.GreaterOrEqual(now.items.Where(e => e.id == item.id).Sum(e => e.count), item.count, item.id);
+            foreach (var item in old.items.Except(books)) Assert.GreaterOrEqual(now.items.Where(e => e.id == item.id).Sum(e => e.count), item.count, item.id);
             // Each ring is worn once today: the second of the same kind lies in the bank.
             var second = old.equipment.Where(e => ItemDefinition.IsRingSlot(e.slot)).GroupBy(e => (e.skillId, e.itemId)).SelectMany(g => g.OrderBy(e => e.slot).Skip(1)).ToList();
             CollectionAssert.AreEquivalent(old.equipment.Except(second).Select(e => (e.skillId, e.slot, e.itemId)), now.equipment.Select(e => (e.skillId, e.slot, e.itemId)));

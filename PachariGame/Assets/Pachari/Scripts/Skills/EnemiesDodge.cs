@@ -9,7 +9,7 @@ namespace Pachari.Skills
     /// </summary>
     public static class EnemiesDodge
     {
-        internal const bool InThisVersion = false;
+        internal const bool InThisVersion = true;
 
         /// <summary>The tests switch it on for themselves, before they make a session.</summary>
         public static bool IsOn { get; internal set; } = InThisVersion;

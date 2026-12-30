@@ -101,19 +101,35 @@ namespace Pachari.Tests
             session.Equipment.TryEquip("combat", EquipmentSlot.Potion, potion, session.Inventory);
         }
 
+        /// <summary>Who changes to the right kind for each enemy: a mage does. A ranger who changes the points is as quick, but the tables go by one who never does.</summary>
+        internal static string[] WhoChanges = { "magic" };
+
+        private static void Bring(GameSession session, string style, Func<CombatDamageType, double> hits)
+        {
+            if (!WhoChanges.Contains(style)) return;
+            session.Combat.Stop();
+            session.Combat.TakeType(DamageTypes.Of(style).Where(session.Combat.IsOpen).OrderBy(hits).First());
+        }
+
+        private static void Bring(GameSession session, string style, CombatEnemyDefinition enemy) =>
+            Bring(session, style, t => 1 / (1 + enemy.Spot.Bonus(t) / 100.0) / enemy.Spot.HitChance(t));
+
         /// <summary>Every enemy of the areas that can be held all night, the best XP first. Who buys the potions leaves out those that eat more than half of the gold.</summary>
         public static List<Hour> Fights(SkillDatabase database, GameSession session, string style, bool brews, int most = 1, string only = null)
         {
             var found = new List<(CombatAreaDefinition area, CombatEnemyDefinition enemy, double kills)>();
             Fill(session, database, "divine_health_potion"); // strong enough for all: only the time a fight takes counts here
             foreach (var area in database.CombatAreas)
-                foreach (var enemy in area.Enemies)
-                    if ((only == null || enemy.Id == only) && session.Combat.StartAreaCombat(area, enemy, style))
-                        found.Add((area, enemy, session.Combat.EstimatedKillsPerHour));
+                foreach (var enemy in area.Enemies.Where(e => only == null || e.Id == only))
+                {
+                    Bring(session, style, enemy);
+                    if (session.Combat.StartAreaCombat(area, enemy, style)) found.Add((area, enemy, session.Combat.EstimatedKillsPerHour));
+                }
             var kinds = Potions(database, session.Combat.StyleLevel(style), brews);
             var hours = new List<Hour>();
             foreach (var (area, enemy, kills) in found.OrderByDescending(f => f.kills * f.enemy.ExperienceReward))
             {
+                Bring(session, style, enemy);
                 if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
                 var hour = new Hour
                 {
@@ -137,6 +153,7 @@ namespace Pachari.Tests
             var hours = new List<Hour>();
             foreach (var dungeon in database.Dungeons)
             {
+                Bring(session, style, t => CombatManager.HitsToClear(dungeon, t));
                 if (!session.Combat.StartDungeon(dungeon, style)) continue;
                 int wins = dungeon.Waves.Sum(w => w.Count);
                 double kills = session.Combat.EstimatedKillsPerHour, runs = kills / wins;

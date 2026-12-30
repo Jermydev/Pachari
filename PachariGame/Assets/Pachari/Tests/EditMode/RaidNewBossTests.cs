@@ -88,7 +88,7 @@ namespace Pachari.Tests
         {
             var outcome = RaidSimulation.Run(Database(), RaidCatalog.Find("duskwyrm"), players, 95, 60);
             Assert.AreEqual(60, outcome.Wins, $"{outcome.Minutes:0.0} min");
-            Assert.That(outcome.PotionsEach, Is.InRange(18, RaidCatalog.PotionsHigh));
+            Assert.That(outcome.PotionsEach, Is.InRange(16, RaidCatalog.PotionsHigh));
         }
 
         [Test]

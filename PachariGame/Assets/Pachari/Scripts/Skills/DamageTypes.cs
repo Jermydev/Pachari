@@ -20,12 +20,23 @@ namespace Pachari.Skills
         public readonly IReadOnlyList<CombatDamageType> Right, Wrong;
         /// <summary>"Thick hide.", and why the wrong kinds are wrong: "It lives in water."</summary>
         public readonly string Why, WhyWrong;
+        /// <summary>What the enemy, or this part of a boss, is made of. None for a boss that everything is good against, and without misses.</summary>
+        public readonly CombatDamageType? Element;
         private readonly int[] more; // without misses: how much more damage each of the right kinds does, in percent
 
         public WeakSpot(int dodge, IReadOnlyList<CombatDamageType> right, IReadOnlyList<CombatDamageType> wrong, string why = "", string whyWrong = "")
         {
             (Dodge, Right, Wrong, Why, WhyWrong) = (dodge, right, wrong, why, whyWrong);
         }
+
+        /// <summary>
+        /// One with an element: the one that beats it is right, its own and the one it beats are wrong, and the other three are plain. The kinds of hit are its own.
+        /// </summary>
+        internal static WeakSpot With(CombatDamageType element, int dodge, CombatDamageType[] hits, CombatDamageType[] wrongHits, string why = "", string whyWrong = "") =>
+            new(element, dodge, hits.Append(DamageTypes.WhatBeats(element)).ToArray(), wrongHits.Append(element).Append(DamageTypes.WhatItBeats(element)).ToArray(), why, whyWrong);
+
+        private WeakSpot(CombatDamageType element, int dodge, CombatDamageType[] right, CombatDamageType[] wrong, string why, string whyWrong)
+            : this(dodge, right, wrong, why, whyWrong) => Element = element;
 
         /// <summary>One without misses.</summary>
         internal WeakSpot(IReadOnlyList<(CombatDamageType type, int percent)> weakTo, string why = "")
@@ -75,6 +86,17 @@ namespace Pachari.Skills
         /// <summary>In the order of the buttons on the class page.</summary>
         public static readonly IReadOnlyList<CombatDamageType> Elements = new[]
             { CombatDamageType.Fire, CombatDamageType.Water, CombatDamageType.Ice, CombatDamageType.Earth, CombatDamageType.Lightning, CombatDamageType.Wind };
+
+        /// <summary>The circle: each one beats the next, and the last one the first.</summary>
+        public static readonly IReadOnlyList<CombatDamageType> Circle = new[]
+            { CombatDamageType.Water, CombatDamageType.Fire, CombatDamageType.Ice, CombatDamageType.Wind, CombatDamageType.Earth, CombatDamageType.Lightning };
+        public static CombatDamageType WhatBeats(CombatDamageType element) => InTheCircle(element, 5);
+        public static CombatDamageType WhatItBeats(CombatDamageType element) => InTheCircle(element, 1);
+        private static CombatDamageType InTheCircle(CombatDamageType element, int steps)
+        {
+            for (int i = 0; i < Circle.Count; i++) if (Circle[i] == element) return Circle[(i + steps) % Circle.Count];
+            throw new ArgumentException($"{element} is no element.");
+        }
 
         public static bool IsHit(CombatDamageType type) => type is CombatDamageType.Slashing or CombatDamageType.Piercing or CombatDamageType.Blunt;
         public static bool IsElement(CombatDamageType type) => type is CombatDamageType.Fire or CombatDamageType.Water or CombatDamageType.Ice

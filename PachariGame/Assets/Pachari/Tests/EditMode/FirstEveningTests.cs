@@ -214,7 +214,7 @@ namespace Pachari.Tests
         public void WhoHadBegunAQuestHasNothingMoreToDoThanBefore()
         {
             var grown = Quests.Definitions.Where(q => q.Parts.Any(p => p.Since > 0)).ToList();
-            Assert.AreEqual(18, grown.Count);
+            Assert.AreEqual(19, grown.Count);
             foreach (var (plan, version) in new[] { (6, 21), (7, 24), (10, 35) })
             foreach (var quest in grown.Where(q => plan == 10 || q.Parts.Any(p => p.Since > plan && p.Since < 11))) // the goods of the others were still different then
                 foreach (double share in new[] { 0, .5, 1 })

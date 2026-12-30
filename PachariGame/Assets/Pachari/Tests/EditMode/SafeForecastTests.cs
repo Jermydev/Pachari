@@ -86,18 +86,23 @@ namespace Pachari.Tests
         }
 
         /// <summary>
-        /// A mage avoids nothing, so there is no luck in the fight: where blows and potions are worth the same, a single point decides. This one was called safe
-        /// and fell after two hours in one of twelve fights.
+        /// A mage avoids nothing, so there is no luck in the fight: where blows and potions are worth the same, a single point decides. One like this was called safe
+        /// and fell after two hours in one of twelve fights. With one level of Defence more or less the potion is enough.
         /// </summary>
         [Test]
         public void AMageForWhomASinglePointDecidesIsNotCalledSafe()
         {
             var session = Fighter(98, 98, Kinds[0].Id);
-            session.Skills.SetXp("defence", XpTable.XpForLevel(78));
+            session.Skills.SetXp("defence", XpTable.XpForLevel(88));
             session.Combat.SetStance("magic", Stance.Guard);
             var colossus = database.CombatAreas.SelectMany(a => a.Enemies).First(e => e.Id == "stellar_colossus");
             Assert.IsFalse(session.Combat.IsStrongEnough(Kinds[0], colossus, "magic"));
-            Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[1], colossus, "magic"), "the next kind is");
+            Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[2], colossus, "magic"), "a stronger one is");
+            foreach (int other in new[] { 87, 89 })
+            {
+                session.Skills.SetXp("defence", XpTable.XpForLevel(other));
+                Assert.IsTrue(session.Combat.IsStrongEnough(Kinds[0], colossus, "magic"), $"with Defense {other} it is");
+            }
         }
 
         /// <summary>A mage with little Defence: one blow of the Void Stalker takes more than the usual limit, and he once died waiting for it.</summary>
