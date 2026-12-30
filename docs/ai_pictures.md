@@ -333,9 +333,9 @@ The files keep the size they were painted in. The word in the userData of the .m
 All in Assets/Pachari/Resources/Pachari/Gathering. The same things as the small files of the same names in Resources/Pachari/Frontier, which stay for the phone.
 
 - Plants (21): herbalism_bloodroot, _chamomile, _dreamblossom, _embervine, _flax, _foxglove, _ghostcap, _hemp, _lavender, _mint, _moonpetal, _moonreed, _nettle, _nightshade, _rosemary, _sage, _spidervine, _starbloom, _starsilk, _thyme, _wolfsbane
-- Fish (24): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _stormfin, _sturgeon, _swordfish, _trout, _tuna
+- Fish (25): fishing_anglerfish, _bass, _carp, _catfish, _cod, _eel, _gloomfin, _grouper, _halibut, _herring, _mackerel, _marlin, _minnow, _moonray, _perch, _pike, _salmon, _sardine, _snapper, _starscale, _stormfin, _sturgeon, _swordfish, _trout, _tuna
 - Trees (10): woodcutting_ash, _birch, _cedar, _elderwood, _ironwood, _maple, _oak, _pine, _redwood, _yew
-- Stone and ores (9): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _obsidian, _quartz, _starmetal_ore, _stone
+- Stone, ores and a gem (11): mining_aetherite_ore, _bloodstone, _cobalt_ore, _copper_ore, _iron_ore, _jade_vein (pink Tourmaline), _obsidian, _quartz, _silver_ore, _starmetal_ore, _stone
 
 ## Painted again on December 29, 2026: item icons (256 px, same names, same .meta files)
 
@@ -376,3 +376,9 @@ The painted icons of December 22 and 26 with new colors, changed by script. The 
 - arrows and bolts: cedar_arrows, cedar_bolts, ironwood_arrows, ironwood_bolts, redwood_arrows, redwood_bolts
 - jewelry: diamond_necklace, diamond_ring, emerald_necklace, emerald_ring, ruby_necklace, ruby_ring, sapphire_necklace, sapphire_ring
 - tools: anvil_guild_hammer, deep_shaft_pick, hunting_tool_kit, meadow_keeper_sickle, smithing_tool_kit, tannery_guild_knife, timber_walker_hatchet, trail_finder_knife, weaving_tool_kit, woodworking_tool_kit
+
+## Painted again on December 29, 2026, second part (256 px, same names, same .meta files)
+
+- purple Wyvern leather: wyvern_leather, wyvern_leather_body, wyvern_leather_boots, wyvern_leather_chaps, wyvern_leather_hood
+- straight Cinderknives: cinderknife, elite_cinderknife (this one also in Resources/Pachari/Gear)
+- pink Tourmaline in place of the green Jade, the files keep their names: uncut_jade, jade_ring, jade_necklace
