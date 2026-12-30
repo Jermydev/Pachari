@@ -10,6 +10,8 @@ namespace Pachari.Game
         public BossMoveClock Moves { get; } = new();
         /// <summary>Health lost to a cloud. For showing it.</summary>
         public event Action<int> CloudHurt;
+        /// <summary>A heavy blow got through to the player: not one that was blocked or dodged. Once for each move, also when it hits several times.</summary>
+        public event Action<BossMove> HeavyBlowHit;
 
         /// <summary>The move that is on its way and the seconds left, or null when none is near.</summary>
         public (BossMove move, double seconds) Warning
@@ -47,6 +49,7 @@ namespace Pachari.Game
             }
             bool avoided = true;
             for (int i = 0; i < blow.Hits && playerHealth > 0; i++) avoided &= TakeBlow(blow.Strength, blow.Move);
+            if (blow.Move != null && !avoided && away == null) HeavyBlowHit?.Invoke(blow.Move);
             if (blow.Move != null && through < 1 && playerHealth > 0 && !WasCrushed) WithstandBlow(blow.Move);
             return avoided;
         }

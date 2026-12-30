@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 
 namespace Pachari.Tests
 {
-    /// <summary>What pops up over a fight on the real page: the exclamation point before a heavy blow.</summary>
+    /// <summary>What pops up over a fight on the real page: the exclamation point of a heavy blow, when it lands.</summary>
     public class FightWarningTests : PageTests
     {
         private CombatPanel Panel => (CombatPanel)Get("combatPanel");
@@ -50,7 +50,9 @@ namespace Pachari.Tests
         private VisualElement Alert => Scene.Q("heavy-blow-alert");
         private Button StanceButton => root.Q<Button>("combat-stance");
         private bool IsWarned => Alert.style.display == DisplayStyle.Flex;
-        private int calls;
+        private int calls, hits;
+        private bool wasBlocked;
+        private void OnHit(BossMove move) => hits++;
 
         private void FightStrong(Stance stance = Stance.Attack)
         {
@@ -60,7 +62,8 @@ namespace Pachari.Tests
             Size(1920, 1080, 100);
             Combat.SetStance("melee", stance);
             Pictures(1);
-            calls = 0;
+            calls = hits = 0;
+            Combat.HeavyBlowHit += OnHit;
             Effects.Moves.Call = () => calls++;
         }
 
@@ -76,53 +79,143 @@ namespace Pachari.Tests
             Assert.Fail("no heavy blow came");
         }
 
-        private void GoOnUntilItLands()
+        /// <summary>Lets the blow come. True when it got through, false when it was blocked or the enemy fell before it.</summary>
+        private bool GoOnUntilItLands()
         {
-            for (int i = 0; i < 20 * 5 && Combat.Warning.move != null; i++) { Combat.Tick(.05f); Panel.UpdateAnimation(0, .05f, false); }
+            int before = hits, blocked = 0, fallen = 0;
+            void Count() => blocked++;
+            void Fall(string _) => fallen++;
+            Combat.AttackBlocked += Count;
+            Combat.EnemyDefeated += Fall;
+            for (int i = 0; i < 20 * 5 && Combat.Warning.move != null; i++)
+            {
+                Assert.IsFalse(IsWarned, "not before it lands");
+                blocked = 0;
+                Combat.Tick(.05f);
+                Panel.UpdateAnimation(0, .05f, false);
+            }
+            Combat.AttackBlocked -= Count;
+            Combat.EnemyDefeated -= Fall;
             Assert.IsNull(Combat.Warning.move);
+            if (fallen == 0) Assert.AreEqual(blocked == 0 ? 1 : 0, hits - before, "it got through, or it was blocked");
+            else Assert.LessOrEqual(hits - before, 1);
+            wasBlocked = blocked > 0 && hits == before;
             Pictures(1);
+            return hits > before;
+        }
+
+        private void GoOnUntilOneGetsThrough()
+        {
+            for (int i = 0; i < 40; i++) { GoToWarning(); if (GoOnUntilItLands()) return; }
+            Assert.Fail("every heavy blow was blocked");
         }
 
         [Test]
-        public void TheSoundIsOnlyForSomeoneWhoCanDoSomething()
+        public void TheSoundIsOnlyForSomeoneWhoTakesTheBlowWhole()
         {
             foreach (bool isOpen in new[] { false, true })
-                foreach (bool isSeen in new[] { false, true })
-                    foreach (bool isInFront in new[] { false, true })
-                        foreach (bool isSameBlow in new[] { false, true })
-                            Assert.AreEqual(isOpen && isSeen && isInFront && !isSameBlow, BossMoveFx.IsCalled(isOpen, isSeen, isInFront, isSameBlow));
+                foreach (bool isInFront in new[] { false, true }) Assert.AreEqual(isOpen && isInFront, BossMoveFx.IsCalled(isOpen, isInFront));
             string key = "cue_" + Audio.SoundEffects.HeavyBlowWarning;
             Assert.IsTrue(Resources.LoadAll<AudioClip>(Audio.SoundEffects.ClipFolder).Any(c => c.name == key + "_1" && Audio.SoundEffects.SkillOf(c.name) == key));
             Assert.DoesNotThrow(Audio.SoundEffects.PlayHeavyBlowWarning, "no game is running here");
         }
 
         [Test]
-        public void AHeavyBlowIsCalledOutOnceWithAnExclamationPoint()
+        public void TheExclamationPointAndItsSoundComeOnlyWhenAHeavyBlowGetsThrough()
         {
             FightStrong();
             Assert.IsFalse(IsWarned);
-            for (int blow = 1; blow <= 3; blow++)
+            int landed = 0, blocked = 0;
+            for (int blow = 1; blow <= 200 && (landed < 3 || blocked < 2); blow++)
             {
                 GoToWarning();
-                Assert.IsTrue(IsWarned);
-                Assert.AreEqual("!", ((Label)Alert).text);
+                Assert.IsFalse(IsWarned, "nothing before it lands");
+                Assert.AreEqual(DisplayStyle.Flex, root.Q("boss-warning").style.display.value, "the bar fills up as before");
                 Assert.IsTrue(StanceButton.ClassListContains("stance--wanted"), "the button to press is lit");
-                Assert.AreEqual(blow, calls);
-                Effects.Moves.Stop(); // the page is bound anew in the middle of it
-                Pictures(1);
-                Assert.IsTrue(IsWarned);
-                Assert.AreEqual(blow, calls, "never twice for one blow");
-                GoOnUntilItLands();
-                Assert.IsFalse(IsWarned, "it goes when the blow lands");
+                Assert.AreEqual(landed, calls);
+                int before = hits;
+                if (GoOnUntilItLands()) landed++; else if (wasBlocked) blocked++;
+                Assert.AreEqual(landed, calls, "once for each one that got through, never for one that was blocked");
+                Assert.AreEqual(hits > before, IsWarned);
                 Assert.IsFalse(StanceButton.ClassListContains("stance--wanted"));
+                if (IsWarned) Assert.AreEqual("!", ((Label)Alert).text);
+                Picture((int)BossMoveFx.AlertMs + 50);
+                Picture(50);
+                Assert.IsFalse(IsWarned, "only for a moment");
             }
+            Assert.GreaterOrEqual(landed, 3);
+            Assert.GreaterOrEqual(blocked, 2);
+        }
+
+        [Test]
+        public void NothingComesWhenTheFightEndsBeforeTheBlow()
+        {
+            FightStrong();
+            GoToWarning(1);
+            Combat.Stop();
+            for (int i = 0; i < 40; i++) { Combat.Tick(.05f); Panel.UpdateAnimation(0, .05f, false); }
+            Pictures();
+            Assert.IsFalse(IsWarned);
+            Assert.AreEqual((0, 0), (hits, calls));
+        }
+
+        [Test]
+        public void NothingComesWhenTheEnemyFallsBeforeItsBlow()
+        {
+            FightStrong();
+            var health = typeof(CombatManager).GetField("enemyHealth", Hidden);
+            int fallen = 0;
+            Combat.EnemyDefeated += _ => fallen++;
+            for (int i = 0; i < 20 && fallen == 0; i++)
+            {
+                GoToWarning();
+                hits = calls = fallen = 0;
+                for (int t = 0; t < 20 * 5 && fallen == 0 && Combat.Warning.move != null; t++) { health.SetValue(Combat, 1); Combat.Tick(.05f); Panel.UpdateAnimation(0, .05f, false); }
+                if (hits > 0) { fallen = 0; Picture((int)BossMoveFx.AlertMs + 50); Picture(50); }
+            }
+            Assert.AreEqual(1, fallen);
+            Pictures();
+            Assert.IsFalse(IsWarned);
+            Assert.AreEqual((0, 0), (hits, calls));
+        }
+
+        /// <summary>The tower, raids and dungeons together: the page follows this player's own fighter, on every computer its own.</summary>
+        [Test]
+        public void WithOthersItComesWithTheBlowThatHitsThisPlayer([Values("melee", "ranged")] string style)
+        {
+            Size(1920, 1080, 100);
+            var scene = new VisualElement();
+            var foe = new VisualElement();
+            scene.Add(foe);
+            root.Add(scene);
+            session = RaidSimulation.Crafted(database, 60, 100000);
+            var boss = RaidCatalog.Find("galeshriek");
+            var fighter = new RaidFighter(session, database, boss, 1, style, new System.Random(3));
+            var effects = new FightEffects(scene, foe);
+            effects.Moves = new BossMoveFx(scene, foe, () => fighter.Warning, () => true) { Call = () => calls++ };
+            effects.Watch(fighter);
+            Picture(50);
+            Assert.IsTrue(LivelyTouches.IsShown(scene));
+            calls = 0;
+            var sign = scene.Q("heavy-blow-alert");
+            for (int i = 0; i < 4 * 600 && !fighter.IsDown; i++)
+            {
+                int before = calls;
+                fighter.Tick(.25f, new RaidMoment(boss.Foe(0, 60), 1, 1));
+                effects.ShowFighter(style, 60);
+                if (calls > before) { Assert.IsTrue(sign.style.display == DisplayStyle.Flex); Picture((int)BossMoveFx.AlertMs + 50); Picture(50); }
+                Assert.IsTrue(sign.style.display == DisplayStyle.None, "never without a blow that got through");
+            }
+            Assert.Greater(calls, 2);
+            effects.Watch(null);
+            scene.RemoveFromHierarchy();
         }
 
         [Test]
         public void InTheOtherStancesItIsShownAndSilent([Values(Stance.Guard, Stance.HeavyBlows)] Stance stance)
         {
             FightStrong(stance);
-            GoToWarning();
+            GoOnUntilOneGetsThrough();
             Assert.AreEqual(stance, Combat.StanceOf("melee"));
             Assert.IsTrue(IsWarned);
             Assert.AreEqual(0, calls);
@@ -135,7 +228,7 @@ namespace Pachari.Tests
             FightStrong();
             bool before = GameSettings.InBackground;
             GameSettings.InBackground = true;
-            try { GoToWarning(); Assert.AreEqual(0, calls); }
+            try { GoOnUntilOneGetsThrough(); Assert.IsTrue(IsWarned); Assert.AreEqual(0, calls); }
             finally { GameSettings.InBackground = before; }
         }
 
@@ -147,8 +240,7 @@ namespace Pachari.Tests
             GameSettings.FightEffects = false;
             try
             {
-                for (int i = 0; i < 20 * 900 && Combat.Warning.move == null; i++) Combat.Tick(.05f);
-                Panel.UpdateAnimation(0, .05f, false);
+                GoOnUntilOneGetsThrough();
                 Assert.IsTrue(IsWarned);
                 Assert.IsFalse(Alert.ClassListContains("move-alert--small"), "no jump");
             }
@@ -167,6 +259,8 @@ namespace Pachari.Tests
                 foreach (int percent in GameSettings.TextPercents)
                 {
                     Size(width, height, percent, scale);
+                    Effects.Moves.Alert(); // as if it landed now: the bar still stands there
+                    Pictures(6);
                     string where = $"{width}x{height}, {percent}%";
                     Rect at = Alert.worldBound, room = Scene.worldBound, foe = root.Q("combat-stage-enemy-portrait").worldBound;
                     Assert.IsTrue(IsWarned && at.width > 10, where);
@@ -210,7 +304,7 @@ namespace Pachari.Tests
                 Assert.AreEqual(presses ? Stance.Guard : Stance.Attack, Combat.StanceOf("melee"));
                 Pictures(1);
                 Assert.AreNotEqual(presses, StanceButton.ClassListContains("stance--wanted"));
-                Assert.IsTrue(IsWarned, "it stays until the blow lands");
+                Assert.IsFalse(IsWarned, "only when the blow lands");
                 UnityEngine.Random.InitState(3);
                 int withstood = 0;
                 void Count(BossMove move, int struckBack) => withstood++;

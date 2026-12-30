@@ -7,9 +7,9 @@ using UnityEngine.UIElements;
 namespace Pachari.UI
 {
     /// <summary>
-    /// The moves of a boss on the screen: a warning with its name that fills up and a red exclamation point over the enemy, and what
-    /// follows, made in code over the pictures that are there: the boss lunges, the ground shakes, fire or frost rolls over the player.
-    /// "Fight effects" off leaves only the warning. Nothing runs while no boss is on.
+    /// The moves of a boss on the screen: a warning with its name that fills up, a red exclamation point over the enemy when the blow gets
+    /// through, and what follows, made in code over the pictures that are there: the boss lunges, the ground shakes, fire or frost rolls over
+    /// the player. "Fight effects" off leaves only the first two. Nothing runs while no boss is on.
     /// </summary>
     public sealed class BossMoveFx
     {
@@ -25,15 +25,15 @@ namespace Pachari.UI
         private BossMove shown, playing;
         private int shownTenths = -1;
         private float age, length;
-        private const long HeldMs = 1200;
-        private readonly IVisualElementScheduledItem heldTimer;
+        internal const long HeldMs = 1200, AlertMs = 1200;
+        private readonly IVisualElementScheduledItem heldTimer, alertTimer;
+        private Rect barAt; // where the bar was while it was seen: the exclamation point stands beside its place
         private bool isHeldShown;
         private double lastFrame;
         private readonly System.Random dice = new(7);
         private const long PopAfterMs = 30;
         private readonly IVisualElementScheduledItem popTimer;
         private readonly Func<bool> isOpen;
-        private double lastSeconds;
         /// <summary>Words that can stand over the bar with the seconds, which keeps under them.</summary>
         internal VisualElement Above
         {
@@ -48,7 +48,7 @@ namespace Pachari.UI
         /// <summary>A heavy blow is on its way and the player stands in the attack stance: now is the time to change it.</summary>
         public bool IsToAnswer => shown != null && isOpen?.Invoke() == true;
 
-        /// <summary>The sound of the warning.</summary>
+        /// <summary>The sound of a heavy blow that lands.</summary>
         internal Action Call = SoundEffects.PlayHeavyBlowWarning;
 
         /// <param name="scene">The picture area of the fight.</param>
@@ -85,6 +85,8 @@ namespace Pachari.UI
             popTimer.Pause();
             heldTimer = layer.schedule.Execute(HideHeld);
             heldTimer.Pause();
+            alertTimer = layer.schedule.Execute(() => alert.style.display = DisplayStyle.None);
+            alertTimer.Pause();
             timer = layer.schedule.Execute(Frame).Every(FrameMs);
             timer.Pause();
         }
@@ -124,7 +126,6 @@ namespace Pachari.UI
             isHeldShown = true;
             shown = null;
             shownTenths = -1;
-            alert.style.display = DisplayStyle.None;
             fill.style.backgroundColor = UnderWords(struckBack ? new Color(.96f, .67f, .16f) : new Color(.33f, .61f, .32f));
             fill.style.width = Length.Percent(100f);
             words.text = GuardRules.Shout(struckBack);
@@ -147,14 +148,17 @@ namespace Pachari.UI
             if (shown == null) warning.style.display = DisplayStyle.None;
         }
 
-        /// <summary>The exclamation point over the enemy, in one jump, or at once without "Fight effects".</summary>
-        private void ShowAlert()
+        /// <summary>A heavy blow got through: for a moment an exclamation point over the enemy, in one jump, or at once without "Fight effects", and its sound.</summary>
+        public void Alert()
         {
+            if (!LivelyTouches.IsShown(scene)) return;
+            if (IsCalled(isOpen(), !GameSettings.InBackground)) Call();
             alert.EnableInClassList("move-alert--small", GameSettings.FightEffects);
             alert.style.display = DisplayStyle.Flex;
             alert.BringToFront();
             PlaceAlert();
             if (GameSettings.FightEffects) popTimer.ExecuteLater(PopAfterMs);
+            alertTimer.ExecuteLater(AlertMs);
         }
 
         // The bar stands under the words over the fight, also when large text makes them longer. A phone has its own places.
@@ -176,16 +180,17 @@ namespace Pachari.UI
         // Over the middle of the enemy: beside the bar with the seconds, and under it where the bar reaches further than that.
         private void PlaceAlert()
         {
-            Rect at = foe.layout, bar = warning.layout, own = alert.layout;
-            if (alert.style.display == DisplayStyle.None || float.IsNaN(at.width + bar.width + own.width) || own.width <= 0) return;
+            if (warning.style.display == DisplayStyle.Flex && warning.layout.width > 0) barAt = warning.layout;
+            Rect at = foe.layout, bar = barAt, own = alert.layout;
+            if (alert.style.display == DisplayStyle.None || float.IsNaN(at.width + own.width) || own.width <= 0) return;
             float left = at.center.x - own.width / 2, beside = Mathf.Max(left, bar.xMax + 4);
             bool fits = beside + own.width / 2 <= at.center.x + at.width * .2f;
             alert.style.left = fits ? beside : left;
-            alert.style.top = fits ? bar.yMin : bar.yMax + 2;
+            alert.style.top = bar.width <= 0 ? StyleKeyword.Null : fits ? bar.yMin : bar.yMax + 2;
         }
 
-        /// <summary>Whether the sound of the warning is heard: only for someone who can do something about it and sees the fight, and once for one blow.</summary>
-        internal static bool IsCalled(bool isOpen, bool isSeen, bool isInFront, bool isSameBlow) => isOpen && isSeen && isInFront && !isSameBlow;
+        /// <summary>Whether the sound of a heavy blow is heard: only by someone who takes it whole and sees the fight. The other stances have a sound of their own.</summary>
+        internal static bool IsCalled(bool isOpen, bool isInFront) => isOpen && isInFront;
 
         /// <summary>Shows how far the next move is. Called from the loop that draws the fight.</summary>
         public void Warn()
@@ -194,14 +199,10 @@ namespace Pachari.UI
             if (isHeldShown && move == null) return;
             isHeldShown = false;
             int tenths = move == null ? -1 : (int)Math.Ceiling(seconds * 10);
-            bool isSameBlow = seconds <= lastSeconds; // the seconds only go up again for the next one
-            if (move != null) lastSeconds = seconds;
             if (move == shown && tenths == shownTenths) return;
-            if (move == null) { if (shown != null) warning.style.display = alert.style.display = DisplayStyle.None; shown = null; shownTenths = -1; return; }
+            if (move == null) { if (shown != null) warning.style.display = DisplayStyle.None; shown = null; shownTenths = -1; return; }
             if (shown != move)
             {
-                if (shown == null) ShowAlert();
-                if (IsCalled(isOpen(), LivelyTouches.IsShown(scene), !GameSettings.InBackground, isSameBlow)) Call();
                 var (colour, _) = ColoursOf(move.Look);
                 fill.style.backgroundColor = UnderWords(colour);
                 ShowSign(Signs.Of(move));

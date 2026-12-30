@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.Game;
@@ -53,6 +54,34 @@ namespace Pachari.Tests
             Assert.AreEqual(me.PotionsUsed, healed);
             Assert.Greater(healed, 0);
             Assert.Greater(blocked, 0);
+        }
+
+        [Test] public void AHeavyBlowIsToldOnlyWhenItGetsThrough() => Cases.Run(this);
+        private void AHeavyBlowIsToldOnlyWhenItGetsThrough([Values("melee", "ranged", "magic")] string style)
+        {
+            var db = Database();
+            var boss = RaidCatalog.Find("galeshriek");
+            var me = new RaidFighter(RaidSimulation.Crafted(db, 60, 100000), db, boss, 1, style, new Random(3));
+            var told = new List<BossMove>();
+            BossMove now = null;
+            bool through = false;
+            int landed = 0, avoided = 0;
+            me.HeavyBlowHit += told.Add;
+            me.Struck += (strike, amount) =>
+            {
+                if (strike == RaidStrike.Move) now = me.LastMove;
+                else if (strike is RaidStrike.Blow or RaidStrike.Barrier) through = true;
+            };
+            for (int i = 0; i < 4 * 1800 && !me.IsDown; i++)
+            {
+                now = null; through = false; told.Clear();
+                me.Tick(.25f, new RaidMoment(boss.Foe(0, 60), 1, 1));
+                if (now == null) { Assert.IsEmpty(told, "a normal blow"); continue; }
+                Assert.AreEqual(through ? 1 : 0, told.Count, now.Name);
+                if (through) { Assert.AreEqual(now, told[0]); landed++; } else avoided++;
+            }
+            Assert.Greater(landed, 5);
+            if (style != "magic") Assert.Greater(avoided, 0);
         }
 
         [Test]

@@ -203,11 +203,13 @@ namespace Pachari.UI
         public void Watch(RaidFighter fighter)
         {
             if (watched == fighter) return;
-            if (watched != null) watched.Struck -= OnStruck;
+            if (watched != null) { watched.Struck -= OnStruck; watched.HeavyBlowHit -= OnHeavyBlow; }
             watched = fighter;
-            if (watched != null) watched.Struck += OnStruck;
+            if (watched != null) { watched.Struck += OnStruck; watched.HeavyBlowHit += OnHeavyBlow; }
             else Moves?.Stop();
         }
+
+        private void OnHeavyBlow(BossMove move) => Moves?.Alert();
 
         /// <summary>What has to be drawn anew while this fighter fights.</summary>
         public void ShowFighter(string style, int styleLevel)

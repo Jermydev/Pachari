@@ -26,6 +26,7 @@ namespace Pachari.UI
             manager.Special.Used += OnSpecialShown;
             manager.Special.Wounded += OnWoundShown;
             manager.Moves.Landed += OnMoveShown;
+            manager.HeavyBlowHit += OnHeavyBlowShown;
             manager.FormChanged += OnFormChanged;
             manager.CloudHurt += OnCloudShown;
             manager.Withstood += OnWithstoodShown;
@@ -36,6 +37,7 @@ namespace Pachari.UI
             manager.Special.Used -= OnSpecialShown;
             manager.Special.Wounded -= OnWoundShown;
             manager.Moves.Landed -= OnMoveShown;
+            manager.HeavyBlowHit -= OnHeavyBlowShown;
             manager.FormChanged -= OnFormChanged;
             formChange?.Stop(); // or it goes on to its end, with its sound, when the profile is closed
             manager.CloudHurt -= OnCloudShown;
@@ -58,6 +60,7 @@ namespace Pachari.UI
 
         private void OnWoundShown(SpecialAttack attack, int damage) => effects.Say(FightNumber.Special, damage);
         private void OnMoveShown(BossMove move) { if (IsStageShown) effects.Moves.Land(move); }
+        private void OnHeavyBlowShown(BossMove move) { if (IsStageShown) effects.Moves.Alert(); }
         private void OnWithstoodShown(BossMove move, int struckBack)         {
             if (!IsStageShown) return;
             OnAttackBlocked(); // the same pose as for a blocked blow

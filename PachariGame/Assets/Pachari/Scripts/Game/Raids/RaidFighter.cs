@@ -56,6 +56,8 @@ namespace Pachari.Game
 
         /// <summary>The player hit, was hit, blocked, dodged or drank, and how much it was. Only for showing it.</summary>
         public event Action<RaidStrike, int> Struck;
+        /// <summary>A heavy blow got through to this player (see CombatManager.HeavyBlowHit). Every player's own computer works out their own blows.</summary>
+        public event Action<BossMove> HeavyBlowHit;
 
         public RaidBoss Boss { get; }
         public int FightId { get; }
@@ -209,7 +211,9 @@ namespace Pachari.Game
                     if (!blow.Move.IsOfStrong) barrier.GetBack(BossMoves.WarnedBarrier);
                     if (blow.Move.Kind == MoveKind.Daze) hitTimer -= combat.RaidHitSeconds(Style, true) * BossMoves.DazeWait * through;
                 }
-                for (int i = 0; i < blow.Hits && !IsDown; i++) TakeBlow(now, blow);
+                bool gotThrough = false;
+                for (int i = 0; i < blow.Hits && !IsDown; i++) gotThrough |= TakeBlow(now, blow);
+                if (blow.Move != null && gotThrough) HeavyBlowHit?.Invoke(blow.Move);
                 if (IsDown) return;
                 if (blow.Move != null && through < 1) WithstandBlow(now);
             }
@@ -260,21 +264,23 @@ namespace Pachari.Game
             damageByStance[standing] = damageByStance.GetValueOrDefault(standing) + damage;
         }
 
-        private void TakeBlow(RaidMoment now, BossBlow turn)
+        /// <summary>One blow; false when it was blocked or dodged.</summary>
+        private bool TakeBlow(RaidMoment now, BossBlow turn)
         {
             LastBlow = 0;
             lastBlowEnded = Style == "ranged" ? "dodged" : "blocked";
-            if (special.Guard()) { Struck?.Invoke(Style == "ranged" ? RaidStrike.Dodged : RaidStrike.Blocked, 0); return; }
+            if (special.Guard()) { Struck?.Invoke(Style == "ranged" ? RaidStrike.Dodged : RaidStrike.Blocked, 0); return false; }
             // The same rules as in any fight: a knight blocks, an archer dodges and shoots sooner, a mage has the barrier.
             if (random.Next(100) < combat.AvoidChance(Style, turn.Move))
             {
                 bool dodged = Style == "ranged";
                 if (dodged && SwitchSecondsLeft <= 0) hitTimer += combat.RaidHitSeconds(Style, true) * ClassDefence.QuickShot;
                 Struck?.Invoke(dodged ? RaidStrike.Dodged : RaidStrike.Blocked, 0);
-                return;
+                return false;
             }
             int crushing = combat.CrushingChance(now.Foe, Style, Boss.Dungeon);
             Suffer(Math.Max(1, (int)Math.Round(BlowOf(now) * turn.Strength)), RaidStrike.Blow, crushing > 0 && random.Next(100) < crushing);
+            return true;
         }
 
         /// <summary>The group's shield and the barrier take what they can, the rest is lost.</summary>
