@@ -45,13 +45,13 @@ namespace Pachari.Game
         private IReadOnlyList<Supply> ReadSupplies((CombatEnemyDefinition enemy, DungeonDefinition dungeon, string style) fight)
         {
             bool canWait = hurry == null && supplyClock.CanWait(supplySeconds, fight);
-            if (canWait) (hurry, hurryMilliseconds, isMissing) = (System.Diagnostics.Stopwatch.StartNew(), PatienceMilliseconds, false);
+            if (canWait) Hurry(PatienceInTheFight);
             try
             {
                 return supplyClock.Read(supplySeconds, fight, StockOf(fight.style), () =>
                 {
                     var supplies = SuppliesFor(fight.enemy, fight.dungeon, fight.style, Math.Max(1, PlayerHealth));
-                    if (!canWait || !isMissing) return supplies;
+                    if (hurry == null || !isMissing) return supplies; // also when the line that asks for them is in a hurry (ReadSoon)
                     suppliesOf = (-1, -1); // asks again with the next picture
                     return null;
                 });
@@ -106,7 +106,7 @@ namespace Pachari.Game
             var key = ((object)dungeon ?? enemy, style, potion?.Id ?? "", arrows?.Id ?? "");
             int kit = HashCode.Combine(KitOf(style, potion), PlayerMaximumHealth, RecoveryAfterWin, PlayerDamage(), IncomingDamage());
             if (losses.TryGetValue(key, out var kept) && kept.kit == kit) return kept.loss;
-            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see OutlookSoon
+            if (MustWait()) return 0; // nobody reads this answer, see OutlookSoon
             var parts = new List<WalkPart>();
             void Meet(CombatEnemyDefinition foe, int times, int potionsADrink) => InThere(dungeon, foe, style, () =>
             {

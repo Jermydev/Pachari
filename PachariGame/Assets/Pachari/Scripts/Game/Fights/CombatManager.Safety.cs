@@ -36,6 +36,8 @@ namespace Pachari.Game
         private const int RunsInARow = 10;
         /// <summary>A screen that asks waits no longer than this, and asks again with its next picture.</summary>
         internal const double PatienceMilliseconds = 8;
+        /// <summary>A line of the fight that goes on waits even less: there every picture counts, and what was worked out before stands there meanwhile.</summary>
+        private const double PatienceInTheFight = 4;
         private const int KeptRisks = 400;
 
         private sealed class Trial
@@ -130,7 +132,7 @@ namespace Pachari.Game
         private double RiskOf(FallRisk kit)
         {
             if (risks.TryGetValue(kit, out double risk)) return risk;
-            if (hurry != null && hurry.Elapsed.TotalMilliseconds >= hurryMilliseconds) { isMissing = true; return 0; } // nobody reads this answer, see OutlookSoon
+            if (MustWait()) return 0; // nobody reads this answer, see OutlookSoon
             if (risks.Count >= KeptRisks) risks.Clear();
             return risks[kit] = kit.Begins > 0 ? kit.SoonFrom() : kit.PerHour();
         }

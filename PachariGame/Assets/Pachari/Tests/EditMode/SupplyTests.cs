@@ -156,6 +156,28 @@ namespace Pachari.Tests
             }
         }
 
+        /// <summary>A line that may wait gets the same words in the end, and what is shown meanwhile is not spoiled. Also on a PC that has next to no time for it.</summary>
+        [Test]
+        public void ALineThatWaitsSaysTheSameInTheEnd()
+        {
+            foreach (int level in new[] { 60, 95 })
+            {
+                var session = WithSeveralKinds(level);
+                var combat = session.Combat;
+                string Read() => $"{combat.EstimatedSecondsToFall:R} {combat.EstimatedXpPerHour("ranged"):R} {combat.PotionTooWeak} {combat.SurvivalText}";
+                var times = combat.SuppliesNow;
+                session.Skills.SetXp("ranged", XpTable.XpForLevel(level + 1));
+                int looks = 1;
+                string words;
+                for (; !combat.ReadSoon(Read, out words, 1e-9); looks++) Assert.Less(looks, 400, "it never comes to an end");
+                Assert.Greater(looks, 1, "nothing had to wait");
+                Assert.AreEqual(Read(), words);
+                Assert.IsTrue(combat.ReadSoon(() => combat.SuppliesNow, out var shown, 1e9));
+                Assert.AreEqual(times.Count, shown.Count);
+                Assert.Greater(shown[1].Seconds, 0);
+            }
+        }
+
         /// <summary>The tables of one look are used again by the next one, and nothing of the last one may be left in them.</summary>
         [Test]
         public void TheChanceToFallHangsOnNothingThatWasAskedBefore()

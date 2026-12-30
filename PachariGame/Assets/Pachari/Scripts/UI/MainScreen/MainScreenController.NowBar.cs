@@ -1,5 +1,6 @@
 using System.Linq;
 using Pachari.Game;
+using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -49,14 +50,16 @@ namespace Pachari.UI
             if (nowText == null || currentSession == null) return;
             var action = runner?.Current;
             string text = "", go = "";
+            bool losing = false;
             if (currentSession.Raids.IsFighting) text = "Fighting with your party";
             else if (currentSession.Tower.IsRunning) text = "Climbing the Endless Tower";
             else if (combat != null && (combat.IsActive || combat.IsDead))
             {
                 string place = string.IsNullOrEmpty(combat.ActiveLocationName) ? "" : " in " + combat.ActiveLocationName;
-                string outlook = combat.IsDead ? "" : FightOutlook.Line(combat, database, FormatForecastRate);
+                var (outlook, isLosing) = NowOutlook();
                 text = combat.IsDead ? "You fell in the fight" : $"Fighting {ItemCatalog.InText(combatPanel?.EnemyShownName ?? combat.EnemyName)}{place}" + (outlook.Length > 0 ? $"  ·  {outlook}" : "");
                 go = combat.ActiveSkillId;
+                losing = isLosing;
             }
             else if (action?.Skill != null)
             {
@@ -72,7 +75,7 @@ namespace Pachari.UI
             if (nowText.text != text) nowText.text = text;
             SetDisplay(nowText, text.Length > 0);
             nowText.EnableInClassList("now-bar__text--idle", action == null && go.Length == 0 && combat?.IsActive != true);
-            nowText.EnableInClassList("now-bar__text--losing", !currentSession.Raids.IsFighting && !currentSession.Tower.IsRunning && FightOutlook.IsLosing(combat, database));
+            nowText.EnableInClassList("now-bar__text--losing", losing);
             bool waits = currentSession.Raids.IsFighting || currentSession.Tower.IsRunning;
             if (waits != nowWorkWaits) { nowWorkWaits = waits; RefreshBottomBarVisibility(); }
             RefreshNowPet();
@@ -80,6 +83,21 @@ namespace Pachari.UI
             SetDisplay(nowGo, go.Length > 0);
             if (go.Length > 0) nowGo.text = IsCombatSkill(go) ? "Go to the fight" : $"Go to {database.Get(go)?.DisplayName}";
             ShareBar();
+        }
+
+        private (string line, bool isLosing) nowOutlook = ("", false);
+        private (CombatManager, CombatEnemyDefinition, DungeonDefinition, string) nowOutlookOf;
+
+        // What the fight brings. After new gear or a new level in the middle of it that takes a moment: what stood here stays until then.
+        private (string line, bool isLosing) NowOutlook()
+        {
+            if (combat.IsDead) return ("", FightOutlook.IsLosing(combat, database));
+            var fight = (combat, combat.CurrentEnemy, combat.ActiveDungeon, combat.ActiveSkillId);
+            if (!Application.isPlaying || !fight.Equals(nowOutlookOf)) nowOutlook = (FightOutlook.Line(combat, database, FormatForecastRate), FightOutlook.IsLosing(combat, database));
+            else if (FightOutlook.LineSoon(combat, database, FormatForecastRate, out var told)) nowOutlook = told;
+            else nowNextLook = 0; // asks again with the next picture
+            nowOutlookOf = fight;
+            return nowOutlook;
         }
 
         // The next click, for the page that is open.
