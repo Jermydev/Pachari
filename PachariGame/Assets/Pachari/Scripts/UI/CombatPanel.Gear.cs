@@ -244,8 +244,9 @@ namespace Pachari.UI
             string style = selectedCombatSkill;
             string owner = shield ? "defence" : CombatManager.EquipmentOwner(slot, style);
             string slotLabel = shield ? "Shield" : SlotName(slot);
-            equipmentPickerTitle.text = ItemDefinition.IsBodyArmour(slot)
-                ? $"{ItemDefinition.ClassName(style)} · {slotLabel}" : $"Choose {slotLabel}";
+            bool phone = OnPhone();
+            equipmentPickerTitle.text = !phone ? slot == EquipmentSlot.Tool && !shield ? "Choose a weapon" : GearPick.Title(slot, shield)
+                : ItemDefinition.IsBodyArmour(slot) ? $"{ItemDefinition.ClassName(style)} · {slotLabel}" : $"Choose {slotLabel}";
             equipmentPickerCaption.text = $"Showing {slotLabel.ToLowerInvariant()} items in your bank for {(owner == "combat" ? "every class" : $"the {CombatManager.StyleName(owner)}")}.";
             equipmentPickerItems.Clear();
             var candidates = slot == EquipmentSlot.Potion
@@ -262,6 +263,8 @@ namespace Pachari.UI
             string equippedId = combat.GetEquippedItemId(owner, slot);
             var wornItem = string.IsNullOrEmpty(equippedId) ? null : database.FindItem(equippedId);
             if (wornItem != null) equipmentPickerCaption.text = $"You wear {wornItem.DisplayName}. Each choice shows what changes.";
+            // On a computer what is worn stands beside the choices, so the line is kept for what the player must know.
+            if (!phone) equipmentPickerCaption.text = "";
             if (combat.IsInTheFight(owner, slot)) equipmentPickerCaption.text = combat.WeaponStaysText;
             // Always shown so the picker looks the same each time; greyed out when nothing is worn.
             {
@@ -269,12 +272,20 @@ namespace Pachari.UI
                 {
                     if (combat.TryUnequipItem(owner, slot)) HideEquipmentPicker();
                     else equipmentPickerCaption.text = combat.LastMessage;
-                }) { text = slot == EquipmentSlot.Potion ? "Take the potion out" : $"Unequip {slotLabel}" };
+                }) { text = slot == EquipmentSlot.Potion ? "Take the potion out" : phone ? $"Unequip {slotLabel}" : "Take it off" };
                 clear.AddToClassList("button");
                 clear.AddToClassList("combat-equipment-choice__clear");
                 MainScreenController.Allow(clear, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
                 if (slot == EquipmentSlot.Potion) equipmentPickerItems.Add(OtherPotionsSwitch());
-                equipmentPickerItems.Add(clear);
+                if (phone) equipmentPickerItems.Add(clear);
+                else
+                {
+                    clear.AddToClassList("word-button");
+                    var body = equipmentPickerItems.parent;
+                    if (body.Q<GearPick>() is not { } wornNow) body.Insert(0, wornNow = new GearPick());
+                    wornNow.Show(wornItem, slot, shield ? Resources.Load<Texture2D>("Pachari/EquipmentSlots/shield") : EquipmentSlotIcons.For(slot, combat: true),
+                        wornItem == null ? "" : slot == EquipmentSlot.Potion ? $"{combat.GetItemCount(wornItem.Id):N0} in your bank, each heals {wornItem.HealingAmount}" : EquipmentInfo(wornItem), clear);
+                }
             }
             foreach (var item in candidates)
             {
@@ -306,10 +317,14 @@ namespace Pachari.UI
                 }
                 details.Add(name);
                 details.Add(info);
-                if (change != null) details.Add(change);
+                if (change != null) details.Add(phone ? change : GearPick.InLines(change));
+                long held = combat.GetItemCount(item.Id);
+                bool tooLow = slot != EquipmentSlot.Potion && combat.EquipLevel(owner, item) < item.RequiredSkillLevel;
+                if (tooLow) details.Add(GearPick.Needs($"Needs {(item.WearStyle == null ? "" : item.WearStyleName + " ")}level {item.RequiredSkillLevel}"));
                 var count = new Label(slot == EquipmentSlot.Potion
-                    ? $"×{combat.GetItemCount(item.Id)} · heals {item.HealingAmount} HP"
-                    : $"×{combat.GetItemCount(item.Id)}");
+                    ? phone ? $"×{held} · heals {item.HealingAmount} HP" : $"{held:N0}, heals {item.HealingAmount}"
+                    : phone || !item.IsAmmo ? $"×{held}" : $"{held:N0}");
+                count.EnableInClassList("gear-pick__one", held == 1);
                 count.AddToClassList("combat-equipment-choice__count");
                 choice.Add(icon);
                 choice.Add(details);

@@ -523,7 +523,9 @@
                     </ui:VisualElement>
                     <ui:Button name="combat-equipment-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>
-                <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" />
+                <ui:VisualElement name="combat-equipment-body" class="gear-pick">
+                    <ui:ScrollView name="combat-equipment-picker-items" class="combat-equipment-picker__items" horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -536,11 +538,13 @@
                     </ui:VisualElement>
                     <ui:Button name="skill-equipment-close" text="×" class="button encounter-modal__close" />
                 </ui:VisualElement>
-                <ui:VisualElement class="skill-equipment-modal__toolbar">
+                <ui:VisualElement name="skill-equipment-toolbar" class="skill-equipment-modal__toolbar">
                     <ui:TextField name="skill-equipment-search" label="Search" class="skill-equipment-modal__search" />
                     <ui:Label name="skill-equipment-count" text="0 items in bank" class="skill-equipment-modal__count" />
                 </ui:VisualElement>
-                <ui:ScrollView name="skill-equipment-picker-items" class="skill-equipment-modal__items" />
+                <ui:VisualElement name="skill-equipment-body" class="gear-pick">
+                    <ui:ScrollView name="skill-equipment-picker-items" class="skill-equipment-modal__items" horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
                 <ui:VisualElement class="skill-equipment-modal__footer">
                     <ui:Button name="skill-equipment-unequip" text="Unequip" class="button skill-equipment-modal__unequip" />
                 </ui:VisualElement>

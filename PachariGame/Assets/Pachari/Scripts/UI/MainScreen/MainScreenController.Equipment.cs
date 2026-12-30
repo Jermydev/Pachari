@@ -471,7 +471,7 @@ namespace Pachari.UI
             equipmentList.Add(doll);
             workDoll = doll;
             doll.RegisterCallback<GeometryChangedEvent>(_ => FitWorkGear());
-            equipmentInfo = new Label(EquipmentHint);
+            equipmentInfo = new Label(EquipmentHint) { name = "equipment-info" };
             equipmentInfo.AddToClassList("equipment-doll__info");
             equipmentList.Add(equipmentInfo);
         }
@@ -523,7 +523,7 @@ namespace Pachari.UI
                 || skillEquipmentModal == null) return;
             HideEquipmentTooltip();
             skillEquipmentPickerSlot = slot;
-            skillEquipmentTitle.text = $"{selected.DisplayName} {PickerSlotName(slot)}";
+            skillEquipmentTitle.text = phoneLayout ? $"{selected.DisplayName} {PickerSlotName(slot)}" : GearPick.Title(slot);
             if (skillEquipmentSearch != null) skillEquipmentSearch.value = string.Empty;
             skillEquipmentModal.style.display = DisplayStyle.Flex;
             skillEquipmentModal.BringToFront();
@@ -555,9 +555,10 @@ namespace Pachari.UI
 
             string equippedNow = equipment?.GetItemId(selected.Id, slot);
             var worn = !string.IsNullOrEmpty(equippedNow) ? database.FindItem(equippedNow) : null;
-            skillEquipmentCaption.text = worn != null
-                ? $"You wear {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes."
+            skillEquipmentCaption.text = !phoneLayout ? "" // what is worn stands beside the choices
+                : worn != null ? $"You wear {worn.DisplayName} ({BonusText(worn)}). Each choice shows what changes."
                 : "You wear nothing here. Click a piece to put it on.";
+            ShowWornBesideChoices(slot, worn);
             if (candidates.Count == 0)
             {
                 string none = EquipmentCompare.EmptyText(PickerSlotName(slot), false, null);
@@ -576,11 +577,28 @@ namespace Pachari.UI
                     () => SkillEquipmentChoice(item, worn, slot, level)));
             }
             skillEquipmentRows.Show(skillEquipmentPickerItems, rows);
+            // A search is of use from two shelves on.
+            if (skillEquipmentSearch?.parent is { } tools) SetDisplay(tools, phoneLayout || candidates.Count > MostWithoutSearch);
 
             if (skillEquipmentCount != null)
                 skillEquipmentCount.text = $"{shown} {(shown == 1 ? "item" : "items")} in bank";
             string equippedId = equipment?.GetItemId(selected.Id, slot);
             if (skillEquipmentUnequip != null) Allow(skillEquipmentUnequip, string.IsNullOrEmpty(equippedId) ? "Nothing is equipped here." : null);
+        }
+
+        private const int MostWithoutSearch = 8;
+
+        /// <summary>What is worn stands at the left of the choices with the button that takes it off. On a phone that button stays below the list.</summary>
+        private void ShowWornBesideChoices(EquipmentSlot slot, ItemDefinition worn)
+        {
+            var body = skillEquipmentPickerItems.parent;
+            if (skillEquipmentUnequip == null || body == null) return;
+            var foot = skillEquipmentModal.Q(className: "skill-equipment-modal__footer");
+            skillEquipmentUnequip.text = phoneLayout ? "Unequip" : "Take it off";
+            skillEquipmentUnequip.EnableInClassList("word-button", !phoneLayout);
+            if (phoneLayout) { if (skillEquipmentUnequip.parent != foot) foot?.Add(skillEquipmentUnequip); return; }
+            if (body.Q<GearPick>() is not { } wornNow) body.Insert(0, wornNow = new GearPick());
+            wornNow.Show(worn, slot, EquipmentSlotIcons.For(slot), worn == null ? "" : BonusText(worn), skillEquipmentUnequip);
         }
 
         // Every change in the bank looks at the list again. The rows stay and only get new counts, so a click is never lost.
@@ -610,7 +628,8 @@ namespace Pachari.UI
             if (!other && item != worn && GearLook.IsUpgrade(worn, item)) change.AddToClassList("skill-equipment-choice__change--up");
             details.Add(name);
             details.Add(info);
-            details.Add(change);
+            details.Add(phoneLayout ? change : GearPick.InLines(change));
+            if (item.RequiredSkillLevel > level) details.Add(GearPick.Needs($"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"));
             var count = new Label();
             count.AddToClassList("skill-equipment-choice__count");
             choice.Add(icon);
@@ -621,7 +640,11 @@ namespace Pachari.UI
                 ? $"Needs {selected.DisplayName} level {item.RequiredSkillLevel}"
                 : other ? GearLook.SameRingText : $"Equip {item.DisplayName}";
             choice.SetEnabled(!other && item.RequiredSkillLevel <= level);
-            return (choice, () => count.text = $"×{skillEquipmentCounts[item.Id]}");
+            return (choice, () =>
+            {
+                count.text = $"×{skillEquipmentCounts[item.Id]}";
+                count.EnableInClassList("gear-pick__one", skillEquipmentCounts[item.Id] == 1);
+            });
         }
 
         private void EquipFromSkillEquipmentPicker(ItemDefinition item)

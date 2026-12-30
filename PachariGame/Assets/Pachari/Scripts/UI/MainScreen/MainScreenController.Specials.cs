@@ -52,7 +52,7 @@ namespace Pachari.UI
 
             var (first, second) = loadout.For(specialsStyle, specialsBig);
             var cards = Div("specials__cards");
-            foreach (var attack in SpecialAttacks.Of(specialsStyle)) cards.Add(SpecialCard(loadout, attack, attack == first ? 0 : attack == second ? 1 : -1));
+            foreach (var attack in SpecialAttacks.Of(specialsStyle)) cards.Add(SpecialCard(loadout, attack, attack == first ? 0 : attack == second ? 1 : -1, new[] { first, second }));
             specialsBody.Add(cards);
 
             var foot = Div("specials__foot");
@@ -60,12 +60,13 @@ namespace Pachari.UI
             foot.Add(Words(own ? "You chose these two yourself." : "Until you choose, the game picks the two newest that are good in any fight.", "specials__hint"));
             var usual = SmallButton("Let the game pick", () => { loadout.UseUsual(specialsStyle, specialsBig); DrawSpecials(); });
             usual.name = "specials-usual";
+            usual.AddToClassList("word-button");
             usual.SetEnabled(own);
             foot.Add(usual);
             specialsBody.Add(foot);
         }
 
-        private VisualElement SpecialCard(SpecialLoadout loadout, SpecialAttack attack, int slot)
+        private VisualElement SpecialCard(SpecialLoadout loadout, SpecialAttack attack, int slot, SpecialAttack[] brought)
         {
             bool open = loadout.IsOpen(attack);
             var card = Div("special-card");
@@ -77,15 +78,18 @@ namespace Pachari.UI
             var words = Div("special-card__words");
             words.Add(Words(attack.Name, "special-card__name"));
             words.Add(Words(attack.Text, "special-card__text"));
-            words.Add(Words($"Ready every {attack.ChargeSeconds} seconds", "special-card__charge"));
+            words.Add(Words($"{(phoneLayout ? "Ready every" : "Every")} {attack.ChargeSeconds} seconds", "special-card__charge"));
             card.Add(words);
             var side = Div("special-card__side");
-            if (!open) side.Add(Words($"Opens at {CombatManager.StyleName(attack.Style)} level {attack.Level}", "special-card__level"));
+            if (!open) side.Add(Words(phoneLayout ? $"Opens at {CombatManager.StyleName(attack.Style)} level {attack.Level}" : $"{CombatManager.StyleName(attack.Style)} level {attack.Level}", "special-card__level"));
             else
+            {
+                bool swaps = !phoneLayout && slot < 0 && brought.All(b => b != null);
+                if (swaps) side.Add(Words("Take it instead of", "special-card__instead"));
                 for (int i = 0; i < SpecialAttacks.Slots; i++)
                 {
                     int at = i;
-                    var pick = SmallButton(slot == i ? $"In slot {i + 1}" : $"Slot {i + 1}", () =>
+                    var pick = SmallButton(PickText(slot, i, brought[i]), () =>
                     {
                         loadout.Choose(specialsStyle, specialsBig, at, slot == at ? null : attack);
                         DrawSpecials();
@@ -94,10 +98,17 @@ namespace Pachari.UI
                     pick.name = $"special-{attack.Id}-{i + 1}";
                     pick.tooltip = slot == i ? "Click to take it out" : $"Put {attack.Name} in slot {i + 1}";
                     pick.EnableInClassList("records-selected", slot == i);
+                    // On a computer one that is brought can be taken out, and another goes into the free slot, or in place of one of the two.
+                    int free = System.Array.IndexOf(brought, null);
+                    pick.EnableInClassList("special-card__move", slot >= 0 ? slot != i : free >= 0 && free != i);
                     side.Add(pick);
                 }
+            }
             card.Add(side);
             return card;
         }
+
+        private string PickText(int slot, int at, SpecialAttack there) => phoneLayout ? slot == at ? $"In slot {at + 1}" : $"Slot {at + 1}"
+            : slot == at ? "Take it out" : there != null ? there.Name : "Take it along";
     }
 }

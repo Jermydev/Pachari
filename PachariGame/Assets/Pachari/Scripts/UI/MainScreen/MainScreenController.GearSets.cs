@@ -142,6 +142,7 @@ namespace Pachari.UI
             }
             RecordLabel(gearWindowList, $"Save what you wear now as set {sets.All.Count + 1} of {GearSets.MostSets}", "section");
             var row = RecordElement(gearWindowList, new VisualElement(), "row");
+            row.AddToClassList("gear-window__save");
             foreach (string style in RaidFighter.Styles)
             {
                 string chosen = style;
@@ -161,7 +162,17 @@ namespace Pachari.UI
             row.AddToClassList("gear-window__row");
             var top = new VisualElement();
             top.AddToClassList("gear-window__line");
-            row.Add(top);
+            // On a computer the class stands at the left, its name and its things in the middle, and at the right what one can do with them.
+            VisualElement middle = row, side = top;
+            if (!phoneLayout)
+            {
+                var figure = new Image { image = ClassPicture(set.Style), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                figure.AddToClassList("gear-window__figure");
+                row.Add(figure);
+                row.Add(middle = Div("gear-window__middle"));
+                row.Add(side = Div("gear-window__side"));
+            }
+            middle.Add(top);
             var name = new TextField { value = set.Name, maxLength = GearSets.LongestName, tooltip = "Click to type another name" };
             name.AddToClassList("gear-window__name");
             name.RegisterCallback<FocusOutEvent>(_ =>
@@ -175,9 +186,12 @@ namespace Pachari.UI
             top.Add(name);
             RecordLabel(top, CombatManager.StyleName(set.Style), "note").AddToClassList("gear-window__style");
             bool worn = sets.IsWorn(set);
-            var wear = RecordButton(top, worn ? "Worn" : "Wear", () => WearGearSet(set, false));
+            var wear = RecordButton(side, worn ? phoneLayout ? "Worn" : "Worn now" : "Wear", () => WearGearSet(set, false));
             wear.SetEnabled(!worn);
-            var replace = RecordButton(top, "Replace", () =>
+            wear.EnableInClassList("gear-window__worn", worn);
+            var words = phoneLayout ? side : Div("gear-window__words");
+            if (!phoneLayout) side.Add(words);
+            var replace = RecordButton(words, "Replace", () =>
             {
                 bool done = sets.Overwrite(set);
                 if (gearWindowNote != null) gearWindowNote.text = done ? $"{set.Name} now holds what you wear." : $"You wear nothing as a {CombatManager.StyleName(set.Style)}.";
@@ -185,16 +199,20 @@ namespace Pachari.UI
             replace.tooltip = "Put what you wear now in this set instead";
             replace.SetEnabled(!worn);
             bool asked = gearDeleteAsked == set;
-            RecordButton(top, asked ? "Click again to delete" : "Delete", () =>
+            replace.AddToClassList("word-button");
+            var delete = RecordButton(words, asked ? "Click again to delete" : "Delete", () =>
             {
                 if (gearDeleteAsked == set) { gearDeleteAsked = null; sets.Delete(set); return; }
                 gearDeleteAsked = set;
                 DrawGearSets();
-            }).EnableInClassList("records-selected", asked);
+            });
+            delete.AddToClassList("word-button");
+            delete.EnableInClassList("records-selected", asked);
 
             var icons = new VisualElement();
             icons.AddToClassList("gear-window__line");
-            row.Add(icons);
+            icons.AddToClassList("gear-window__things");
+            middle.Add(icons);
             foreach (var piece in set.Pieces)
             {
                 var item = database.FindItem(piece.itemId);
