@@ -231,7 +231,7 @@ namespace Pachari.Tests
         public void WhoFallsWithAnEmptySlotIsNotToldThatThePotionsRanOut()
         {
             var story = StoryQuests.Build();
-            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "winter_king"), "melee");
+            var fighter = new StoryFighter(database, story, story.Single(q => q.TargetEnemyId == "sun_queen"), "melee");
             var careless = fighter.Ready(500);
             Assert.IsTrue(careless.Equipment.Unequip("combat", EquipmentSlot.Potion, careless.Inventory));
             Assert.IsTrue(careless.EnterOnce(fighter.Dungeon, "melee"));
