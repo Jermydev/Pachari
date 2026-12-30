@@ -19,7 +19,7 @@ namespace Pachari.Tests
         private static SkillDatabase Database() => AssetDatabase.LoadAssetAtPath<SkillDatabase>("Assets/Pachari/Data/SkillDatabase.asset");
 
         private static List<ItemDefinition> Set(SkillDatabase db, string style, int level) => db.AllItems.Where(i => i.EquipmentSkillId == "defence"
-            && i.ArmourStyle == style && i.GearLevel == level).ToList();
+            && i.ArmourStyle == style && i.RequiredSkillLevel == level).ToList();
 
         private static GameSession Wearing(SkillDatabase db, string style, int level, int pieces = 4)
         {

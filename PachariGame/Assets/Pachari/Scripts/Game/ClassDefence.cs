@@ -37,15 +37,15 @@ namespace Pachari.Game
         /// <summary>Extra chance to block a hit, in percent: metal armour and shields.</summary>
         public static int BlockOf(ItemDefinition item) =>
             item == null ? 0 : item.IsShield ? Shields.BlockOf(item)
-            : item.ArmourStyle == "melee" ? Part(SetBlock(item.GearLevel), item.EquipmentSlot) : 0;
+            : item.ArmourStyle == "melee" ? Part(SetBlock(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>Chance to dodge a hit, in percent: leather armour.</summary>
         public static int EvasionOf(ItemDefinition item) =>
-            item?.ArmourStyle == "ranged" ? Part(SetEvasion(item.GearLevel), item.EquipmentSlot) : 0;
+            item?.ArmourStyle == "ranged" ? Part(SetEvasion(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>Magic barrier, in percent of maximum health: cloth armour and a spell book.</summary>
         public static int BarrierOf(ItemDefinition item) =>
-            item.IsSpellBook() ? MageWeapons.BarrierOfBook(item.GearLevel) : item?.ArmourStyle == "magic" ? Part(SetBarrier(item.GearLevel), item.EquipmentSlot) : 0;
+            item.IsSpellBook() ? MageWeapons.BarrierOfBook(item.RequiredSkillLevel) : item?.ArmourStyle == "magic" ? Part(SetBarrier(item.RequiredSkillLevel), item.EquipmentSlot) : 0;
 
         /// <summary>The class part of a piece in words, as "+9% block"; empty for everything else.</summary>
         public static string TextOf(ItemDefinition item) =>

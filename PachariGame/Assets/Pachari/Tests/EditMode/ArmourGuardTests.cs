@@ -26,7 +26,7 @@ namespace Pachari.Tests
         private ItemDefinition[] Set(string style, int level)
         {
             var set = database.AllItems.Where(i => i.EquipmentSkillId == "defence" && ItemDefinition.IsBodyArmour(i.EquipmentSlot)
-                && i.ArmourStyle == style && i.GearLevel == level && i.Id.Contains(Family(style))).OrderBy(i => i.EquipmentSlot).ToArray();
+                && i.ArmourStyle == style && i.RequiredSkillLevel == level && i.Id.Contains(Family(style))).OrderBy(i => i.EquipmentSlot).ToArray();
             Assert.AreEqual(4, set.Length, $"{style} level {level}");
             return set;
         }

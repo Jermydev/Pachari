@@ -74,7 +74,7 @@ namespace Pachari.Tests
             Assert.AreEqual("defence_tool_kit", shields[1].Item.Id, "the Bulwark Shield");
             var armor = Gear("smithing").Where(a => a.Category == "Armor").ToList();
             CollectionAssert.IsEmpty(armor.Select(a => a.RequiredLevel).Intersect(shields.Select(a => a.RequiredLevel)));
-            CollectionAssert.IsEmpty(armor.Select(a => a.Item.GearLevel).Intersect(WornAfter));
+            CollectionAssert.IsEmpty(armor.Select(a => a.Item.RequiredSkillLevel).Intersect(WornAfter));
             for (int i = 0; i < shields.Count; i++)
             {
                 Assert.Contains(shields[i].Item.RequiredSkillLevel, new[] { WornBefore[i], WornAfter[i] }, shields[i].Id);

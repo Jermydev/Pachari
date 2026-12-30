@@ -58,7 +58,7 @@ namespace Pachari.Items
         {
             if (blocks.TryGetValue(shield.Id, out int block)) return block;
             block = All[0].Block;
-            foreach (var forged in All) if (forged.Level <= shield.GearLevel) block = forged.Block;
+            foreach (var forged in All) if (forged.Level <= shield.RequiredSkillLevel) block = forged.Block;
             return block;
         }
     }

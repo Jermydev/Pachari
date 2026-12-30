@@ -63,14 +63,8 @@ namespace Pachari.Skills
             itemIds = Array.ConvertAll(suffixes, suffix => prefix + suffix);
         }
 
-        private static readonly Dictionary<string, List<SmithingArmourSet>> ByStyle = new();
-        /// <summary>The set of a class at this level: 40 for the first with a bonus, then every ten levels, and 95 for the last. Null below.</summary>
-        public static SmithingArmourSet At(string style, int level) => level >= 40 && ByStyle.TryGetValue(style ?? "", out var sets) ? sets[level >= 95 ? sets.Count - 1 : level / 10 - 4] : null;
-
         private static void Register(SmithingArmourSet set)
         {
-            if (!ByStyle.TryGetValue(set.Style, out var row)) ByStyle[set.Style] = row = new List<SmithingArmourSet>();
-            row.Add(set);
             foreach (string id in set.itemIds) ByPiece.Add(id, set);
         }
 

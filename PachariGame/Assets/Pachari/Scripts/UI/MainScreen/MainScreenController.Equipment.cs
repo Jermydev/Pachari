@@ -549,7 +549,7 @@ namespace Pachari.UI
             {
                 int rarityOrder = b.Item.GearRarity.CompareTo(a.Item.GearRarity); // the best finds on top
                 if (rarityOrder != 0) return rarityOrder;
-                int levelOrder = a.Item.GearLevel.CompareTo(b.Item.GearLevel);
+                int levelOrder = a.Item.RequiredSkillLevel.CompareTo(b.Item.RequiredSkillLevel);
                 return levelOrder != 0 ? levelOrder : string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.OrdinalIgnoreCase);
             });
 

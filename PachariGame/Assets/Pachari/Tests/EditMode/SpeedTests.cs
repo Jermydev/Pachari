@@ -86,7 +86,7 @@ namespace Pachari.Tests
             int special = 0;
             foreach (var item in database.AllItems.Where(i => i != null && i.IsEquipment))
             {
-                double worth = item.GearLevel * .001 + GearPerks.Of(item).Sum(p => p.amount * SkillGear.Weight(p.perk));
+                double worth = item.RequiredSkillLevel * .001 + GearPerks.Of(item).Sum(p => p.amount * SkillGear.Weight(p.perk));
                 Assert.AreEqual(worth, SkillGear.Worth(item), 1e-9, item.Id);
                 if (item.GearPerks.Count > 0) special++;
             }

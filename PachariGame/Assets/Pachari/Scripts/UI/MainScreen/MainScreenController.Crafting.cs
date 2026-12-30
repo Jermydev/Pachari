@@ -186,7 +186,7 @@ namespace Pachari.UI
 
                 // One tile per armor set: the chest piece's art, the material's name, the level.
                 var sets = new List<(Button Tile, List<SkillAction> Pieces, SkillAction Body)>();
-                foreach (var set in category.Recipes.GroupBy(a => a.Item.GearLevel).OrderBy(g => g.Min(a => a.RequiredLevel)))
+                foreach (var set in category.Recipes.GroupBy(a => a.Item.RequiredSkillLevel).OrderBy(g => g.Min(a => a.RequiredLevel)))
                 {
                     var pieces = set.OrderBy(a => a.RequiredLevel).ThenBy(a => a.Item.EquipmentSlot).ToList();
                     var body = pieces.FirstOrDefault(p => p.Item.EquipmentSlot == EquipmentSlot.Chest) ?? pieces[0];

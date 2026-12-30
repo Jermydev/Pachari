@@ -8,7 +8,7 @@ namespace Pachari.Game
 {
     /// <summary>
     /// Bank space: everybody starts with 120 slots, and each gathering and crafting skill (not farming) sells four steps of
-    /// 20 more in the shop, around level 20, 40, 60 and 80 (see UpgradeLevels). All of them together make 1,000. The steps are ordinary shop upgrades.
+    /// 20 more in the shop, at level 20, 40, 60 and 80. All of them together make 1,000. The steps are ordinary shop upgrades.
     /// </summary>
     public static class BankSpace
     {

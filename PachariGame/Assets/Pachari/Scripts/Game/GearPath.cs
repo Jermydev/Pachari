@@ -75,27 +75,6 @@ namespace Pachari.Game
             return best;
         }
 
-        /// <summary>
-        /// For made-up players, who put on the best piece for each place: when the boots of the next set break the one they wear, the whole old set goes back on
-        /// while it is worth more, as the advice on the page says.
-        /// </summary>
-        internal static void KeepWholeSet(GameSession session, SkillDatabase database, string style, IEnumerable<ItemDefinition> made)
-        {
-            var worn = WornArmour(session, database, style);
-            if (worn.Any(p => p == null) || worn.Select(p => p.GearLevel).Distinct().Count() == 1) return;
-            int older = worn.Min(p => p.GearLevel);
-            var pieces = made.Where(i => i.ArmourStyle == style && i.GearLevel == older).ToList();
-            var whole = Array.ConvertAll(ArmourSlots, slot => pieces.Find(i => i.EquipmentSlot == slot));
-            if (whole.Any(p => SmithingArmourSet.ForPiece(p?.Id) == null) || session.Combat.OutfitWorth(style, whole) <= session.Combat.OutfitWorth(style, worn)) return;
-            for (int i = 0; i < ArmourSlots.Length; i++)
-            {
-                if (whole[i] == worn[i]) continue;
-                session.Equipment.Unequip(style, ArmourSlots[i], session.Inventory);
-                session.Inventory.Set(worn[i].Id, 0);
-                session.Equipment.Restore(style, ArmourSlots[i], whole[i].Id, database, XpTable.MaxLevel);
-            }
-        }
-
         /// <summary>This piece alone, put on now, makes the fighter better: a new helmet can cost more than it gives when it breaks a set.</summary>
         internal static bool Helps(GameSession session, SkillDatabase database, string style, ItemDefinition item) =>
             Worth(item) > Worth(database.FindItem(session.Equipment.GetItemId(style, item.EquipmentSlot))) && session.Combat.BetterSetThan(style, item) == null;

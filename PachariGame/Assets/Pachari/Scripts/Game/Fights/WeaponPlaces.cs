@@ -26,7 +26,7 @@ namespace Pachari.Game
             if (database == null) return null;
             var recipe = database.Skills.Where(s => s != null && s.Group != SkillGroup.Combat).SelectMany(s => s.Actions)
                 .Where(a => a?.Item != null && !a.IsOneOff && a.Item.EquipmentSkillId == style && a.Item.CombatPower > 0 && a.Item.Fits(style, EquipmentSlot.Tool))
-                .OrderBy(a => a.Item.GearLevel).ThenBy(a => a.RequiredLevel).ThenByDescending(a => a.Item.CombatPower).FirstOrDefault();
+                .OrderBy(a => a.Item.RequiredSkillLevel).ThenBy(a => a.RequiredLevel).ThenByDescending(a => a.Item.CombatPower).FirstOrDefault();
             if (recipe == null) return null;
             string from = string.Join(" and ", recipe.Ingredients.Where(i => i.item != null).Select(i => $"{i.quantity} × {i.item.DisplayName}"));
             return $"{ItemCatalog.WithArticle(recipe.Item.DisplayName)} with {recipe.Skill.DisplayName} (level {recipe.RequiredLevel}{(from.Length > 0 ? $", from {from}" : "")})";

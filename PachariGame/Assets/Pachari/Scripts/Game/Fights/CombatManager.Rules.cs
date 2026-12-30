@@ -50,7 +50,7 @@ namespace Pachari.Game
                 case RuleAnswer.Armour:
                     int warm = 0;
                     foreach (var slot in ArmourSlots)
-                        if ((WornPiece(style, slot)?.GearLevel ?? 0) >= rule.Needs) warm++;
+                        if ((WornPiece(style, slot)?.RequiredSkillLevel ?? 0) >= rule.Needs) warm++;
                     return warm >= BossRules.WarmPieces;
                 case RuleAnswer.Charm: return WornPiece("combat", EquipmentSlot.Charm) != null;
                 default:

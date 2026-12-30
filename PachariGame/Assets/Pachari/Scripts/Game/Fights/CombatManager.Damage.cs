@@ -73,7 +73,7 @@ namespace Pachari.Game
         public const float OldArmourPerLevel = .14f;
 
         /// <summary>The level the armour worn for a style is made for, all four pieces on average. An empty place counts as level 1.</summary>
-        public float ArmourLevel(string style) => 1f + Worn(style, WornSum.Level, armour => armour.GearLevel - 1) / (float)ArmourSlots.Length;
+        public float ArmourLevel(string style) => 1f + Worn(style, WornSum.Level, armour => armour.RequiredSkillLevel - 1) / (float)ArmourSlots.Length;
 
         private static float ArmourMultiplier(float guard, int attackerLevel)
         {
