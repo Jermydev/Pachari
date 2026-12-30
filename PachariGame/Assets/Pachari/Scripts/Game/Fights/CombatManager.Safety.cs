@@ -13,8 +13,8 @@ namespace Pachari.Game
     /// </summary>
     public sealed partial class CombatManager
     {
-        /// <summary>More falls than this in an hour are too many: about one night of ten hours in a hundred.</summary>
-        public const double RiskAnHour = .001;
+        /// <summary>More falls than this in an hour are too many: about one night of ten hours in a thousand.</summary>
+        public const double RiskAnHour = .0001;
         /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
         /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.
         /// And then as often again with a real luck, because more bad luck is not always more danger: hits that miss or land softer make a fight longer, and that can go past
