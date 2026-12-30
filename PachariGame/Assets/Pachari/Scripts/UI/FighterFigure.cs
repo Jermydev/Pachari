@@ -25,6 +25,8 @@ namespace Pachari.UI
         // In the second picture the near arm is drawn back.
         private static readonly Vector2 RearFist = new(19.6f, 25.6f);
         private static readonly Rect RearArm = new(14, 21.5f, 10.4f, 7.7f);
+        // How far ahead of the first arm the second one may be: any further, and where it is cut comes out from behind the body.
+        private static readonly float[] OtherArmAhead = { -.5f, 0, -2.5f, -.5f };
         // Only the fist and the wrist: beside them the string and the arrow run in front of the shoulder.
         private static readonly Rect RearHand = new(14, 21.5f, 8, 7.7f);
         // The front of the body, which hides what is behind it.
@@ -215,10 +217,8 @@ namespace Pachari.UI
             MoveHeld(weapon, at, grip.Size, turned);
             if (grip.ForTwoHands && pose != 1)
             {
-                Vector2 other = ahead * OtherHand(grip.Kind);
-                if (other.x > 1 && grip.Kind != WeaponKind.Crossbow) other.x = 1; // or the cut edge of the arm comes out from behind the body
                 // It is too short to come from the body to the front of a crossbow. So it lies along the weapon, and the first hand hides where it is cut.
-                PutOtherArm(other, grip.Kind == WeaponKind.Crossbow ? ArmPointsUp - angle : 0);
+                PutOtherArm(OtherArmBy(grip.Kind, pose, angle), grip.Kind == WeaponKind.Crossbow ? ArmPointsUp - angle : 0);
             }
             Vector2 tail = Vector2.zero;
             if (grip.HasString)
@@ -244,6 +244,17 @@ namespace Pachari.UI
                 arrow.Put(Vector2.Lerp(from, to, frame.Flight), to - from);
             }
         }
+
+        /// <summary>How far from the first arm the second one is, on a weapon for two hands.</summary>
+        internal static Vector2 OtherArmBy(WeaponKind kind, int pose, float angle)
+        {
+            Vector2 by = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), -Mathf.Sin(angle * Mathf.Deg2Rad)) * OtherHand(kind);
+            if (kind != WeaponKind.Crossbow) by.x = Mathf.Min(by.x, OtherArmAhead[pose]);
+            return by;
+        }
+
+        /// <summary>Where that arm is cut from the picture.</summary>
+        internal static Rect ArmOf(int pose) => Arm[pose];
 
         // The other arm is the first one once more, moved by so much and turned around its fist.
         private void PutOtherArm(Vector2 by, float turned = 0)

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Pachari.UI;
@@ -42,6 +43,39 @@ namespace Pachari.Tests
             });
             if (kind is WeaponKind.Bow or WeaponKind.Crossbow) return; // these stand still when the arrow arrives
             Assert.Greater(atHit, farthest * .75f, "the body is nearly all the way forward when the hit counts");
+        }
+
+        // The second arm on a weapon is the first one once more. Where it was cut from the picture has to stay behind the body, or it hangs in the air.
+        [Test]
+        public void TheSecondArmComesFromTheBody()
+        {
+            var pictures = Enumerable.Range(0, 4).Select(i =>
+            {
+                var picture = new Texture2D(2, 2);
+                picture.LoadImage(File.ReadAllBytes($"Assets/Pachari/Resources/Pachari/Frontier/plain_{i}.png"));
+                return picture;
+            }).ToArray();
+            // Whether there is something of the figure at this place, in squares from its top left corner.
+            bool Body(int pose, float x, float y)
+            {
+                var picture = pictures[pose];
+                float square = picture.width / 64f;
+                return picture.GetPixel((int)(x * square), picture.height - 1 - (int)(y * square)).a > .4f;
+            }
+            foreach (var kind in new[] { WeaponKind.Greatsword, WeaponKind.Maul, WeaponKind.Spear, WeaponKind.Staff })
+                foreach (float every in Speeds)
+                    Play(kind, every, every * 2.5f, (frame, _) =>
+                    {
+                        if (frame.Pose == 1) return;
+                        var arm = FighterFigure.ArmOf(frame.Pose);
+                        var by = FighterFigure.OtherArmBy(kind, frame.Pose, frame.Angle);
+                        if (by.y < 1) return; // the first arm lies over it
+                        float shows = 0;
+                        for (float y = arm.yMin + .1f; y < arm.yMax; y += .25f)
+                            if (Body(frame.Pose, arm.x + .1f, y) && !Body(frame.Pose, arm.x + .1f + by.x, y + by.y)) shows += .25f;
+                        Assert.LessOrEqual(shows, .5f, $"{kind} at {frame.Angle:0} degrees in picture {frame.Pose}: so many squares of the cut edge show");
+                    });
+            foreach (var picture in pictures) UnityEngine.Object.DestroyImmediate(picture);
         }
 
         [Test] public void AnArrowArrivesWithTheHit() => Cases.Run(this);
