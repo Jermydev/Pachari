@@ -400,12 +400,13 @@ namespace Pachari.Tests
         [Test]
         public void ARunThatCostsNoPotionSaysNothingAboutTheNextOne()
         {
-            var hollow = database.Dungeons.First(d => d.Id == "spiritwood_hollow");
+            // With enemies that dodge it is another place than without.
+            int near = EnemiesDodge.IsOn ? 82 : 63;
+            var hollow = database.Dungeons.First(d => d.Id == (EnemiesDodge.IsOn ? "void_citadel" : "spiritwood_hollow"));
             GameSession knight = null;
             RunStart row = null;
             int lost = 0;
-            // With enemies that dodge it is another level than without.
-            foreach (int level in Enumerable.Range(50, 36).OrderBy(l => Math.Abs(l - 63)))
+            foreach (int level in Enumerable.Range(near - 6, 13).OrderBy(l => Math.Abs(l - near)))
             {
                 knight = Fighter(level, level, Tiny);
                 Assert.IsTrue(GreatswordTests.TakeUp(knight, database, level), knight.Combat.LastMessage);
