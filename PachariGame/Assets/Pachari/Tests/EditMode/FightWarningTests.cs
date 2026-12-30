@@ -177,6 +177,7 @@ namespace Pachari.Tests
                     var bar = root.Q("boss-warning");
                     var words = bar.Q<Label>();
                     if (bar.worldBound.Overlaps(Scene.Q(className: "combat-scene__pace").worldBound)) covered.Add($"{where}: the bar covers the words over it, {bar.worldBound}");
+                    if (bar.worldBound.Overlaps(Scene.Q(className: "combat-enemy-sheet").worldBound)) covered.Add($"{where}: the bar covers what is known about the enemy, {bar.worldBound}");
                     if (words.MeasureTextSize(words.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x > words.contentRect.width + 1) covered.Add($"{where}: {words.text} is cut");
                     foreach (var other in read.Append(Scene.Q(className: "combat-scene__pace")))
                         if (LivelyTouches.IsShown(other) && other.worldBound.width > 0 && at.Overlaps(other.worldBound))

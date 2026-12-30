@@ -280,6 +280,7 @@
 .computer .action-card--recipe .action-card__needs--many .action-card__need-icon { width: 24px; height: 24px; margin: 0 3px 0 0; }
 .computer.larger-text .action-card--recipe .action-card__need { max-width: 100%; }
 .computer.text-125 .action-card--recipe .action-card__need > .action-card__need-name, .computer.text-125 .action-card--recipe .action-card__need > .action-card__need-have { font-size: var(--text-15); }
+.computer.text-140 .action-card--recipe .action-card__need > .action-card__need-name, .computer.text-140 .action-card--recipe .action-card__need > .action-card__need-have { font-size: var(--text-14); }
 .computer .action-card--recipe .action-card__need-have { flex-shrink: 0; margin: 0 7px 0 0; padding: 0; font-size: var(--text-16); -unity-font-style: bold; color: var(--good); }
 .computer .action-card--recipe .action-card__need--missing .action-card__need-have { color: var(--bad); }
 .computer .action-card--recipe .action-card__needs--many .action-card__need-have { margin: 0; }
@@ -557,6 +558,8 @@
 .computer .town #library-research { position: absolute; left: auto; right: 16px; top: 9px; margin: 0; }
 .computer .town.town--small #library-research { right: 10px; top: 5px; padding-left: 7px; padding-right: 7px; font-size: var(--text-15); }
 .computer.text-140 .town.town--small .town-tag > .town-tag__name { font-size: var(--text-15); }
+/* With larger letters the button stands beside the name, or below it when there is no room. */
+.computer.larger-text .town #library-research, .computer.larger-text .town.town--small #library-research { position: relative; right: 0; top: 0; }
 .computer .town-tag { background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; padding: 2px 6px; color: var(--words); }
 .computer .town-tag > .town-tag__name { font-size: var(--text-17); color: var(--words); text-shadow: 0 2px 4px rgb(0, 0, 0); }
 .computer .town-tag.town-tag--unknown > .town-tag__name { font-size: var(--text-19); color: var(--bad); }
@@ -2027,6 +2030,12 @@
 .computer.larger-text .screen--low .shop-view .shop-merchant-button { right: 494px; }
 .computer.larger-text .screen--low .shop-view .shop-merchant-button, .computer.text-125 .shop-view .shop-merchant-button, .computer.text-140 .shop-view .shop-merchant-button { top: 2px; max-width: 280px; padding: 3px 14px; white-space: normal; }
 .computer.text-125 .shop-view .side-view__header, .computer.text-140 .shop-view .side-view__header { min-height: 70px; }
+/* The levels in the folded list stand inside of their boxes: further left they are cut. */
+.computer .skill-list.skill-list--collapsed .skill-row__top { left: 0; top: -1px; }
+.computer.text-140 .skill-list.skill-list--collapsed .group-title { height: 2px; }
+/* Beside the bar for scrolling there is room for 56 px, and what is wider is cut on both sides. */
+.computer.larger-text .skill-list.skill-list--collapsed .skill-row { width: 56px; }
+.computer.larger-text .skill-list.skill-list--collapsed .skill-row .badge--icon { width: 54px; }
 .computer.larger-text .skill-list.skill-list--collapsed .skill-row__top .skill-row__level { height: auto; padding: 0; font-size: var(--text-14); }
 .computer.text-140 .town.town--small .town__header { width: 430px; }
 .computer.larger-text .screen--low .dungeon-tab__level > .dungeon-tab__word { display: none; }
@@ -2190,3 +2199,17 @@
 .computer.text-140 .screen--low .party--place .raid-result, .computer.text-125 .screen--low .party--place .raid-result { padding-left: 36%; }
 .computer.text-140 .screen--low .party--place .raid-result__pay { font-size: var(--text-16); }
 .computer.text-140 .screen--low .party--place .raid-party, .computer.text-125 .screen--low .party--place .raid-party { margin-top: 2px; }
+
+/* The rule of a boss during the fight: the same dark ground as every other box, and like at the gate without its caption. */
+.computer .combat-enemy-sheet .boss-rule, .computer .combat-enemy-sheet .boss-rule.boss-rule--ready { margin: 0 0 6px 0; padding: 6px 12px; border-width: 0; border-radius: 4px; background-image: none; background-color: rgba(18, 10, 12, 0.92); }
+.computer .combat-enemy-sheet .boss-rule__title { display: none; }
+.computer .combat-enemy-sheet .boss-rule__text { margin: 0; color: var(--words); }
+.computer .combat-enemy-sheet .boss-rule__help { margin: 1px 0 0 0; color: var(--gold); }
+.computer .combat-enemy-sheet .boss-rule--ready .boss-rule__help { color: var(--good); }
+/* The names over the health stand on one line, or the bar covers the second one. */
+.computer .combat-health-card__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.computer.larger-text .screen--low .combat-health-card__name { font-size: var(--text-16); }
+.computer.text-140 .screen--low .combat-health-card__name { font-size: var(--text-13); }
+.computer.text-140 .screen--low .combat-scene > .combat-scene__location { font-size: var(--text-14); }
+/* A little air between the sentence and the button behind it. */
+.computer #contracts-others { margin-left: 14px; }
