@@ -241,8 +241,9 @@ Label.gear-name.gear--legendary, .records-panel Label.gear-name.gear--legendary,
 .phone .sign, .phone .button__sign--word { display: none; }
 .button__sign--word { position: absolute; left: 14px; top: 0; bottom: 0; width: 26px; margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 214, 120); }
 .computer .button.button--signed { padding-left: 40px; }
-.computer .button.stop-after.button--signed { width: 184px; padding-left: 36px; }
-.computer.text-140 .button.stop-after.button--signed { width: 214px; }
+/* It grows with its words: a goal can be "123,456 of 1,000,000", and larger text needs more. */
+.computer .button.stop-after.button--signed { width: auto; min-width: 184px; padding-left: 36px; }
+.computer.text-140 .button.stop-after.button--signed { width: auto; min-width: 214px; }
 /* The waters keep their width although Bonuses has grown by its sign. */
 .computer .detail__heading--fishing > .button.equipment-toggle { min-width: 126px; }
 .computer .header-more-menu .button { padding-left: 46px; -unity-text-align: middle-left; }
