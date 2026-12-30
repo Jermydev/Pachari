@@ -15,7 +15,7 @@ MonoBehaviour:
   id: weaving.glowstone_trousers
   displayName: Weave Glowstone Trousers
   skill: {fileID: 11400000, guid: 5667bfa41f986b84e869e9dadafce6fa, type: 2}
-  requiredLevel: 42
+  requiredLevel: 43
   duration: 3
   xp: 40
   item: {fileID: 11400000, guid: 9ae18d7a97b7e25ff6d17b57ba6b5160, type: 2}
