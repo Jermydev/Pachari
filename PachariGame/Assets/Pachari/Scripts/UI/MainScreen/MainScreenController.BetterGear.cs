@@ -32,7 +32,7 @@ namespace Pachari.UI
             wear.AddToClassList("button");
             wear.AddToClassList("button--primary");
             if (swaps.Count > 0) buttons.Add(wear);
-            foreach (var swap in swaps) list.Add(SwapRow(swap, only == null, chosen, Count));
+            new KeptRows().Show(list, swaps.Select((swap, i) => new KeptRows.Row(i.ToString(), "", () => (SwapRow(swap, only == null, chosen, Count), null))).ToList(), KeptRows.FirstScreen);
             if (only != null)
             {
                 var all = new Button(() => ShowBetterGear()) { text = "Show every skill", name = "better-gear-all" };

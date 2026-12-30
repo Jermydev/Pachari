@@ -37,7 +37,7 @@ namespace Pachari.UI
             sell.AddToClassList("button--primary");
             sell.AddToClassList("spare-sell");
             panel.Add(sell);
-            foreach (var stack in spare) list.Add(SpareRow(stack, chosen, Count));
+            new KeptRows().Show(list, spare.Select(stack => new KeptRows.Row(stack.Item.Id, "", () => (SpareRow(stack, chosen, Count), null))).ToList(), KeptRows.FirstScreen);
             Count();
 
             void Count()

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pachari.Game;
 using Pachari.Skills;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -76,6 +77,42 @@ namespace Pachari.Tests
                 PageOf(width, 1080f);
                 Assert.AreEqual(DisplayStyle.None, Stage.resolvedStyle.display);
                 Assert.AreEqual(narrow, Stage.ClassListContains("combat-stage--narrow"), $"hidden at {width}");
+            }
+        }
+
+        private static List<string> Names(VisualElement window, string row, string name) =>
+            window.Query(className: row).ToList().Select(r => r.Q<Label>(className: name).text).ToList();
+
+        /// <summary>The first picture of a long list shows all that fits, and its bar at the side is as long as it stays. Soon after, every row is there, with the numbers of now.</summary>
+        [Test]
+        public void ALongListIsWholeOnItsFirstPictureAndSoonToItsEnd()
+        {
+            var session = Play(99, true);
+            session.Fire.SawPrologue();
+            root.Q("profile-screen").style.display = DisplayStyle.None;
+            PageOf(1920f, 1080f);
+            foreach (int count in new[] { 500, 7 })
+            {
+                foreach (var item in database.AllItems) session.Inventory.Set(item.Id, count);
+                Open("spare-gear", "spare-row", "sold-row__name", () => Call("ShowSpareGear"), SpareGear.Find(session, database).Select(s => $"{s.Count:N0} × {s.Item.DisplayName}").ToList());
+            }
+            Open("better-gear", "better-gear__row", "better-gear__name", () => Call("ShowBetterGear", (object)null), BetterGear.ForAll(session, database).Select(s => s.New.DisplayName).ToList());
+
+            void Open(string window, string row, string name, System.Action open, List<string> all)
+            {
+                open();
+                Picture(0);
+                var list = root.Q(window).Q<ScrollView>();
+                var first = Names(list, row, name);
+                Assert.Greater(all.Count, first.Count, $"{window}: long enough to come in parts");
+                CollectionAssert.AreEqual(all.Take(first.Count), first, window);
+                Assert.Greater(list.Query(className: row).ToList().Last().worldBound.yMax, list.contentViewport.worldBound.yMax, $"{window}: the first picture is full");
+                float height = list.contentContainer.layout.height;
+                for (int i = 0; i < 40; i++) Picture(17);
+                CollectionAssert.AreEqual(all, Names(list, row, name), window);
+                Assert.AreEqual(all.Count, list.childCount, $"{window}: nothing but rows");
+                Assert.AreEqual(1f, height / list.contentContainer.layout.height, .1f, $"{window}: the bar at the side does not jump");
+                Call("CloseFightWindow");
             }
         }
     }
