@@ -229,12 +229,6 @@ namespace Pachari.Tests
             foreach (var area in database.CombatAreas.Where(a => a != null))
                 yield return ("the enemies of " + area.Id, () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowArea(area.Id); });
             yield return ("the dungeons", () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowDungeons(); });
-            yield return ("a dungeon with a potion to put in", () =>
-            {
-                Call("Select", database.Get("magic"));
-                ((CombatPanel)Get("combatPanel")).ShowDungeons();
-                foreach (var button in root.Query<Button>("dungeon-slot").ToList()) (button.text, button.style.display) = ("Put Superior Health Potions in the slot", DisplayStyle.Flex); // the longest it gets
-            });
             yield return ("the places", () => { Call("Select", database.Get("magic")); ((CombatPanel)Get("combatPanel")).ShowCombat(); });
             yield return ("a fight", () =>
             {

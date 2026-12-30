@@ -241,32 +241,6 @@ namespace Pachari.Tests
             Assert.IsTrue(pad.Current.ClassListContains("bank-slot"));
         }
 
-        /// <summary>The stick gets to the button under "Enter the dungeon", A puts the potion in, and then it stands on the way in: the button is gone.</summary>
-        [Test]
-        public void ThePotionForADungeonIsPutInWithTheController()
-        {
-            Begin(99);
-            var (dungeon, enough) = DungeonPotionTests.Hard(database, "melee", 1).Single();
-            var session = DungeonPotionTests.Fighter(database, dungeon, "tiny_health_potion", ("tiny_health_potion", 5000), (enough.Id, 5000));
-            session.Fire.SawPrologue();
-            Call("Bind", session);
-            var panel = (CombatPanel)Get("combatPanel");
-            Open(() => { Call("Select", database.Get("melee")); panel.ShowDungeons(); });
-            pad.Go(root.Query<Button>(className: "dungeon-tab").ToList()[database.Dungeons.Where(d => d != null).ToList().IndexOf(dungeon)]);
-            Press();
-            Button Slot() => root.Query<Button>("dungeon-slot").ToList().FirstOrDefault(b => pad.CanReach(b));
-            for (int i = 0; i < 5000 && Slot() == null; i++) { panel.UpdateAnimation(0, .1f); LayOut(); }
-            var slot = Slot();
-            Assert.IsNotNull(slot, "the card offers it");
-            var enter = slot.parent.Q(className: "dungeon-start");
-            pad.Go(enter);
-            for (int i = 0; i < 3 && pad.Current != slot; i++) pad.Move(Vector2.up); // down on the screen
-            Assert.AreSame(slot, pad.Current);
-            Press();
-            Assert.AreEqual(enough.Id, session.Equipment.GetItemId("combat", EquipmentSlot.Potion));
-            Assert.AreSame(enter, pad.Current);
-        }
-
         [Test]
         public void AMenuTakesTheControllerInAndBackLeadsToItsButton()
         {

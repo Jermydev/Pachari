@@ -413,7 +413,7 @@ namespace Pachari.Game
                 Group = fight.fighters.ToList()
             };
             double share = RaidRewards.Share(won, damage, me.Boss.HealthPerPlayer);
-            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, me.PartStanding, me.XpBonusWith, session.Skills.GetLevel);
+            RaidRewards.Roll(result, share, BestLevel, me.DamageWith, database, random, me.PartStanding, me.XpBonusWith);
             Pay(result, won && share >= 1);
         }
 

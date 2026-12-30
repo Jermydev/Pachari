@@ -111,8 +111,6 @@ namespace Pachari.Game
             // What this says holds for weapon, points and element alike. In a raid only the class changes on the way; in the tower the rest between two floors is open.
             Combat.FightsElsewhere = () => Raids?.IsFighting == true || Tower?.IsFixed == true;
             Combat.PotionWays = potion => PotionPlaces.Ways(this, database, potion);
-            Combat.PotionInReach = potion => PotionPlaces.IsInReach(this, database, potion);
-            Combat.ArmourInReach = style => GearPath.NextArmour(GearPath.For(this, database, style)) is { Step: GearStep.Wear or GearStep.Make or GearStep.Materials };
             Combat.SurgeXpBonus = SkillEvents.XpBonusFor;
             Combat.PassingSpeedBonus = skill => SkillEvents.SpeedBonusFor(skill) + Camp.SpeedBonusFor(skill) + FoodActionSpeedBonusPercent(skill);
             WireGear();
