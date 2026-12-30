@@ -230,6 +230,7 @@ namespace Pachari.Game
         private double RuleShare => rule == null || rule.Cost == RuleCost.PotionsBoil ? 1 : BossRules.HitShare;
 
         private HitLuck hitLuck;
+        private HitSpread hitSpread;
 
         private void Hit(RaidMoment now)
         {
@@ -240,7 +241,7 @@ namespace Pachari.Game
             hitLuck ??= new HitLuck(random.NextDouble);
             // A hit that a special attack goes off with never misses.
             bool hits = hitLuck.Hits(chance, special.IsReadyIn(Style, combat.StyleLevel(Style), every));
-            if (hits) LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough()) * combat.LuckyHits(Style, random.Next));
+            if (hits) LastHit = Math.Max(1, (int)Math.Round(one * Moves.HitThrough() * (hitSpread ??= new HitSpread(random.NextDouble)).Next()) * combat.LuckyHits(Style, random.Next));
             combat.UseRaidAmmo(Style);
             if (hits) Count(LastHit);
             Struck?.Invoke(hits ? RaidStrike.Hit : RaidStrike.Missed, hits ? LastHit : 0);

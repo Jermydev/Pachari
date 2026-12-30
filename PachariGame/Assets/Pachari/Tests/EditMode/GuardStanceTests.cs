@@ -383,10 +383,10 @@ namespace Pachari.Tests
         private void InARaidEveryPlayerStandsForHimself([Values("melee", "ranged", "magic")] string style)
         {
             var boss = RaidCatalog.Bosses[2];
-            (double hurt, int held, long defence, double damage) Play(Stance stance)
+            (double hurt, int held, long defence, double damage) Play(Stance stance, int luck)
             {
                 var session = Player(Math.Max(45, boss.Level), style, stance);
-                var fighter = new RaidFighter(session, database, boss, 1, style, new System.Random(5));
+                var fighter = new RaidFighter(session, database, boss, 1, style, new System.Random(luck));
                 int held = 0;
                 double hurt = 0, most = RaidKit.Of(session.Skills, session.Equipment).MostDamagePerSecond(database, boss);
                 fighter.Struck += (strike, amount) =>
@@ -400,12 +400,17 @@ namespace Pachari.Tests
                 Assert.Less(fighter.Damage, most * 600, "the host counts all of it");
                 return (hurt, held, session.Skills.GetXp("defence") - defence, fighter.Damage);
             }
-            var attack = Play(Stance.Attack);
-            var heavy = Play(Stance.HeavyBlows);
-            Assert.AreEqual((0, 0L), (attack.held, attack.defence));
-            Assert.Greater(heavy.held, 30);
-            Assert.Greater(heavy.defence, 0);
-            Assert.Less(heavy.hurt, attack.hurt * .97);
+            double attacking = 0, guarding = 0;
+            for (int luck = 1; luck <= 8; luck++) // ten minutes each: one of them alone is mostly luck
+            {
+                var attack = Play(Stance.Attack, luck);
+                var heavy = Play(Stance.HeavyBlows, luck);
+                Assert.AreEqual((0, 0L), (attack.held, attack.defence));
+                Assert.Greater(heavy.held, 30);
+                Assert.Greater(heavy.defence, 0);
+                (attacking, guarding) = (attacking + attack.hurt, guarding + heavy.hurt);
+            }
+            Assert.Less(guarding, attacking * .97);
         }
 
         /// <summary>A floor of the tower pays by what was done in each stance, not by how the player stood at the last hit.</summary>

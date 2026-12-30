@@ -28,6 +28,8 @@ namespace Pachari.Game
         public SpecialFight Special;
         /// <summary>The miss that is due. It is not forgotten between two runs. Null: nothing is due yet.</summary>
         public HitLuck Hits;
+        /// <summary>What is left of the harder and softer hits before. Null: nothing.</summary>
+        public HitSpread Spread;
         /// <summary>The seconds until the next potion can be drunk.</summary>
         public double PotionWait;
         /// <summary>How long the last run took.</summary>
@@ -53,7 +55,7 @@ namespace Pachari.Game
         /// <summary>The XP bonus of a surge, set by the session. It is one player's luck, so raids and the tower leave it out.</summary>
         public Func<string, int> SurgeXpBonus;
 
-        /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion.</summary>
+        /// <summary>Set in the copy that plays a run out with the worst luck: no block, no dodge, no lucky hit, no saved potion, and the softest hits.</summary>
         private bool unlucky;
         /// <summary>
         /// In a copy that is judged: only this part of the blocks and dodges comes (<see cref="TrialLuck"/>), and more hits miss (<see cref="HitChanceNow"/>). 1 in every real fight.
@@ -135,7 +137,7 @@ namespace Pachari.Game
                   assumesAmmo = true, assumedAmmo = ammo, OldArrowRule = OldArrowRule, OldRuneRule = OldRuneRule, ArrowPoints = ArrowPoints, Element = Element };
             foreach (var (standing, stance) in stances) run.stances[standing] = stance;
             run.Clock = () => DateTime.MinValue; // no time to rest
-            run.hitLuck = worstLuck ? new HitLuck(() => 0, 1) : carried?.Hits;
+            (run.hitLuck, run.hitSpread) = worstLuck ? (new HitLuck(() => 0, 1), null) : (carried?.Hits, carried?.Spread); // each enemy gets the softest hits, see SpawnEnemy
             if (carried?.Special != null) (run.special, carried.Special.IsBig) = (carried.Special, () => run.activeDungeon != null);
             if (carried != null) (run.restShare, run.potionCooldown) = (carried.Health / (double)run.PlayerMaximumHealth, carried.PotionWait);
             double seconds = 0;
@@ -155,7 +157,8 @@ namespace Pachari.Game
             finally { Random.state = luck; }
 
             if (carried != null)
-                (carried.Health, carried.PotionWait, carried.Seconds, carried.Hits, carried.GoesOn) = (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, run.hitLuck, true);
+                (carried.Health, carried.PotionWait, carried.Seconds, carried.Hits, carried.Spread, carried.GoesOn) =
+                    (run.PlayerHealth, Math.Max(0, run.potionCooldown - RespawnDelaySeconds), seconds, run.hitLuck, run.hitSpread, true);
             if (ammo != null)
             {
                 ammoFrom[0] = plenty;

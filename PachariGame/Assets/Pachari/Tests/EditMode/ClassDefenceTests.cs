@@ -249,7 +249,7 @@ namespace Pachari.Tests
                 - seconds / 15 * session.Combat.MaximumBarrierFor(style);
             Assert.That(lost, Is.EqualTo(expected).Within(expected * .06), style);
             if (style != "ranged") { Assert.AreEqual(0, dodged); return; }
-            Assert.That(dodged / blows, Is.EqualTo(.32).Within(.02));
+            Assert.That(dodged / blows, Is.EqualTo(session.Combat.EvasionFor(style) / 100.0).Within(.02));
             double every = session.Combat.RaidHitSeconds("ranged");
             Assert.That(hits, Is.EqualTo(seconds / every + dodged * ClassDefence.QuickShot).Within(hits * .02), "each dodge is worth a quarter of a shot");
         }

@@ -173,14 +173,13 @@ namespace Pachari.Tests
             Assert.Greater(falls, 1, "or he is no example any more");
         }
 
-        // With full health this mage holds out for good. With a tenth of it she always fell, but only after 28 enemies. Enemies that dodge have less health:
-        // against them she holds out with a tenth as well, and falls with a little less.
+        // With full health this mage holds out for good, and with a tenth of it as well: none of 200 fell in an hour. With a little less she always falls.
         [Test]
         public void TheHealthOfNowCountsForMoreThanTheFirstFights()
         {
             GameSession Mage(double share) => Close("magic", 60, 57, "redwood_wand", "frostlace_cloth_", Cloth, "sapphire_necklace", share);
             Assert.AreEqual((Holds, Holds), Told(Mage(1), "tide_guard", "magic"));
-            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText), Told(Mage(EnemiesDodge.IsOn ? .07 : .1), "tide_guard", "magic"));
+            Assert.AreEqual((CombatManager.HurtText, CombatManager.HurtText), Told(Mage(.07), "tide_guard", "magic"));
         }
 
         [Test]

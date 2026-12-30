@@ -41,7 +41,7 @@ namespace Pachari.UI
             if (byPlayer) motion.Hit();
             var enemy = effectsCombat.CurrentEnemy;
             if (enemy == null) return;
-            if (byPlayer) { int hit = effectsCombat.PlayerDamage(); effects.Say(FightNumber.Hit, hit, FightEffects.SizeOf(hit, enemy.MaximumHealth)); }
+            if (byPlayer) { int hit = effectsCombat.LastHit; effects.Say(FightNumber.Hit, hit, FightEffects.SizeOf(hit, enemy.MaximumHealth)); }
             else effects.Blow(effectsCombat.LastBlow, effectsCombat.PlayerMaximumHealth, enemy.IsBoss, effectsCombat.WasCrushed);
         }
 

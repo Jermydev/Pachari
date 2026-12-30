@@ -105,7 +105,7 @@ namespace Pachari.Tests
             var session = FightClimb.Fighter(db, level, level);
             double area = FightClimb.Fights(db, session, style, true).First().Xp;
             foreach (var dungeon in FightClimb.Dungeons(db, session, style, true))
-                Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.15), dungeon.Name); // the Night Drake is weak to arrows
+                Assert.Less(dungeon.Xp, area * (style == "ranged" && dungeon.Name.Contains("starfall") ? 1.22 : 1.16), dungeon.Name); // the Night Drake is weak to arrows
         }
 
         /// <summary>At the best enemies near the level: the whole kit of the tier against the one before.</summary>

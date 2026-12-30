@@ -283,8 +283,8 @@ namespace Pachari.Game
                     // A hit that a special attack goes off with never misses.
                     if (HitLuckNow.Hits(HitChanceNow, Special.IsReadyIn(ActiveSkillId, skills.GetLevel(ActiveSkillId), interval)))
                     {
-                        int hit = PlayerDamage() * LuckyHits(ActiveSkillId, unlucky ? neverLucky : rollBelow);
-                        enemyHealth -= Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
+                        int hit = NextHit() * LuckyHits(ActiveSkillId, unlucky ? neverLucky : rollBelow);
+                        enemyHealth -= LastHit = Moves.IsHard ? Mathf.Max(1, Mathf.RoundToInt((float)(hit * Moves.HitThrough()))) : hit;
                         Hit?.Invoke(true);
                     }
                     else Missed?.Invoke();
@@ -348,6 +348,7 @@ namespace Pachari.Game
             barrier.Fill(); // it takes the first damage of every fight
             lastStandUsed = false;
             Special.NewEnemy();
+            SpreadHits();
             Moves.Start(enemy);
             StartRule();
             ShowGolden(enemy);

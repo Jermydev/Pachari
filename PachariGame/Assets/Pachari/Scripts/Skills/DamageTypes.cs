@@ -117,4 +117,61 @@ namespace Pachari.Skills
             return new HitLuck(() => at = (at + .6180339887) % 1);
         }
     }
+
+    /// <summary>
+    /// How hard a normal hit of the player lands: up to a fifth softer or harder, and the same on average. Like the misses it evens out, what was too little comes back: over any
+    /// stretch of hits all of them together are never more than four fifths of one hit away from the average. Special attacks and the blows of enemies always do the same.
+    /// </summary>
+    public sealed class HitSpread
+    {
+        public const double Most = .2;
+        private const double Owed = 2; // so many hits of the hardest or softest kind
+        private double sum;
+        private readonly Func<double> roll;
+
+        /// <param name="roll">A number from 0 to 1 for every hit. Always 0 is the worst luck there is.</param>
+        /// <param name="sum">What is left of the hits before, from -2 to 2: with 2 the next ones can be the softest.</param>
+        public HitSpread(Func<double> roll, double sum = 0) => (this.roll, this.sum) = (roll, sum);
+
+        /// <summary>The next hit as a part of a normal one, from .8 to 1.2.</summary>
+        public double Next()
+        {
+            double least = Math.Max(-1, -Owed - sum), most = Math.Min(1, Owed - sum), now = least + (most - least) * roll();
+            sum += now;
+            return 1 + Most * now;
+        }
+
+        /// <summary>The softest hits that one enemy can get.</summary>
+        public static HitSpread Worst() => new(() => 0, Owed);
+
+        /// <summary>So many enemies, one after the other, say in a forecast what many would.</summary>
+        public const int Enemies = 64;
+        private const int Hits = 16; // after so many hits the rest is even enough
+        private static readonly double[,] even = SpreadEvenly();
+
+        /// <summary>The spread of a forecast, the same for the same question: a hit on one of the <see cref="Enemies"/>. Taken all together they are spread evenly.</summary>
+        public static double Even(int enemy, int hit) => hit < Hits ? even[enemy % Enemies, hit] : 1;
+
+        private static double[,] SpreadEvenly()
+        {
+            // A lattice: every enemy has its own place on every hit, and no two hits go together. Of thousands tried this one is closest to fights that are played.
+            const long prime = 99991, factor = 83382;
+            const int before = 6; // each enemy comes after some others
+            var hits = new double[Enemies, Hits];
+            for (int enemy = 0; enemy < Enemies; enemy++)
+            {
+                long power = 1;
+                double at = 0;
+                var spread = new HitSpread(() => at);
+                for (int hit = -before; hit < Hits; hit++)
+                {
+                    power = power * factor % prime;
+                    at = ((enemy + .5) * power / prime + (hit + before) * .6180339887) % 1;
+                    double next = spread.Next();
+                    if (hit >= 0) hits[enemy, hit] = next;
+                }
+            }
+            return hits;
+        }
+    }
 }

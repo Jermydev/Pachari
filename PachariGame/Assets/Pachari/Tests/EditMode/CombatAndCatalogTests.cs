@@ -502,7 +502,7 @@ namespace Pachari.Tests
         [TestCase("elderwood_bow", "elderwood_crossbow")]
         public void CrossbowsShootSlowerAndHitHarderThanBows(string bowId, string crossbowId)
         {
-            // Seconds to the first shot and the health it takes off, against a foe that survives it.
+            // Seconds to the first shot and the health it takes off on average, against a foe that survives it.
             (float seconds, int damage) FirstShot(string weaponId)
             {
                 var skills = new PlayerSkills();
@@ -520,7 +520,9 @@ namespace Pachari.Tests
                 Assert.IsTrue(combat.StartAreaCombat(range, enemy, "ranged"));
                 float time = 0;
                 while (combat.EnemyHealth == enemy.MaximumHealth && time < 10f) { combat.Tick(.01f); time += .01f; }
-                return (time, enemy.MaximumHealth - combat.EnemyHealth);
+                int hit = combat.PlayerDamage();
+                Assert.That(enemy.MaximumHealth - combat.EnemyHealth, Is.InRange(hit * .8 - 1, hit * 1.2 + 1));
+                return (time, hit);
             }
 
             var bow = FirstShot(bowId);

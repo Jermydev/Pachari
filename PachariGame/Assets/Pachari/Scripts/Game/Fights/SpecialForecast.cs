@@ -20,7 +20,7 @@ namespace Pachari.Game
     /// </summary>
     public static class SpecialForecast
     {
-        private const int Enemies = 48, WarmUp = 8;
+        private const int WarmUp = 8, Enemies = WarmUp + HitSpread.Enemies;
 
         /// <param name="hit">One normal hit, with the luck of the gear on average.</param>
         /// <param name="chance">Of a hundred hits so many do not miss.</param>
@@ -38,7 +38,7 @@ namespace Pachari.Game
             {
                 fight.NewEnemy();
                 double health = enemy.Health, took = 0, toHit = every, toBlow = enemy.Interval;
-                int blows = 0;
+                int blows = 0, hits = 0;
                 while (health > 0)
                 {
                     bool mine = toHit <= toBlow + 1e-6; // the player's hit comes first when both fall together
@@ -60,7 +60,7 @@ namespace Pachari.Game
                         continue;
                     }
                     toHit += every;
-                    if (luck.Hits(chance, fight.IsReadyIn(style, level, every))) health -= hit;
+                    if (luck.Hits(chance, fight.IsReadyIn(style, level, every))) health -= Math.Max(1, Math.Round(hit * HitSpread.Even(i, hits++)));
                     health -= fight.Strike(style, level, every, hit / every * (chance / 100.0), enemy.IsBoss, (int)Math.Ceiling(health), playerHealth, 0, out int heal);
                     if (i >= warmUp) sum.Healed += heal;
                 }
@@ -73,7 +73,7 @@ namespace Pachari.Game
         }
 
         /// <summary>
-        /// So many of these enemies one after the other, each as it is really fought when the player dodges nothing and no gear hits harder by luck: how long it
+        /// So many of these enemies one after the other, each as it is really fought when the player dodges nothing and no gear hits twice by luck: how long it
         /// stands, and when a special attack heals or keeps a blow away. For the chance to fall (FallRisk), where an average is not enough.
         /// </summary>
         /// <param name="hit">One normal hit.</param>
@@ -86,12 +86,14 @@ namespace Pachari.Game
             var heals = new List<(double, int)>();
             var guarded = new List<bool>();
             var luck = HitLuck.Even();
+            // One of them gets the softest hits there are: it lasts longer than all others, and perhaps up to a heavy blow that they never see.
+            var softest = HitSpread.Worst();
             for (int i = 0; i < fights.Length; i++)
             {
                 fight.NewEnemy();
                 heals.Clear();
                 guarded.Clear();
-                int health = enemy.Health;
+                int health = enemy.Health, hits = 0;
                 double now = 0, toHit = every, toBlow = enemy.Interval;
                 while (health > 0)
                 {
@@ -104,7 +106,7 @@ namespace Pachari.Game
                     if (health <= 0) { now -= ago; break; }
                     if (!mine) { guarded.Add(fight.Guard()); toBlow = enemy.Interval; continue; }
                     toHit = every;
-                    if (luck.Hits(chance, fight.IsReadyIn(style, level, every))) health -= hit;
+                    if (luck.Hits(chance, fight.IsReadyIn(style, level, every))) health -= Math.Max(1, (int)Math.Round(hit * (i > 0 && i == fights.Length - 1 ? softest.Next() : HitSpread.Even(i, hits++))));
                     health -= fight.Strike(style, level, every, perSecond, enemy.IsBoss, health, playerHealth, 0, out int heal);
                     if (heal > 0) heals.Add((now, heal));
                 }

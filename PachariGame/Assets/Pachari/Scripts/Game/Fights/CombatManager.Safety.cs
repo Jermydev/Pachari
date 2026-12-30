@@ -16,7 +16,9 @@ namespace Pachari.Game
         /// <summary>More falls than this in an hour are too many: about one night of ten hours in a hundred.</summary>
         public const double RiskAnHour = .001;
         /// <summary>A dungeon is tried so often with the luck of a real run: one fall and the potion is too weak there. So "safe" is lost once in a hundred runs at most.
-        /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.</summary>
+        /// The run with the worst luck does not say it alone: who blocks nothing drinks early, and a blow that comes after a lucky one can hit harder than what is left.
+        /// And then as often again with a real luck, because more bad luck is not always more danger: hits that miss or land softer make a fight longer, and that can go past
+        /// the one moment at which two blows of a boss come together.</summary>
         private const int TriedRuns = 300;
         /// <summary>
         /// In the tried runs only this part of the blocks and dodges comes. So many runs with a real luck would only find what goes wrong once in a hundred runs, and that is
@@ -28,9 +30,6 @@ namespace Pachari.Game
         /// potion that really fails once in a hundred runs fails in about ten of a hundred tried ones, and one that never fails still never does.
         /// </summary>
         private const int TriedMisses = 30;
-        // With misses more bad luck is not always more danger: a fight that takes longer can go past the one moment at which two blows of a boss come together. So whoever can
-        // miss in there is tried as often again with a real luck.
-        private bool CanMiss(DungeonDefinition dungeon, string style, ItemDefinition ammo) => WithAmmo(ammo, () => dungeon.Waves.Any(w => HitChance(w.Enemy, style) < 100));
         /// <summary>
         /// But not everybody who falls with it is in danger. So whoever did is tried again, for so many hours with nearly a real luck. No fall in those means about what
         /// <see cref="RiskAnHour"/> means in the lands.
@@ -186,9 +185,9 @@ namespace Pachari.Game
                 var run = PlayWith(ammo, dungeon, style, potion, worst ? null : trial.runs, out _, trial.carried, trial.again ? FairerLuck(trial.length) : trial.runs > TriedRuns ? 1 : TrialLuck);
                 if (worst) trial.length = trial.carried.Seconds;
                 if (trial.again) trial.seconds += trial.carried.Seconds;
-                if (run.CanFall && !worst && !trial.again) (trial.again, trial.runs) = (true, 0);
-                else trial.isOver = worst ? run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, ammo, quarters)
-                    : run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == (CanMiss(dungeon, style, ammo) ? 2 * TriedRuns : TriedRuns));
+                if (worst) { if (run.IsHarmless && LastsWithoutPotions(dungeon, style, potion, ammo, quarters)) trial.runs = TriedRuns; } // only the runs with a real luck are left to try
+                else if (run.CanFall && !trial.again) (trial.again, trial.runs) = (true, 0);
+                else trial.isOver = run.CanFall || (trial.again ? trial.seconds >= FairerHours * 3600 : trial.runs == 2 * TriedRuns);
                 trial.holds = trial.isOver && !run.CanFall;
                 trial.runs++;
             } while (!trial.isOver && watch.Elapsed.TotalMilliseconds < milliseconds);
@@ -214,7 +213,8 @@ namespace Pachari.Game
             if (row == 0) fight.ChargeLike(Special);
             else fight.ChargeTo(style, skills.GetLevel(style), row * .754877666 % 1, row * .569840291 % 1);
             var hits = new HitLuck(() => UnityEngine.Random.value, row * .414213562 % 1 - row * .732050808 % 1); // as much due as in the middle of a night
-            return new RunStart { Special = fight, Hits = hits, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
+            var spread = new HitSpread(() => UnityEngine.Random.value, row * 1.298871829 % 4 - 2);
+            return new RunStart { Special = fight, Hits = hits, Spread = spread, Health = Math.Max(1, quarters * PlayerMaximumHealth / 4) };
         }
 
         private sealed class BareRuns
