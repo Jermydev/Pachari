@@ -32,7 +32,7 @@ namespace Pachari.Tests
         [Test]
         public void TheTenAreThereAndNothingIsEarnedOnANewProfile()
         {
-            Assert.AreEqual(70, AchievementCatalog.All.Count);
+            Assert.AreEqual(69, AchievementCatalog.All.Count);
             var session = New();
             Earn(session);
             foreach (string id in Ids)

@@ -159,6 +159,7 @@ namespace Pachari.Game
             new("camp_goals_25", "Together", "Camp Hero", "Finish 25 daily camp tasks.", 25, 25000, s => s.Stats.Get(GameStats.CampGoalsDone)),
             new("camp_10h", "Together", "Good Company", "Spend 10 hours in camp with other players.", 600, 5000, s => s.Stats.Get(GameStats.CampMinutes)),
             new("camp_100h", "Together", "Campfire Veteran", "Spend 100 hours in camp with other players.", 6000, 50000, s => s.Stats.Get(GameStats.CampMinutes)),
+            new("camp_full", "Together", "Full House", "Be in a full camp with three other players.", 1, 5000, s => s.Stats.Get(GameStats.FullCamps)),
             new("raid_joined", "Together", "Into the Fray", "Join a weekend raid.", 1, 5000, s => s.Stats.Get(GameStats.RaidsJoined)),
             new("raid_1", "Together", "Raid Victor", "Win a weekend raid.", 1, 20000, s => s.Stats.Get(GameStats.RaidsWon)),
             new("raid_10", "Together", "Raid Veteran", "Win 10 weekend raids.", 10, 100000, s => s.Stats.Get(GameStats.RaidsWon)),

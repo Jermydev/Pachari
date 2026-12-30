@@ -99,6 +99,7 @@ already has.
 | `ACH_CAMP_GOALS_25` | Camp Hero | Finish 25 daily camp tasks. | No |
 | `ACH_CAMP_10H` | Good Company | Spend 10 hours in camp with other players. | No |
 | `ACH_CAMP_100H` | Campfire Veteran | Spend 100 hours in camp with other players. | No |
+| `ACH_CAMP_FULL` | Full House | Be in a full camp with three other players. | No |
 | `ACH_RAID_JOINED` | Into the Fray | Join a weekend raid. | No |
 | `ACH_RAID_1` | Raid Victor | Win a weekend raid. | No |
 | `ACH_RAID_10` | Raid Veteran | Win 10 weekend raids. | No |
