@@ -34,7 +34,7 @@ namespace Pachari.Game
         /// what the staffs and wands got more so that each is clearly better than the one before. Over time a mage does about a tenth more than a knight, with the weapons of their
         /// levels. It falls so slowly that a level more never makes a mage weaker (RuneTests).
         /// </summary>
-        private static readonly float[] MageEveryTenLevels = { 1.14f, 1.31f, 1.17f, 1.04f, 1.03f, 1.02f, .95f, .95f, .95f, .9f, .87f };
+        private static readonly float[] MageEveryTenLevels = { 1.14f, 1.31f, 1.18f, 1.08f, 1.03f, 1.02f, .95f, .95f, .95f, .9f, .87f };
         private static float Mage(int level) => Between(MageEveryTenLevels, level);
         private const float MageBeforeRunes = 1.14f;
 
