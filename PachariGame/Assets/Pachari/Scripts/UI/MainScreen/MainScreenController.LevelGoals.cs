@@ -96,7 +96,7 @@ namespace Pachari.UI
             nextGoalButton.EnableInClassList("next-goal--under", narrow);
             var next = MasteryRoad.NextFor(currentSession, database, selected.Id);
             // On the pages where the painting is the ground (gathering), Mastery says it when one points at it.
-            bool quiet = skillDetailHost != null && skillDetailHost.ClassListContains("skill-detail-host--place");
+            bool quiet = isPlacePage;
             if (quiet && next != null && skillMasteryButton != null)
                 skillMasteryButton.tooltip += $"\nNext at level {next.Level}: {next.RewardText(currentSession.Titles.Catalog)}";
             SetDisplay(nextGoalButton, next != null && !quiet);

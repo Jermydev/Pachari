@@ -63,6 +63,25 @@ namespace Pachari.Tests
             Assert.AreEqual(5, made, "what was taken away is not kept for later");
         }
 
+        /// <summary>A row that is seen has its new numbers at once, wherever it stands and however many others are still to be made.</summary>
+        [Test]
+        public void WhileOthersAreStillToComeNoRowShowsOldNumbers()
+        {
+            int number = 1;
+            KeptRows.Row Numbered(string id) => new(id, "", () => { made++; var label = new Label(); return (label, () => label.text = $"{id}{number}"); });
+            rows.Show(list, new[] { "a", "y", "z" }.Select(Numbered).ToList());
+            var last = list[2];
+            number = 2;
+            var many = new[] { "a", "b", "c", "d", "e", "y", "z" }.Select(Numbered).ToList();
+            rows.Show(list, many, 2);
+            Assert.AreEqual("a2 b2 c2 y2 z2", string.Join(" ", list.Children().OfType<Label>().Select(l => l.text)));
+            Assert.AreEqual(5, made);
+            rows.Show(list, many);
+            Assert.AreEqual("a2 b2 c2 d2 e2 y2 z2", Texts, "nothing is left of the room for the others");
+            Assert.AreSame(last, list[6]);
+            Assert.AreEqual(7, made);
+        }
+
         [Test]
         public void WhatAnotherTabDrewIsTakenAway()
         {

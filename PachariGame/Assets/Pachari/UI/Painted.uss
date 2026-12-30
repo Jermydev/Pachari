@@ -183,8 +183,8 @@
 .computer .skill-detail-host--place .detail__heading > .button.button--signed { padding-left: 40px; }
 
 /* The far row ends where the front begins (its margin, from SizeFront). */
-.computer .skill-detail-host--place > .skill-detail-scroll { height: auto; }
-.computer .skill-detail-host--place > .skill-detail-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
+.computer .skill-detail-scroll.skill-detail-host--place { height: auto; }
+.computer .skill-detail-scroll.skill-detail-host--place > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-bottom: 0; }
 .computer .actions--places { position: relative; }
 .computer .actions--places > .action-card--small { overflow: visible; }
 .computer .actions--places > .action-card--small, .computer .actions--places > .action-card--small:hover, .computer .actions--places > .action-card--small.action-card--active, .computer .actions--places > .action-card--small.action-card--active:hover { margin: 0; padding: 0; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; align-items: center; }
@@ -405,8 +405,8 @@
 .computer .farm-seed, .computer .farm-seed:hover, .computer .farm-seed:active, .computer .farm-seed:disabled { width: 98px; height: auto; align-items: center; margin: 0; padding: 0; opacity: 1; background-image: none; background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; }
 /* The names must be read over the watering can as well. */
 .farm-seeds > .soft-shade { opacity: 0.96; }
-.computer .scene-farming #skill-backdrop { opacity: 0.78; }
-.computer .scene-fishing #skill-backdrop { opacity: 0.84; }
+.computer #skill-backdrop.scene-farming { opacity: 0.78; }
+.computer #skill-backdrop.scene-fishing { opacity: 0.84; }
 .farm-seed__picture { width: 78px; height: 78px; margin: 0; transform-origin: 50% 100%; transition-property: scale; transition-duration: 0.14s; }
 .computer .farm-seed--chosen > .farm-seed__picture.farm-seed__picture { background-image: var(--box-on); }
 .farm-seed--closed > .farm-seed__picture { scale: 1; --unity-image-tint-color: rgb(82, 72, 92); }

@@ -56,6 +56,27 @@ namespace Pachari.Tests
             Assert.IsTrue(IsLow(), "the quest can have all it wants");
         }
 
+        /// <summary>One question for all quests has the same answer as one for every item.</summary>
+        [Test]
+        public void AllMissingQuestGoodsAreTheOnesThatAreMissingOneByOne()
+        {
+            int most = 0;
+            foreach (int done in new[] { 0, 5, 20, 45, 80, 120 })
+                foreach (int have in new[] { 0, 1, 12 })
+                {
+                    var session = New("cooking", 90);
+                    foreach (var skill in database.Skills) session.Skills.SetXp(skill.Id, XpTable.XpForLevel(90));
+                    session.Quests.Restore(session.Quests.Definitions.Take(done).Select(q => new QuestProgressEntry { id = q.Id, accepted = true, claimed = true, progress = q.Goal }), 0);
+                    session.Quests.TakeNext();
+                    var items = session.Quests.Definitions.SelectMany(q => q.Parts).Select(p => p.TargetId).Where(id => id != null).Distinct().ToList();
+                    foreach (string id in items) if (have > 0 && database.FindItem(id) != null) session.Inventory.Set(id, have);
+                    var missing = session.Quests.MissingItems();
+                    CollectionAssert.AreEquivalent(items.Where(id => session.Quests.MissingOf(id) > 0), missing, $"{done} quests done, {have} of everything in the bank");
+                    most = Math.Max(most, missing.Count);
+                }
+            Assert.Greater(most, 0, "at least one of them asks for goods");
+        }
+
         [Test]
         public void OnlyCardsFarBelowAreLowAndTheBestAlwaysStays()
         {
