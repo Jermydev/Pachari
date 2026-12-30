@@ -71,7 +71,7 @@ item_duskwyrm_staff staff 36 105 146 224 20 65.9
 item_moonfang_blade sword 26 65 200 220 24 43.0
 item_pine_spear spear 40 107 147 231 23 52.9
 item_stone_sword sword 23 62 198 225 22 50.7
-item_stone_mace sword 19 66 194 224 36 75.2
+item_stone_mace sword 19 68 195 216 36 77.7
 item_birch_spear spear 40 106 148 231 23 57.4
 item_goblin_toasting_fork spear 40 104 152 229 26 65.4
 item_copper_greatsword greatsword 34 66 191 231 21 53.0
@@ -103,7 +103,7 @@ item_ash_spear spear 40 106 148 231 23 54.0
 item_obsidian_greatsword greatsword 34 66 190 230 21 54.5
 item_tidemother_maul maul 34 64 189 187 40 76.1
 item_obsidian_sword sword 26 58 202 223 22 44.4
-item_obsidian_mace sword 19 67 193 230 31 79.8
+item_obsidian_mace sword 19 70 194 206 29 77.1
 item_tidemother_sabre sword 26 58 196 243 14 47.6
 item_bloodstone_greatsword greatsword 34 66 190 230 21 54.4
 item_antler_greatsword greatsword 34 46 205 251 5 45.4
