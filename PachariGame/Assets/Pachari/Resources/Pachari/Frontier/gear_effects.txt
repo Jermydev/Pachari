@@ -113,7 +113,7 @@ coral_bow rare glint glows 1 .93 .85 .12 colour 1 .7 .65 bright 1 .97 .93 glints
 elite_cinderknife rare glint wide 34 line 107 153 173 87 250 10 glows 1 .6 .08 .32 colour 1 .36 .05 bright 1 .84 .36 glints 100 158 strong .28 small 1.3
 mirejaw_cleaver rare metal glows 1 .8 .5 .4 wide 50 line 109 120 160 77 229 37 bright .9 1 .65 strong .8
 mirejaw_bow rare metal glows 1 .75 .4 .5 runs 36 225 244 35 colour .6 .7 .3 bright .9 1 .65 strong 1
-mirejaw_staff rare glint wide 22 line 184 53 186 53 glows 1 .8 .5 .45 colour .3 .7 .05 bright .8 1 .4 glints 184 53 strong 1.2 small 1.3
+mirejaw_staff rare glint wide 22 line 184 53 186 53 glows 1 .8 .5 .45 colour .3 .7 .05 bright .8 1 .4 glints 184 53 strong .55 small 2.4
 mirejaw_shield rare glint glows .8 .9 .2 .3 colour .4 .6 .05 bright .8 1 .35 small 1.5
 kilnblade rare glint wide 9 line 109 145 217 37 glows 1 .75 .25 .45 colour 1 .36 .05 bright 1 .84 .36 glints 232 22 small 1.8
 pyre_staff rare glint wide 14 line 186 44 188 14 line 194 56 213 11 line 200 62 238 16 line 207 64 243 40 line 208 69 243 63 glows 1 .5 .08 .4 colour 1 .36 .05 bright 1 .84 .36 glints 213 11 239 15 strong .75 small 1.7
