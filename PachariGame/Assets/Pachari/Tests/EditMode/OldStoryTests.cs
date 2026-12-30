@@ -99,7 +99,7 @@ namespace Pachari.Tests
         /// </summary>
         [Test]
         public void ANewPlanOrANewFieldOrASwitchComesWithANewVersion() =>
-            Assert.AreEqual((36, 11, 197, animals: true, mauls: true, workGear: true, dodge: true, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
+            Assert.AreEqual((36, 11, 200, animals: true, mauls: true, workGear: true, dodge: true, 34), (SaveData.CurrentVersion, QuestJournal.StoryPlan, typeof(SaveData).GetFields().Count(f => !f.IsStatic),
                 NewAnimals.InThisVersion, NewMauls.InThisVersion, NewWorkGear.InThisVersion, EnemiesDodge.InThisVersion, NewAnimals.FirstSaveVersion));
 
         /// <summary>Version 27 knew no skill that the player shows, and act 1 ended with Ghelbak.</summary>

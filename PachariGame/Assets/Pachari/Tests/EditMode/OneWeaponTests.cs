@@ -457,11 +457,19 @@ namespace Pachari.Tests
         public void TheBetterGearOfTheBankGoesTheSameWay()
         {
             var session = New();
-            var other = Other(session, "ranged");
+            foreach (var worse in database.GearFor("ranged", EquipmentSlot.Tool).Where(i => i.CombatPower > 0).OrderBy(GearPath.Worth).Take(1))
+            {
+                session.Inventory.Set(worse.Id, 1);
+                Assert.IsTrue(session.Combat.TryEquipItem("ranged", EquipmentSlot.Tool, worse), session.Combat.LastMessage);
+            }
             string held = Held(session, "ranged");
             Start(session, "ranged");
+            GearPiece Weapon() => GearPath.For(session, database, "ranged")[0];
+            Assert.AreEqual((held, GearStep.Wear), (Weapon().Worn.Id, Weapon().Step));
+            var other = Weapon().Next;
             Assert.AreEqual(1, BetterGear.Wear(session, new[] { new GearSwap { Skill = database.Get("ranged"), Slot = EquipmentSlot.Tool, New = other } }));
             Assert.AreEqual((held, other), (Held(session, "ranged"), session.Combat.NextWeapon("ranged")));
+            Assert.AreEqual((other, false), (Weapon().Worn, Weapon().Step == GearStep.Wear), "nobody asks for it again");
         }
     }
 }
