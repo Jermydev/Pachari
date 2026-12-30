@@ -314,7 +314,7 @@ namespace Pachari.Tests
         [Test]
         public void PotionsThatMayNotBeDrunkDoNotCount()
         {
-            var session = Fighter(59, 0, Greater, (Greater, 30), (Large, 5000));
+            var session = Fighter(59, 0, Greater, (Greater, 10), (Large, 5000));
             int with = session.Combat.BestHeldFight("melee").enemy.Level;
             session.Combat.UseOtherPotions(false);
             Assert.Less(session.Combat.BestHeldFight("melee").enemy?.Level ?? 0, with);

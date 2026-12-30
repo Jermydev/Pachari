@@ -49,11 +49,10 @@ namespace Pachari.Game
         /// <summary>Of a hundred heavy blows withstood in this style, so many are answered with a hit.</summary>
         internal int StruckBackPercent(string style) => StanceOf(style) == Stance.Attack ? 0 : GuardRules.StruckBackPercent(skills.GetLevel("defence"));
 
-        private int XpOfABlow(CombatEnemyDefinition enemy, string style) =>
-            Math.Max(1, UnityEngine.Mathf.RoundToInt(enemy.AttackDamage / 3 * (float)(FightPay.XpShare(enemy.Level) * XpLeft(enemy, style))));
+        private static int XpOfABlow(CombatEnemyDefinition enemy) => Math.Max(1, UnityEngine.Mathf.RoundToInt(enemy.AttackDamage / 3 * (float)FightPay.XpShare(enemy.Level)));
 
         /// <summary>The Defence XP for one heavy blow withstood, without bonuses.</summary>
-        private int XpForWithstanding(CombatEnemyDefinition enemy, string style) => StanceOf(style) == Stance.Attack ? 0 : XpOfABlow(enemy, style) * GuardRules.WithstoodBlows;
+        private int XpForWithstanding(CombatEnemyDefinition enemy, string style) => StanceOf(style) == Stance.Attack ? 0 : XpOfABlow(enemy) * GuardRules.WithstoodBlows;
 
         internal void TrainWithstood(CombatEnemyDefinition enemy, string style)
         {

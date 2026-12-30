@@ -83,7 +83,6 @@ namespace Pachari.UI
         private SecondForm shownDetailsForm;
         private Label enemyAttackStat, hitChanceStat;
         private EnemyPanel stagePanel;
-        private int shownXp;
         private bool shownOnPhone;
         private BarrierBar healthBar;
         public event System.Action<ItemDefinition> ItemClicked;
@@ -560,7 +559,7 @@ namespace Pachari.UI
             {
                 if (enemyAttackStat != null) enemyAttackStat.text = AttackStatText(enemy);
                 if (hitChanceStat != null) hitChanceStat.text = HitChanceText(enemy);
-                if (combat.XpOf(enemy, combat.ActiveSkillId) == shownXp) return; // else a level was won, and it pays less now
+                return;
             }
             if (!phone && enemy != shownDetailsEnemy) chart?.Turn(EnemyShownName, enemy?.Spot.Element);
             shownOnPhone = phone;
@@ -591,12 +590,8 @@ namespace Pachari.UI
                 row.tooltip = $"{move.Name}: {move.Text}";
                 if (Signs.Of(move) is { } sign) row.Insert(1, Signs.Picture(sign, "combat-stat-row__sign"));
             }
-            shownXp = combat.XpOf(enemy, combat.ActiveSkillId);
-            bool paysLess = combat.XpLeft(enemy, combat.ActiveSkillId) < 1;
-            var xp = AddEnemyStat("XP a win", $"{shownXp:N0}{(paysLess ? " (low level)" : "")}", "xp").parent;
+            var xp = AddEnemyStat("XP a win", enemy.ExperienceReward.ToString("N0"), "xp").parent;
             if (!phone) enemyDropRows.Add(xp); // on one line with what it leaves behind
-            xp.tooltip = paysLess
-                ? "This enemy is far below your level, so it gives less XP. Its gold and its loot stay the same." : "";
             if (enemy.Drops != null)
                 foreach (var drop in enemy.Drops)
                     if (drop?.Item != null) enemyDropRows.Add(CreateDropChip(drop));

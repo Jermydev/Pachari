@@ -8,7 +8,8 @@ using UnityEditor;
 
 namespace Pachari.Tests
 {
-    /// <summary>The best XP comes from enemies around the own level. An old enemy is there for its loot: quick, safe, with all of its gold, but with little XP.</summary>
+    /// <summary>The best XP comes from enemies around the own level. An enemy pays the same XP to everybody, so an old one is there for its loot: quick and
+    /// safe, but its XP was made for its own level.</summary>
     public sealed class BestEnemyTests
     {
         private static readonly string[] Styles = { "melee", "ranged", "magic" };
@@ -31,60 +32,44 @@ namespace Pachari.Tests
         }
 
         [Test] public void TheBestXpIsNearTheOwnLevel() => Cases.Run(this);
-        private void TheBestXpIsNearTheOwnLevel([ValueSource(nameof(Styles))] string style, [Values("made", "chest")] string weapon)
+        private void TheBestXpIsNearTheOwnLevel([ValueSource(nameof(Styles))] string style, [Values("made", "chest", "raid")] string weapon)
         {
             for (int level = 10; level <= 99; level += 4)
             {
                 var session = FightClimb.Fighter(database, level, level * 9 / 10);
-                if (weapon == "chest")
+                if (weapon != "made")
                 {
-                    var won = database.Dungeons.SelectMany(d => d.ChestDrops).Select(d => d.Item).Where(i => i != null && i.EquipmentSkillId == style && i.EquipmentSlot == EquipmentSlot.Tool && i.RequiredSkillLevel <= level)
+                    var won = (weapon == "raid" ? RaidCatalog.Bosses.SelectMany(b => b.GearIds).Select(database.FindItem) : database.Dungeons.SelectMany(d => d.ChestDrops).Select(d => d.Item)).Where(i => i != null && i.EquipmentSkillId == style && i.EquipmentSlot == EquipmentSlot.Tool && i.RequiredSkillLevel <= level)
                         .OrderByDescending(GearPath.Worth).FirstOrDefault();
                     if (won != null && GearPath.Worth(won) > GearPath.Worth(database.FindItem(session.Equipment.GetItemId(style, EquipmentSlot.Tool)))) { session.Equipment.Unequip(style, EquipmentSlot.Tool, session.Inventory); session.Equipment.Restore(style, EquipmentSlot.Tool, won.Id, database, 99); }
                 }
                 var hours = Hours(session, style);
                 double best = hours.Max(h => h.xp);
                 double Below(int levels) => hours.Where(h => level - h.level >= levels).Select(h => h.xp).DefaultIfEmpty(0).Max() / best;
-                Assert.LessOrEqual(level - hours.First(h => h.xp == best).level, 7, $"{style} {level}: the best is near");
-                Assert.Less(Below(10), .8, $"{style} {level}: ten levels below");
-                Assert.Less(Below(20), .2, $"{style} {level}: twenty levels below");
+                Assert.LessOrEqual(level - hours.First(h => h.xp == best).level, weapon == "raid" || level < 20 ? 10 : 8, $"{style} {level}: the best is near");
+                Assert.Less(Below(20), .97, $"{style} {level}: twenty levels below");
+                Assert.Less(Below(30), .85, $"{style} {level}: thirty levels below");
             }
         }
 
+        /// <summary>An enemy pays the same XP whatever the level of the fighter is.</summary>
         [Test]
-        public void OnlyTheXpFallsWithTheLevel()
+        public void AnEnemyPaysTheSameXpAtEveryLevel()
         {
-            Assert.AreEqual(1, FightPay.XpLeft(50, 60));
-            Assert.AreEqual(1, FightPay.XpLeft(50, 45), "five levels below: all of it");
-            Assert.AreEqual(.65, FightPay.XpLeft(50, 40), 1e-9);
-            Assert.AreEqual(.1, FightPay.XpLeft(50, 30), 1e-9);
-            Assert.AreEqual(FightPay.LeastXp, FightPay.XpLeft(99, 1), 1e-9, "never nothing");
             var (area, enemy) = database.CombatAreas.SelectMany(a => a.Enemies.Select(e => (a, e))).First(x => x.e.Id == "echo_bat");
-            (double xp, double defence, double gold) Win(int level)
-            {
-                var session = FightClimb.Fighter(database, level, level).WithoutPetLuck();
-                Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, "melee"), session.Combat.LastMessage);
-                bool won = false;
-                session.Combat.EnemyDefeated += _ => won = true;
-                (long xp, long defence, long gold) before = (session.Skills.GetXp("melee"), session.Skills.GetXp("defence"), session.Gold);
-                for (int i = 0; i < 20000 && !won; i++) session.Combat.Tick(.1f);
-                Assert.IsTrue(won);
-                return (session.Skills.GetXp("melee") - before.xp, session.Skills.GetXp("defence") - before.defence, session.Gold - before.gold);
-            }
-            var near = Win(24);
-            var far = Win(60);
-            Assert.AreEqual(near.xp * .1, far.xp, near.xp * .03 + 1);
-            Assert.Less(far.defence, near.defence * .3);
-            Assert.GreaterOrEqual(far.gold, near.gold, "the gold stays");
-        }
-
-        [Test]
-        public void ADungeonCountsAsAWholeAndRaidsPayAll()
-        {
-            var session = FightClimb.Fighter(database, 90, 90);
-            var dungeon = database.Dungeons.First(d => d.Id == "void_citadel"); // for level 75, with enemies from 68 to 85
-            foreach (var wave in dungeon.Waves) Assert.AreEqual(FightPay.XpLeft(90, 75), session.Combat.XpLeft(wave.Enemy, "melee"), 1e-9, wave.Enemy.Id);
-            foreach (var boss in RaidCatalog.Bosses) Assert.AreEqual(1, session.Combat.XpLeft(boss.Foe(0, 90), "melee"), boss.Id);
+            foreach (string style in Styles)
+                foreach (int level in new[] { 24, 60, 90 })
+                {
+                    var session = FightClimb.Fighter(database, level, level).WithoutPetLuck();
+                    Assert.IsTrue(session.Combat.StartAreaCombat(area, enemy, style), session.Combat.LastMessage);
+                    bool won = false;
+                    session.Combat.EnemyDefeated += _ => won = true;
+                    long before = session.Skills.GetXp(style);
+                    for (int i = 0; i < 20000 && !won; i++) session.Combat.Tick(.1f);
+                    Assert.IsTrue(won);
+                    int plain = enemy.ExperienceReward * GuardRules.StyleXpPercent(session.Combat.StanceOf(style)) / 100;
+                    Assert.AreEqual(plain * (1 + session.ExtraXpBonusPercent(style) / 100.0), session.Skills.GetXp(style) - before, .51, $"{style} {level}");
+                }
         }
     }
 }

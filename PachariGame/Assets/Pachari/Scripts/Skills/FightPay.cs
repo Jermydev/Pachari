@@ -38,17 +38,6 @@ namespace Pachari.Skills
         /// <summary>The same for its gold.</summary>
         public static double GoldShare(int enemyLevel) => At(Gold, enemyLevel) * At(QuickerWins, enemyLevel);
 
-        /// <summary>So many levels below the fighter, an enemy still pays all of its XP.</summary>
-        public const int FullXpLevels = 5;
-        /// <summary>However weak it is, it pays this part of it.</summary>
-        public const double LeastXp = .1;
-
-        /// <summary>
-        /// The part of its XP that an enemy pays a fighter of this level: all of it down to five levels below, then 7% less with every
-        /// level, and a tenth from 18 levels below on. So the best place to learn is always near the own level (BestEnemyTests). Its gold and its loot stay as they are.
-        /// </summary>
-        public static double XpLeft(int fighterLevel, int enemyLevel) => Math.Clamp(1 - (fighterLevel - enemyLevel - FullXpLevels) * .07, LeastXp, 1);
-
         // Between two steps the share changes evenly, by the same part with every level.
         private static double At((int level, double share)[] steps, int level)
         {

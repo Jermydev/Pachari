@@ -1340,7 +1340,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 4
       attackInterval: 2.78
-      experienceReward: 49
+      experienceReward: 47
       boss: 0
       icon: {fileID: 2800000, guid: 8f450e7a52dd4af5a3c2acae8fce4796, type: 3}
       drops:
@@ -1441,7 +1441,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 0
       attackInterval: 2.8
-      experienceReward: 66
+      experienceReward: 58
       boss: 0
       icon: {fileID: 2800000, guid: b3b027c58d934f668a3e63fa47794828, type: 3}
       drops:
@@ -1515,7 +1515,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 2.96
-      experienceReward: 56
+      experienceReward: 54
       boss: 0
       icon: {fileID: 2800000, guid: e4f4e2082c3f451da19f82d0b387bf7e, type: 3}
       drops:
@@ -1546,7 +1546,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 0
       attackInterval: 2.6
-      experienceReward: 70
+      experienceReward: 55
       boss: 0
       icon: {fileID: 2800000, guid: 5d3b0ee9888643858abd0ac8f749b012, type: 3}
       drops:
@@ -1573,7 +1573,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 0
       attackInterval: 3.1
-      experienceReward: 63
+      experienceReward: 55
       boss: 0
       icon: {fileID: 2800000, guid: d689a8bd9b3d407ebbfc12704e3dacc7, type: 3}
       drops:
@@ -1596,7 +1596,7 @@ MonoBehaviour:
       weakness: 2
       resistance: 0
       attackInterval: 2.96
-      experienceReward: 86
+      experienceReward: 73
       boss: 0
       icon: {fileID: 2800000, guid: bf626e5f48c0437493c40fa19ab0aee8, type: 3}
       drops:
@@ -1624,7 +1624,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 2
       attackInterval: 2.35
-      experienceReward: 58
+      experienceReward: 52
       boss: 0
       icon: {fileID: 2800000, guid: e306879e70674433addbce3069dbd4bd, type: 3}
       drops:
@@ -1670,7 +1670,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 2.96
-      experienceReward: 122
+      experienceReward: 100
       boss: 0
       icon: {fileID: 2800000, guid: c7c18a7da3fe46e99446d6057677d944, type: 3}
       drops:
@@ -1693,7 +1693,7 @@ MonoBehaviour:
       weakness: 3
       resistance: 4
       attackInterval: 3.2
-      experienceReward: 122
+      experienceReward: 104
       boss: 0
       icon: {fileID: 2800000, guid: 12a59589f23945319e0ab20a1263286e, type: 3}
       drops:
@@ -1720,7 +1720,7 @@ MonoBehaviour:
       weakness: 2
       resistance: 4
       attackInterval: 3.1399999
-      experienceReward: 175
+      experienceReward: 165
       boss: 0
       icon: {fileID: 2800000, guid: d7e477f8ab794f9ca8f8bf3835a45a43, type: 3}
       drops:
@@ -1752,7 +1752,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 2.78
-      experienceReward: 198
+      experienceReward: 150
       boss: 0
       icon: {fileID: 2800000, guid: b4058db3b0294b26b5779d693d2d7e8f, type: 3}
       drops:
@@ -1798,7 +1798,7 @@ MonoBehaviour:
       weakness: 2
       resistance: 0
       attackInterval: 2.78
-      experienceReward: 249
+      experienceReward: 238
       boss: 0
       icon: {fileID: 2800000, guid: 1ce69bbd7c044835b41e4c28b8ab753b, type: 3}
       drops:
@@ -1825,7 +1825,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 2
       attackInterval: 3.7
-      experienceReward: 253
+      experienceReward: 247
       boss: 0
       icon: {fileID: 2800000, guid: 085b4db959624c94821c7be5dc5f388e, type: 3}
       drops:
@@ -1852,7 +1852,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 4
       attackInterval: 2.78
-      experienceReward: 305
+      experienceReward: 271
       boss: 0
       icon: {fileID: 2800000, guid: cfaaf5506a3e4999bde2af2682a0b52b, type: 3}
       drops:
@@ -1880,7 +1880,7 @@ MonoBehaviour:
       weakness: 2
       resistance: 0
       attackInterval: 2.96
-      experienceReward: 320
+      experienceReward: 300
       boss: 0
       icon: {fileID: 2800000, guid: f4459a46706d4ee9879652a084539707, type: 3}
       drops:
@@ -1903,7 +1903,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 3
       attackInterval: 3.4
-      experienceReward: 335
+      experienceReward: 324
       boss: 0
       icon: {fileID: 2800000, guid: 3b52b06dce194540963968399926f77e, type: 3}
       drops:
@@ -1926,7 +1926,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 3
       attackInterval: 2.96
-      experienceReward: 382
+      experienceReward: 337
       boss: 0
       icon: {fileID: 2800000, guid: 735487dc31744826966f68a7cfc59e2f, type: 3}
       drops:
@@ -1980,7 +1980,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 3.1399999
-      experienceReward: 468
+      experienceReward: 426
       boss: 0
       icon: {fileID: 2800000, guid: 69712eae6d3d46a9ba5b903ffaf8a824, type: 3}
       drops:
@@ -2016,7 +2016,7 @@ MonoBehaviour:
       weakness: 2
       resistance: 0
       attackInterval: 2.6
-      experienceReward: 486
+      experienceReward: 494
       boss: 0
       icon: {fileID: 2800000, guid: a3bd0ea28b52455180e29857d20c8539, type: 3}
       drops:
@@ -2066,7 +2066,7 @@ MonoBehaviour:
       weakness: 1
       resistance: 2
       attackInterval: 2.6
-      experienceReward: 562
+      experienceReward: 566
       boss: 0
       icon: {fileID: 2800000, guid: 7621b25a92324014a8676f30ef32e405, type: 3}
       drops:
@@ -2089,7 +2089,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 3.1
-      experienceReward: 540
+      experienceReward: 533
       boss: 0
       icon: {fileID: 2800000, guid: ad06aaf80baf42f79fe40aaa99d345dd, type: 3}
       drops:
@@ -2112,7 +2112,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 2.78
-      experienceReward: 665
+      experienceReward: 742
       boss: 0
       icon: {fileID: 2800000, guid: c3f6969e33ca4a238828270c75ec693d, type: 3}
       drops:
@@ -2194,7 +2194,7 @@ MonoBehaviour:
       weakness: 0
       resistance: 1
       attackInterval: 3.1399999
-      experienceReward: 799
+      experienceReward: 879
       boss: 0
       icon: {fileID: 2800000, guid: 7bd7ef3ed3554484a4ee2722d370adc1, type: 3}
       drops:

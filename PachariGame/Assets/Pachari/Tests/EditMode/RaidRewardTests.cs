@@ -52,7 +52,7 @@ namespace Pachari.Tests
             var records = (Dictionary<string, long>)typeof(CombatManager).GetField("Records", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session.Combat);
             foreach (var enemy in db.CombatAreas.SelectMany(a => a.Enemies)) records[enemy.Id] = 99;
             foreach (var dungeon in db.Dungeons) records[dungeon.Id] = 99;
-            // Below the summit, and with what the enemies there pay at their own level.
+            // Below the summit.
             double xp = 0, gold = 0;
             foreach (string style in RaidFighter.Styles)
             {
@@ -63,7 +63,7 @@ namespace Pachari.Tests
                         session.Combat.Stop();
                         if (style == "magic") session.Combat.TakeType(enemy.Spot.Right.FirstOrDefault(DamageTypes.IsElement)); // a mage brings what beats the enemy
                         if (!session.Combat.StartAreaCombat(area, enemy, style)) continue;
-                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0) / session.Combat.XpLeft(enemy, style));
+                        bestXp = Math.Max(bestXp, session.Combat.EstimatedXpPerHour(style) / (1 + session.ExtraXpBonusPercent(style) / 100.0));
                         bestGold = Math.Max(bestGold, session.Combat.EstimatedKillsPerHour * CombatManager.GoldFor(enemy));
                     }
                 xp += bestXp / 3;
