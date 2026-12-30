@@ -123,7 +123,7 @@ namespace Pachari.UI
         }
 
         private string LastKindKey(TabGroup group) => $"{selected.Id}/{group.Name}";
-        private static string KindName(string category) => category == "Smelting" ? "Bars" : category;
+        private static string KindName(string category) => category switch { "Smelting" => "Bars", "Staves" => "Staffs", _ => category };
 
         private static Button StationTab(string name, Texture2D art, string extraClass = null)
         {
