@@ -87,6 +87,7 @@ namespace Pachari.UI
             }
             if (cauldronPanel == null || cauldronPanel.parent == null) MakeCauldronPanel();
             SetDisplay(cauldronPanel, true);
+            if (!HasBench) PlaceCauldrons(false);
             RefreshCauldrons();
         }
 
@@ -177,8 +178,10 @@ namespace Pachari.UI
             var cauldrons = currentSession.Cauldrons;
             bool tended = currentSession.TendsCauldrons;
             double each = cauldrons.SecondsPerPotionNow(tended);
-            cauldronFacts.text = $"Each holds {cauldrons.Size:N0} potions and makes one every {each:0} seconds, whatever you do meanwhile. "
+            string facts = $"Each holds {cauldrons.Size:N0} potions and makes one every {each:0} seconds, whatever you do meanwhile. "
                 + (tended ? "You brew by hand, so they are twice as fast now." : "Brew by hand as well, and they are twice as fast.");
+            cauldronFacts.text = BenchInUse ? $"One potion every {each:0} seconds" : facts;
+            cauldronFacts.tooltip = BenchInUse ? facts : "";
             string brews = string.Join("\n", new[] { currentSession.BrewSummary(true), currentSession.BrewSummary(false) }.Where(b => b.Length > 0));
             cauldronBrews.text = brews;
             SetDisplay(cauldronBrews, brews.Length > 0);
@@ -211,6 +214,7 @@ namespace Pachari.UI
             void Buttons(string first, Action onFirst, bool canFirst, string second, Action onSecond)
             {
                 card.First.text = first;
+                card.First.EnableInClassList("word-button", BenchInUse && !mine);
                 card.OnFirst = onFirst;
                 card.First.SetEnabled(canFirst);
                 card.Second.text = second ?? "";
@@ -222,7 +226,7 @@ namespace Pachari.UI
             {
                 var step = ToolUpgrades.Find(database, $"up.alchemy.cauldron.{index}");
                 card.Name.text = CauldronNames[index];
-                card.Text.text = step == null ? "" : $"Alchemy {step.RequiredLevel} · {step.GoldCost:N0} gold";
+                card.Text.text = step == null ? "" : BenchInUse ? $"Level {step.RequiredLevel}, {step.GoldCost:N0} gold" : $"Alchemy {step.RequiredLevel} · {step.GoldCost:N0} gold";
                 Buttons("In the shop", () => OpenCauldronShop(step?.Id), true, null, null);
                 return;
             }
@@ -247,10 +251,10 @@ namespace Pachari.UI
                     int potions = most > 0 && fillAmount > 0 ? Math.Min(fillAmount, most) : most;
                     if (recipe != null) potions -= potions % Math.Max(1, recipe.Quantity);
                     card.Name.text = "Empty";
-                    card.Text.text = recipe == null || !Cauldrons.CanBrew(recipe) || !recipe.IsUnlocked(playerSkills) ? "Pick a recipe below" : recipe.Item.DisplayName;
+                    card.Text.text = recipe == null || !Cauldrons.CanBrew(recipe) || !recipe.IsUnlocked(playerSkills) ? BenchInUse ? "Pick a recipe" : "Pick a recipe below" : recipe.Item.DisplayName;
                     string last = cauldron.LastRecipe != null && cauldron.LastRecipe != recipe && cauldrons.MostPotions(cauldron.LastRecipe) > 0 ? $"Again: {cauldron.LastRecipe.Item.DisplayName}" : null;
                     Buttons(potions > 0 ? $"Fill with {potions:N0}" : "Goods missing", () => FillCauldron(index, potions), potions > 0, last, () => FillAgain(index));
-                    card.First.tooltip = potions > 0 ? "" : "Pick a recipe below. It says what is missing and where to get it.";
+                    card.First.tooltip = potions > 0 ? "" : (BenchInUse ? "Pick a recipe" : "Pick a recipe below") + ". It says what is missing and where to get it.";
                     return;
             }
         }

@@ -47,6 +47,9 @@ namespace Pachari.UI
                 townFaces.userData = shape;
                 townFaces.Clear();
                 foreach (var person in people) townFaces.Add(TownFace(person, person == shown, people.Count > 1));
+                townPortrait.Clear();
+                if (shown != null && PersonPortrait(new PersonPage { Name = shown.Name, Portrait = shown.Portrait }) is { } portrait)
+                    townPortrait.Add(ContractImage(portrait, "town-rebuild__portrait"));
             }
             var cards = shown?.Quests ?? new List<QuestDefinition>();
             isTownWide = cards.Count > 0 || people.Count > 1; // two people side by side need the room, too
@@ -77,6 +80,22 @@ namespace Pachari.UI
         }
 
         // One person has the whole width: the picture with the name and the line beside it. Several stand side by side, and a click turns to one of them.
+        private VisualElement townPortrait;
+        private const float PortraitLeast = 170f, PortraitMost = 430f;
+
+        /// <summary>On a computer the one whose house it is stands large behind the board, if there is room for them above it. Else their small picture stands on it.</summary>
+        private void FitTownPortrait()
+        {
+            if (townPortrait == null || rebuildPanel?.parent == null) return;
+            float room = rebuildPanel.parent.layout.height - rebuildPanel.layout.height - 24f;
+            bool fits = !phoneLayout && townPortrait.childCount > 0 && IsVisiting && room >= PortraitLeast;
+            SetDisplay(townPortrait, fits);
+            rebuildPanel.EnableInClassList("town-rebuild--portrait", fits);
+            if (!fits) return;
+            float side = Mathf.Min(room, PortraitMost);
+            townPortrait.style.width = townPortrait.style.height = side;
+        }
+
         private VisualElement TownFace(TownPerson person, bool shown, bool several)
         {
             var row = several ? new Button(() => { townPerson = person.Name; RefreshTownRebuild(); }) : new VisualElement();

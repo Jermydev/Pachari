@@ -119,7 +119,7 @@ namespace Pachari.UI
         }
 
         /// <summary>The figure of a class as it stands in a fight.</summary>
-        private static Texture2D ClassPicture(string style) => Resources.Load<Texture2D>($"Pachari/Frontier/{style}_1");
+        internal static Texture2D ClassPicture(string style) => Resources.Load<Texture2D>($"Pachari/Frontier/{style}_1");
 
         // The button is pressed, not the things on it.
         private static T Still<T>(T element) where T : VisualElement { element.pickingMode = PickingMode.Ignore; return element; }

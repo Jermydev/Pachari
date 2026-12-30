@@ -68,6 +68,7 @@ namespace Pachari.UI
             shownProgress = -1f; // the new cards' bars are drawn on the next frame
             actionList.EnableInClassList(SquaresClass, HasSquares);
             actionList.EnableInClassList("actions--places", HasGatherCard);
+            if (HasGatherCard) actionList.RemoveFromClassList("actions--shelves"); // left by a workshop
             actionList.EnableInClassList("actions--tabbed", GatherAreas.Of(selected.Id).Count > 0);
             bool craftingSkill = IsCraftingSkill(selected);
             actionsBrowser?.EnableInClassList("actions-browser--crafting", craftingSkill);

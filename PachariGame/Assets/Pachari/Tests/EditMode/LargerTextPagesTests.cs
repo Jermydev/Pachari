@@ -108,7 +108,7 @@ namespace Pachari.Tests
             return common.hierarchy.IndexOf(Branch(one)) > common.hierarchy.IndexOf(Branch(other)) ? one : other;
         }
 
-        private static readonly string[] OpenedOver = { "sound-panel", "completion-panel", "notifications-panel", "goal-panel", "header-more-menu", "debug-skills-panel", "equipment-tooltip", "skill-hover-tooltip", "item-toast", "content-toast", "status-notice", "merchant-toast", "hover-box", "town-rebuild", "archives" };
+        private static readonly string[] OpenedOver = { "sound-panel", "completion-panel", "notifications-panel", "goal-panel", "header-more-menu", "debug-skills-panel", "equipment-tooltip", "skill-hover-tooltip", "item-toast", "content-toast", "status-notice", "merchant-toast", "hover-box", "town-rebuild", "archives", "fishing-menu" };
         /// <summary>What is left of a place in the lists around it.</summary>
         private static Rect InItsLists(VisualElement e, Rect place)
         {

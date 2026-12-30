@@ -211,16 +211,22 @@ namespace Pachari.Tests
             foreach (string skill in new[] { "mining", "farming" }) session.Companions.Add(CompanionCatalog.ForSkill(skill));
             var tab = Enum.Parse(typeof(MainScreenController).GetNestedType("BoardTab", Hidden), "Companions");
             Call("OpenBoardTab", tab);
+            // All of them stand on shelves; the one that is chosen there stands large beside them, with its button.
             string Shown() => string.Join(", ", root.Query<Button>(className: "pet-card__camp").ToList().Select(b => $"{b.name} {b.text}"));
-            Assert.AreEqual("camp-choice-mining Show at the camp, camp-choice-farming At your camp", Shown(), "only on those that were found");
+            Assert.AreEqual(CompanionCatalog.All.Count, root.Query<Button>(className: "pets__one").ToList().Count);
+            Assert.AreEqual("camp-choice-farming At your camp", Shown(), "it opens at the one that sits at the fire");
+            Press("pet-cooking");
+            Assert.AreEqual("", Shown(), "only for those that were found");
+            Press("pet-mining");
+            Assert.AreEqual("camp-choice-mining Show at the camp", Shown());
             string AtFire() { Call("RefreshCamp"); return string.Join(", ", root.Q("camp-stage").Query<VisualElement>().Where(e => (e.name ?? "").StartsWith("camp-pet.")).ToList().Select(e => e.name)); }
             Assert.AreEqual("camp-pet.farming", AtFire());
 
             Press("camp-choice-mining");
-            Assert.AreEqual("camp-choice-mining At your camp, camp-choice-farming Show at the camp", Shown());
+            Assert.AreEqual("camp-choice-mining At your camp", Shown());
             Assert.AreEqual("camp-pet.mining", AtFire());
             Press("camp-choice-mining");
-            Assert.AreEqual("camp-choice-mining Show at the camp, camp-choice-farming Show at the camp", Shown());
+            Assert.AreEqual("camp-choice-mining Show at the camp", Shown());
             Assert.AreEqual("", AtFire());
 
             void Press(string name)

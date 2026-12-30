@@ -35,19 +35,20 @@ namespace Pachari.UI
 
         private void BuildDungeons()
         {
-            var columns = Add(dungeonPage, Box("raid__columns"));
-            var left = Add(columns, Box("raid__column raid__column--dungeons"));
+            var columns = dungeonColumns = Add(dungeonPage, Box("raid__columns raid__columns--waves"));
+            SoftShade.Behind(columns);
+            var left = dungeonColumn = Box("raid__column raid__column--dungeons");
             dungeonList.AddToClassList("raid-dungeons");
             left.Add(dungeonList);
 
             var middle = Add(Add(columns, Box("raid__column raid__column--supplies")), Scroll());
-            foreach (var part in new VisualElement[] { dungeonName, dungeonText, waveList, dungeonRule }) middle.Add(part);
+            foreach (var part in new VisualElement[] { dungeonName, dungeonMeta, dungeonText, waveList, dungeonRule }) middle.Add(part);
             chestLine.Add(chestIcon);
             chestLine.Add(chestName);
             Hover(chestIcon, () => ViewedDungeon?.Dungeon.Chest?.Id);
 
             var right = Add(dungeonRewards = Add(columns, Box("raid__column raid__column--last raid__column--chest")), Scroll());
-            Add(right, Text("raid__caption")).text = "REWARDS";
+            Caption(right, "Rewards");
             right.Add(chestLine);
             right.Add(dungeonPay);
             dungeonReady = MakeButton("", () =>
@@ -97,7 +98,8 @@ namespace Pachari.UI
                 row.Mark.text = row.Dungeon == chosen && raids.InCamp ? "Chosen" : "";
                 row.Root.EnableInClassList("raid-card--won", session.Combat.DefeatedCount(row.Dungeon.Dungeon.Id) > 0);
             }
-            dungeonName.text = $"{dungeon.Name} · Level {dungeon.Level}";
+            dungeonName.text = onPhone ? $"{dungeon.Name} · Level {dungeon.Level}" : dungeon.Name;
+            dungeonMeta.text = $"Level {dungeon.Level}, {dungeon.Phases} waves";
             dungeonText.text = "Every extra player makes the enemies tougher, so it is as hard for two as for four. If you fall, you are out until the end, but you lose nothing. The others then do more damage to make up for you.";
             RefreshWaves(dungeon);
             dungeonRule.Show(BossRules.ToShow(dungeon.Dungeon, session.Combat), raids.Style, session.Combat, database, together: true);
@@ -129,9 +131,11 @@ namespace Pachari.UI
                 SetDisplay(waveRows[i].Root, i < dungeon.Phases);
                 if (i >= dungeon.Phases) continue;
                 var wave = dungeon.Wave(i);
-                waveRows[i].Icon.image = wave.Enemy.Icon;
-                waveRows[i].Name.text = $"Wave {i + 1}: {wave.Count} × {wave.Enemy.DisplayName}";
-                waveRows[i].Info.text = $"Level {wave.Enemy.Level}, {wave.Enemy.MaximumHealth:N0} health for each of you, {WeakText(dungeon, i)}";
+                waveRows[i].Icon.image = onPhone ? wave.Enemy.Icon : wave.Enemy.Picture;
+                waveRows[i].Root.EnableInClassList("raid-wave--boss", wave.Enemy.IsBoss);
+                string weak = WeakText(dungeon, i);
+                waveRows[i].Name.text = onPhone ? $"Wave {i + 1}: {wave.Count} × {wave.Enemy.DisplayName}" : wave.Count > 1 ? $"{wave.Count} × {wave.Enemy.DisplayName}" : wave.Enemy.DisplayName;
+                waveRows[i].Info.text = $"Level {wave.Enemy.Level}{(onPhone ? ", " : "\n")}{wave.Enemy.MaximumHealth:N0} health for each of you" + (onPhone ? ", " + weak : "\n" + char.ToUpperInvariant(weak[0]) + weak.Substring(1));
             }
         }
 
@@ -199,7 +203,7 @@ namespace Pachari.UI
             if (markedBoss == dungeon.Id + fight.phase) return;
             // A line between the enemies of one wave.
             markedBoss = dungeon.Id + fight.phase;
-            fightPicture.parent.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(dungeon.Dungeon.Id));
+            ShowPlace(dungeon.Dungeon.Id);
             fightMarks.Clear();
             for (int i = 1; i < wave.Count; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / wave.Count);
         }

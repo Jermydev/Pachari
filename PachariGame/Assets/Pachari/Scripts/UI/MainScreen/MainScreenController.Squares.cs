@@ -45,6 +45,7 @@ namespace Pachari.UI
         private void LayOutSquares(VisualElement container, float width)
         {
             if (HasGatherCard) { LayOutRidges(container, width); return; }
+            if (HasBench) { LayOutShelves(container, width); return; }
             if (container.style.height != StyleKeyword.Null) container.style.height = StyleKeyword.Null; // a ridge says its own
             var (_, step) = SquareColumns(width);
             float height = Mathf.Ceil(RecipeHeight * (1f + LettersLarger * .4f));

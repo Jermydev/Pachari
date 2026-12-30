@@ -105,6 +105,7 @@ namespace Pachari.UI
                 farmingPlotList.Add(card.Root);
                 farmPlotCards[i] = card;
             }
+            MakeBeds();
             RefreshFarmingPlots();
         }
 
@@ -202,10 +203,12 @@ namespace Pachari.UI
             float scale = stage == 2 ? GrownScale : 1f;
             card.BaseScale = scale;
             card.ArtImage.tintColor = stage == 2 ? GrownTint : Color.white;
-            card.ArtImage.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
+            FillBed(card);
+            var moves = card.Row ?? card.ArtImage;
+            moves.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100));
             // A ripe crop keeps bobbing until it is harvested.
             card.Ripe = planted && ready;
-            if (!card.Animating) card.ArtImage.style.scale = new Scale(new Vector3(scale, scale, 1f));
+            if (!card.Animating) moves.style.scale = new Scale(new Vector3(scale, scale, 1f));
         }
 
         private void AnimateFarmingCrops()
@@ -217,7 +220,7 @@ namespace Pachari.UI
                 if (!card.Ripe && !card.Animating) continue;
                 card.Animating = card.Ripe;
                 float s = card.BaseScale * (card.Ripe ? 1f + Mathf.Abs(Mathf.Sin(now * 3.2f)) * 0.07f : 1f);
-                card.ArtImage.style.scale = new Scale(new Vector3(s, s, 1f));
+                (card.Row ?? card.ArtImage).style.scale = new Scale(new Vector3(card.Row != null ? 1f : s, s, 1f));
             }
         }
 
@@ -266,7 +269,18 @@ namespace Pachari.UI
             var crops = farming.Crops.Where(c => c != null && c.RequiredLevel <= level && c.SeedItem != null && c.ProduceItem != null).ToList();
             var cropOptions = crops.Select(c => $"{c.DisplayName} · {GrowthText(c)}").ToList();
             if (cropOptions.Count == 0) cropOptions.Add("No crops unlocked");
+            int next = phoneLayout || crops.Count == 0 ? -1 : SeedToPlant(crops);
+            if (!phoneLayout)
+                foreach (var (index, card) in farmPlotCards)
+                    if (index < unlockedPlots && string.IsNullOrEmpty(farming.GetPlot(index).cropId) && next >= 0)
+                    {
+                        if (!cropOptions.SequenceEqual(card.Crop.choices)) card.Crop.choices = new List<string>(cropOptions);
+                        card.Crops = crops;
+                        SetCropChoice(card, next);
+                        card.Chosen = chosenSeed != null;
+                    }
             RefreshFarmingTools();
+            if (!phoneLayout) RefreshSeeds(crops, next);
             foreach (var (index, card) in farmPlotCards)
             {
                 bool unlocked = index < unlockedPlots;
@@ -302,8 +316,8 @@ namespace Pachari.UI
                 // An empty plot is bare soil: no crop picture, so it never looks like Wheat is growing.
                 card.Root.EnableInClassList("farm-plot--empty", unlocked && !planted);
                 card.ArtName.text = planted ? crop?.DisplayName ?? "Growing" : "";
-                card.ArtName.style.display = planted ? DisplayStyle.Flex : DisplayStyle.None;
-                card.ArtPanel.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+                card.ArtName.style.display = planted && card.Row == null ? DisplayStyle.Flex : DisplayStyle.None;
+                card.ArtPanel.style.display = unlocked || card.Row != null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.ArtImage.image = unlocked && planted ? crop?.ProduceItem?.Icon : null;
                 card.ArtImage.userData = unlocked && planted ? crop?.ProduceItem : null;
                 card.ArtImage.style.display = card.ArtImage.image != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -321,11 +335,19 @@ namespace Pachari.UI
                 ShowGrowth(card, unlocked && planted, ready, progress);
                 card.ProgressFill.EnableInClassList("farm-plot__progress-fill--ripe", ready);
                 card.ProgressTrack.style.visibility = unlocked && planted ? Visibility.Visible : Visibility.Hidden; // only while something grows
-                card.Crop.style.display = unlocked && !planted ? DisplayStyle.Flex : DisplayStyle.None;
+                card.Crop.style.display = unlocked && !planted && card.Row == null ? DisplayStyle.Flex : DisplayStyle.None;
                 card.Plant.style.display = unlocked ? DisplayStyle.Flex : DisplayStyle.None;
+                if (card.Row != null && planted)
+                {
+                    // Under the bed stands what grows there and how long it still takes.
+                    card.GrowthCaption.text = crop?.DisplayName ?? "";
+                    card.GrowthTime.text = ready ? "ripe" : FormatDuration(timeLeft);
+                    card.GrowthCaption.parent.tooltip = !ready && growthRate > 1 ? $"A surge lets it grow {growthRate:0.0#} times as fast" : "";
+                }
                 if (!unlocked)
                 {
-                    card.Status.text = $"Opens at Farming level {farming.UnlockLevelFor(index)}";
+                    card.Status.text = card.Row != null ? $"Level {farming.UnlockLevelFor(index)}" : $"Opens at Farming level {farming.UnlockLevelFor(index)}";
+                    card.Status.tooltip = $"Opens at Farming level {farming.UnlockLevelFor(index)}";
                     card.Supplies.text = "";
                     card.Plant.text = "Locked";
                     card.Plant.SetEnabled(false);
@@ -349,6 +371,13 @@ namespace Pachari.UI
                     card.Plant.text = plan.IsGift ? "Plant · free" : seeds >= PassiveFarming.SeedsPerPlot ? "Plant" : $"Plant · {price:N0} gold";
                     card.Plant.tooltip = plan.IsGift ? "You have no seeds and no gold, so this wheat is free." : plan.Crop == null ? GoldShort(price) ?? "" : seeds >= PassiveFarming.SeedsPerPlot ? "" : "The missing seeds are bought in the shop.";
                     card.Plant.SetEnabled(plan.Crop != null);
+                }
+                if (card.Row == null || !unlocked) continue;
+                if (crop != null) card.Status.text = $"{crop.HarvestQuantity} {crop.ProduceItem.DisplayName}, {crop.Xp:N0} XP";
+                if (!planted)
+                {
+                    card.Plant.tooltip = card.Plant.tooltip.Length > 0 ? card.Plant.tooltip : card.Supplies.text;
+                    card.Supplies.text = "";
                 }
             }
         }

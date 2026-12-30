@@ -18,7 +18,7 @@ namespace Pachari.UI
     /// </summary>
     public sealed class TowerView
     {
-        private sealed class FloorRow { public VisualElement Root; public Image Icon; public Label Name, Info; }
+        private sealed class FloorRow { public VisualElement Root; public Image Icon; public Label Name, Info, Edge; }
 
         private const int FloorsShown = 6;
 
@@ -57,32 +57,36 @@ namespace Pachari.UI
         public TowerView(SkillDatabase database, Action back)
         {
             this.database = database;
+            Element.Add(ground);
             Element.name = "tower-view";
             Element.style.display = DisplayStyle.None;
-            var header = Add(Element, Box("raid__header"));
+            Element.Add(header);
             var title = Add(header, Box("raid__title"));
             Add(title, new Label("The Endless Tower")).AddToClassList("detail__name");
             title.Add(best);
-            Add(header, MakeButton("Back to combat", back, "tower-back"));
+            Add(header, MakeButton("Back to combat", back, "tower-back", "word-button"));
             foreach (var page in new[] { gatePage, climbPage, resultPage }) Element.Add(page);
 
             // At the gate.
             var columns = Add(gatePage, Box("raid__columns"));
+            SoftShade.Behind(columns);
             var left = Add(columns, Box("raid__column raid__column--boss"));
-            Add(left, Text("raid__caption")).text = "HOW IT WORKS";
-            Add(left, Text("raid__copy")).text = "One enemy on every floor, each stronger than the last. Every 10th is a boss.";
-            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor. In the rest before the next floor you can change your class, weapon, points or element.";
+            Caption(left, "How it works");
+            Add(left, Text("raid__copy")).text = "Each floor is stronger than the one below, and every 10th is a boss.";
+            Add(left, Text("raid__copy")).text = $"You get {TowerCatalog.RestHealing * 100:0}% of your health back after a floor, and before the next one you can change your class, weapon, points or element.";
             Add(left, Text("raid__copy")).text = "Every floor pays gold and XP at once, and falling costs nothing.";
             Add(left, Text("raid__copy")).text = "Your other work and your brews wait, and your own fight starts over. Closing the game ends the climb.";
-            Add(left, Text("raid__caption")).text = "REWARDS";
+            Caption(left, "Rewards");
             left.Add(rewards);
             var middle = Add(columns, Box("raid__column raid__column--supplies"));
-            Add(middle, Text("raid__caption")).text = "THIS WEEK'S FIRST FLOORS";
-            for (int i = 0; i < FloorsShown; i++) firstFloors.Add(MakeFloorRow(middle));
+            Caption(middle, "This week's first floors");
+            var floors = Add(middle, Box("tower-floors"));
+            for (int i = 0; i < FloorsShown; i++) firstFloors.Add(MakeFloorRow(floors));
             var right = Add(columns, Box("raid__column raid__column--last"));
-            Add(right, Text("raid__caption")).text = "YOUR CLIMBS";
+            Caption(right, "Your climbs");
             right.Add(records);
-            Add(right, Text("raid__caption")).text = "YOUR CLASS";
+            right.Add(figure);
+            Caption(right, "Your class");
             right.Add(MakeStyles(gateStyles, "tower-style-"));
             right.Add(why);
             enterButton = Add(Add(right, Box("raid__buttons")), MakeButton("Climb the tower", () => { tower.Enter(); Refresh(); }, "tower-enter", "button--primary"));
@@ -100,6 +104,7 @@ namespace Pachari.UI
             mood.Add(foeKind);
             columns = Add(climbPage, Box("raid__columns"));
             var own = ownColumn = Add(columns, Box("raid__column raid__column--own"));
+            SoftShade.Behind(own);
             own.Add(ownName);
             var ownBar = Add(own, Box("raid-bar raid-bar--own"));
             ownBar.Add(ownFill);
@@ -108,7 +113,7 @@ namespace Pachari.UI
             own.Add(ownHits);
             own.Add(ownPotions);
             own.Add(ownBrews);
-            Add(own, Text("raid__caption")).text = "YOUR CLASS";
+            Caption(own, "Your class");
             own.Add(MakeStyles(climbStyles, "tower-change-"));
             own.Add(ownNote);
             Add(own, Box("raid__space"));
@@ -125,19 +130,22 @@ namespace Pachari.UI
             effects.Specials = new SpecialBar(() => SpecialsWanted?.Invoke());
             scene.Add(effects.Specials.Root);
             var next = Add(columns, Box("raid__column raid__column--last raid__column--group"));
-            Add(next, Text("raid__caption")).text = "THE NEXT FLOOR";
+            SoftShade.Behind(next);
+            Caption(next, "The next floor");
             nextFloor = MakeFloorRow(next);
             next.Add(nextNote);
             next.Add(typePicker = new DamageTypePicker(Refresh)); // in the rest before that floor it can be changed
-            Add(next, Text("raid__caption")).text = "THIS CLIMB";
+            Caption(next, "This climb");
             next.Add(soFar);
 
             // Down again.
             var panel = Add(resultPage, Box("raid-result"));
+            SoftShade.Behind(panel);
             foreach (var part in new VisualElement[] { resultTitle, resultText, resultPay, resultFirst }) panel.Add(part);
             var ways = Add(panel, Box("raid__buttons tower-result__ways"));
             againButton = Add(ways, MakeButton("Climb again", () => { tower.Enter(); Refresh(); }, "tower-again", "button--primary"));
             Add(ways, MakeButton("Close", () => { tower.CloseResult(); Refresh(); }, "tower-result-close"));
+            ArrangeForPhone(false);
         }
 
         /// <summary>The player wants to choose special attacks.</summary>
@@ -147,6 +155,11 @@ namespace Pachari.UI
         /// <summary>A phone has little height: the button to leave goes into the corner of the enemy's picture, and what the tower is about can be pushed up.</summary>
         public void ArrangeForPhone(bool on)
         {
+            onPhone = on;
+            Element.EnableInClassList("tower--place", !on);
+            foreach (var (label, words) in captions) label.text = on ? words.ToUpperInvariant() : words;
+            SetDisplay(figure, !on);
+            shownWeek = -1;
             (on ? foePicture.parent : ownColumn).Add(leaveButton);
             if (on == (aboutScroll != null)) return;
             var from = rewards.parent;
@@ -155,8 +168,22 @@ namespace Pachari.UI
             foreach (var part in from.Children().ToList()) to.Add(part);
             if (on) from.Add(aboutScroll);
             else { aboutScroll.RemoveFromHierarchy(); aboutScroll = null; }
+            Refresh();
         }
         private ScrollView aboutScroll;
+
+        // On a computer the page is the tower itself, and no box is round any of it. A phone keeps its columns.
+        private bool onPhone;
+        private readonly VisualElement header = Box("raid__header tower-header"), ground = Box("raid-ground");
+        private readonly Image figure = Picture("tower-figure");
+        private readonly List<(Label label, string words)> captions = new();
+
+        /// <summary>A small heading: plain on a computer, in capitals on a phone.</summary>
+        private void Caption(VisualElement parent, string words)
+        {
+            var label = Add(parent, Text("raid__caption"));
+            captions.Add((label, words));
+        }
 
         /// <summary>Adds something beside the button that starts a climb.</summary>
         public void AddBesideEnter(VisualElement element) => enterButton.parent.Add(element);
@@ -171,7 +198,7 @@ namespace Pachari.UI
         public bool Visible
         {
             get => Element.style.display != DisplayStyle.None;
-            set { SetDisplay(Element, value); if (value) Refresh(); else foesAhead.LetGo(); }
+            set { SetDisplay(Element, value); ground.style.backgroundImage = value && !onPhone ? DungeonScenes.Style(DungeonScenes.Hall) : StyleKeyword.Null; if (value) Refresh(); else foesAhead.LetGo(); }
         }
 
         public void Bind(GameSession newSession)
@@ -192,6 +219,7 @@ namespace Pachari.UI
             SetDisplay(climbPage, climbing);
             SetDisplay(resultPage, result);
             SetDisplay(gatePage, !climbing && !result);
+            SetDisplay(header, onPhone || !climbing);
             if (climbing) RefreshClimb();
             else if (result) RefreshResult();
             else RefreshGate();
@@ -231,6 +259,7 @@ namespace Pachari.UI
             why.text = reason.Length > 0 ? reason : session.Combat.TowerWarning(tower.Style);
             SetDisplay(why, why.text.Length > 0);
             enterButton.SetEnabled(reason.Length == 0);
+            if (!onPhone) figure.image = MainScreenController.ClassPicture(tower.Style);
         }
 
         private void RefreshClimb()
@@ -312,8 +341,9 @@ namespace Pachari.UI
 
         private static FloorRow MakeFloorRow(VisualElement parent)
         {
-            var row = new FloorRow { Root = Box("raid-wave"), Icon = Picture("raid-wave__icon"), Name = Text("raid-supply__name"), Info = Text("raid-supply__own") };
+            var row = new FloorRow { Root = Box("raid-wave"), Icon = Picture("raid-wave__icon"), Name = Text("raid-supply__name"), Info = Text("raid-supply__own"), Edge = Text("tower-floor__edge") };
             row.Root.Add(row.Icon);
+            row.Root.Add(row.Edge);
             var body = Add(row.Root, Box("raid-supply__body"));
             body.Add(row.Name);
             body.Add(row.Info);
@@ -323,8 +353,10 @@ namespace Pachari.UI
 
         private void Fill(FloorRow row, TowerFloor floor)
         {
-            row.Icon.image = floor.Foe.Icon;
-            row.Name.text = $"Floor {floor.Number}: {floor.Foe.DisplayName}{(floor.IsBoss ? " (boss)" : "")}";
+            SetDisplay(row.Edge, !onPhone);
+            row.Edge.text = $"Floor {floor.Number}";
+            row.Icon.image = onPhone ? floor.Foe.Icon : floor.Foe.Picture;
+            row.Name.text = (onPhone ? $"Floor {floor.Number}: " : "") + floor.Foe.DisplayName + (floor.IsBoss ? " (boss)" : "");
             row.Info.text = $"Weak to {DamageWords.Kinds(floor.WeakTo)}";
             row.Root.tooltip = $"{floor.Health:N0} health";
         }

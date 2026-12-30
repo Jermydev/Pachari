@@ -69,6 +69,7 @@ namespace Pachari.UI
 
         private void BuildPartyBar()
         {
+            SoftShade.Behind(partyBar);
             var seatRow = Add(partyBar, Box("party-seats"));
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
@@ -76,7 +77,7 @@ namespace Pachari.UI
                 seat.Root.Add(seat.Icon);
                 var words = Add(seat.Root, Box("party-seat__words"));
                 foreach (var part in new[] { seat.Name, seat.Class, seat.Role, seat.State }) words.Add(part);
-                seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button"));
+                seat.Invite = Add(seat.Root, MakeButton("Invite friends", () => InviteFriends?.Invoke(), "party-invite-" + i, "raid__small-button word-button"));
                 var mine = seat;
                 MainScreenController.MakeFriendLink(seat.Root, () => { if (mine.Taken) MemberClicked?.Invoke(mine.Id); });
                 seats.Add(seat);
@@ -86,7 +87,7 @@ namespace Pachari.UI
             own.Add(ownChoices);
             var style = Add(ownChoices, Box("party-own__style"));
             var line = Add(style, Box("raid-supply__line"));
-            Add(line, Text("raid__caption")).text = "YOUR CLASS";
+            Caption(line, "Your class");
             line.Add(lobbyStyles.Hint);
             style.Add(lobbyStyles.Root);
             style.Add(typePicker);
@@ -145,7 +146,17 @@ namespace Pachari.UI
             SetDisplay(dungeonPage, waiting && showDungeons);
             bool dungeon = waiting ? showDungeons : (raids.Result?.Boss ?? raids.FindBoss(raids.Board.fight.boss))?.IsDungeon == true;
             SetDisplay(countdown, !dungeon);
+            // In a fight the page is the fight: only the giant's says when the weekend ends.
+            bool giant = !waiting && raids.Result == null && raids.Board.fight.boss == RaidCatalog.Giant.Id;
+            SetDisplay(header, waiting || onPhone || giant);
+            SetDisplay(ground, !waiting && !onPhone);
+            if (waiting && markedBoss != null)
+            {
+                markedBoss = null;
+                ground.style.backgroundImage = StyleKeyword.Null; // it is not kept in memory
+            }
             pageTitle.EnableInClassList("party-header__title--page", waiting);
+            SetDisplay(pageTitle, onPhone);
             pageTitle.text = waiting ? "Party" : dungeon ? "Group dungeon" : "Weekend raid";
             raidsTab.EnableInClassList("party-tab--on", !showDungeons);
             dungeonsTab.EnableInClassList("party-tab--on", showDungeons);
@@ -183,11 +194,13 @@ namespace Pachari.UI
                 seat.Root.focusable = taken;
                 seat.Root.EnableInClassList("friend-link", taken);
                 seat.Root.tooltip = taken ? "Click to look at this player" : "";
-                foreach (var part in new VisualElement[] { seat.Icon, seat.Class, seat.Role, seat.State }) SetDisplay(part, taken);
+                foreach (var part in new VisualElement[] { seat.Class, seat.Role, seat.State }) SetDisplay(part, taken);
+                SetDisplay(seat.Icon, taken || !onPhone);
                 SetDisplay(seat.Invite, !taken && !alone && InviteFriends != null && i == Math.Max(1, members.Count)); // one button is enough
                 if (!taken)
                 {
                     seat.Name.text = "Free seat";
+                    seat.Icon.image = ShadowFor(i);
                     seat.Root.RemoveFromClassList("party-seat--ready");
                     seat.Root.RemoveFromClassList("party-seat--own");
                     continue;
@@ -197,9 +210,9 @@ namespace Pachari.UI
                 bool own = id == raids.LocalKey;
                 var (style, level) = own ? (raids.Style, session.Skills.GetLevel(raids.Style)) : ClassOf(members[i].Key);
                 // The same figure that sits at the camp fire for this class and level.
-                seat.Icon.image = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(style, level)}") ?? database.Get(style)?.Icon;
+                seat.Icon.image = FigureOf(style, level) ?? database.Get(style)?.Icon;
                 seat.Name.text = alone ? session.ProfileName : Titled(members[i].Value, id);
-                seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? $" · Level {level}" : "");
+                seat.Class.text = ItemDefinition.ClassName(style) + (level > 0 ? onPhone ? $" · Level {level}" : $" {level}" : "");
                 SetDisplay(seat.Class, !IsTight);
                 if (IsTight) seat.Root.tooltip = seat.Class.text + "\n" + seat.Root.tooltip;
                 string role = roleBox.style.display == DisplayStyle.None ? "" : RoleName(raids.PickedRole(id));

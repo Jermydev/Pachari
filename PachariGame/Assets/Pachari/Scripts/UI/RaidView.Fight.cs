@@ -46,6 +46,7 @@ namespace Pachari.UI
 
             var columns = Add(fightPage, Box("raid__columns"));
             var own = ownColumn = Add(columns, Box("raid__column raid__column--own"));
+            SoftShade.Behind(own);
             own.Add(ownName);
             ownBar.Add(ownFill);
             ownBar.Add(ownHealth);
@@ -81,7 +82,8 @@ namespace Pachari.UI
             effects.Specials.Root[0].AddToClassList(PadNavigator.StartClass); // a press by mistake only opens a window there, and does not give up
 
             var others = Add(columns, Box("raid__column raid__column--last raid__column--group"));
-            Add(others, Text("raid__caption")).text = "YOUR PARTY";
+            SoftShade.Behind(others);
+            Caption(others, "Your party");
             others.Add(fightRoles);
             for (int i = 0; i < RaidCatalog.MaximumPlayers; i++)
             {
@@ -89,9 +91,6 @@ namespace Pachari.UI
                 group[i].Fill = Add(Add(row, Box("raid-bar raid-bar--small")), Box("raid-bar__fill raid-bar__fill--own"));
             }
         }
-
-        /// <summary>Puts the button to leave into the corner of the boss's picture (a phone has no room for it under the gear), or back.</summary>
-        public void LeaveBesideFoe(bool on) => (on ? fightPicture.parent : ownColumn).Add(leaveButton);
 
         /// <summary>What the player has to know stands under the gear, or under the enemy when a computer's page is too small to say all of it in one column.</summary>
         internal static void PlaceNote(Label note, VisualElement column, VisualElement middle)
@@ -133,7 +132,7 @@ namespace Pachari.UI
                 // A line where the weakness changes.
                 markedBoss = boss.Id;
                 fightPicture.image = Resources.Load<Texture2D>(PicturePath + boss.Id);
-                fightPicture.parent.style.backgroundImage = DungeonScenes.Style(DungeonScenes.Of(boss.Dungeon?.Id));
+                ShowPlace(boss.Dungeon?.Id);
                 fightMarks.Clear();
                 for (int i = 1; i < boss.Phases; i++) Add(fightMarks, Box("raid-fight__mark")).style.left = Length.Percent(100f * i / boss.Phases);
             }
@@ -172,9 +171,7 @@ namespace Pachari.UI
         {
             SetDisplay(figure, fighter != null);
             if (fighter == null) return;
-            int level = fighter.player == raids.LocalKey ? session.Skills.GetLevel(fighter.style)
-                : ulong.TryParse(fighter.player, out ulong key) && raids.Members.ContainsKey(key) ? ClassOf(key).level : 1;
-            var picture = Resources.Load<Texture2D>($"Pachari/CampSeats/near_{CampView.CharacterFor(fighter.style, level)}");
+            var picture = FigureOf(fighter.style, LevelOf(fighter));
             if (figure.image != picture) figure.image = picture;
             bool down = fighter.gone || (fighter.health <= 0 && fighter.maximum > 0);
             figure.tintColor = down ? new Color(.5f, .44f, .5f) : new Color(.96f, .91f, .88f);
@@ -241,7 +238,8 @@ namespace Pachari.UI
         private void BuildResult()
         {
             var panel = Add(resultPage, Box("raid-result"));
-            foreach (var part in new VisualElement[] { resultPicture, resultTitle, resultReason, resultPay, resultLoot, resultWaits, resultGroup }) panel.Add(part);
+            SoftShade.Behind(panel);
+            foreach (var part in new VisualElement[] { resultPicture, resultTitle, resultReason, resultPay, resultLoot, resultWaits, resultParty, resultGroup }) panel.Add(part);
             Add(panel, MakeButton("Close", () => { raids.CloseResult(); Refresh(); }, "raid-result-close", "button--primary"));
         }
 
@@ -255,6 +253,7 @@ namespace Pachari.UI
             if (result == shownResult) return;
             shownResult = result;
             resultPicture.image = PictureOf(result.Boss, large: true);
+            resultPicture.EnableInClassList("raid-result__picture--beaten", result.Won);
             resultTitle.text = result.CutShort ? "The fight has ended" : result.Boss.IsDungeon ? DungeonResultTitle(result) : result.Won ? $"{result.Boss.Name} is beaten" : result.Left ? "You left the raid" : "The raid is lost";
             resultTitle.EnableInClassList("raid-result__title--won", result.Won);
             string reason = result.Won && !result.Boss.IsGiant ? "" : result.Left ? "You gave up." : result.Reason;
@@ -274,7 +273,8 @@ namespace Pachari.UI
                 Hover(ResultItem(item.Icon, $"{count} × {item.DisplayName}"), () => item.Id);
             if (result.NewTrophy) ResultItem(TrophyPicture(result.Boss.Id), $"{result.Boss.Name} trophy");
             resultGroup.text = string.Join("\n", result.Group.OrderByDescending(f => f.damage).Select(f => $"{f.name}: {f.damage:N0} damage{(result.Left && f.player == raids.LocalKey ? ", gave up" : f.gone || f.health <= 0 ? ", fallen" : "")}"));
-            SetDisplay(resultGroup, result.Group.Count > 0);
+            SetDisplay(resultGroup, result.Group.Count > 0 && onPhone);
+            if (!onPhone) { ShowPlace(result.Boss.Dungeon?.Id); ShowResultParty(result); }
         }
 
         private VisualElement ResultItem(Texture2D picture, string text)

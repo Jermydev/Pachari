@@ -81,6 +81,11 @@ namespace Pachari.UI
                 rebuildScroll.Add(part);
             rebuildPanel.Add(head);
             rebuildPanel.Add(rebuildScroll);
+            rebuildPanel.Add(townPortrait = Div("town-rebuild__person"));
+            townPortrait.pickingMode = PickingMode.Ignore;
+            townPortrait.style.display = DisplayStyle.None;
+            townRoot.Q(className: "town__body").RegisterCallback<GeometryChangedEvent>(_ => FitTownPortrait());
+            rebuildPanel.RegisterCallback<GeometryChangedEvent>(_ => FitTownPortrait());
             rebuildPanel.RegisterCallback<GeometryChangedEvent>(e => { if (Mathf.Abs(e.newRect.width - e.oldRect.width) > 1f) ReserveForPanel(); });
             townRoot.Q(className: "town__body").Add(rebuildPanel);
             rebuildPanel.schedule.Execute(() => { if (rebuildDirty && !IsBoardPressed) RefreshTownRebuild(); }).Every(250);
@@ -248,7 +253,7 @@ namespace Pachari.UI
         {
             if (town?.SelectedId is not { } id || rebuildPanel.style.display == DisplayStyle.None) return;
             float width = rebuildPanel.resolvedStyle.width;
-            bool onLeft = town.IsOnRight(id, isTownWide);
+            bool onLeft = town.IsOnRight(id, isTownWide || !phoneLayout);
             SetRebuildSide(onLeft);
             town.SetReserved((float.IsNaN(width) || width <= 0f ? 360f : width) + 16f, onLeft);
         }
@@ -262,9 +267,13 @@ namespace Pachari.UI
             row.Picture.EnableInClassList("town-need__picture--gold", isGold);
             row.Root.EnableInClassList("town-need--no-item", item == null);
             if (item == null) row.Root.RemoveFromClassList("town-need--lit");
-            row.Source.text = item == null ? "" : NeedSource(item.Id).line;
+            row.Source.text = item == null ? "" : phoneLayout ? NeedSource(item.Id).line : ShortSource(NeedSource(item.Id).line);
             SetDisplay(row.Source, row.Source.text.Length > 0);
         }
+
+        /// <summary>"Weaving: Weave Linen Cloth · level 8" stands under the picture of that cloth: there the skill and the level are enough. Its card has the whole line.</summary>
+        internal static string ShortSource(string line) =>
+            line.IndexOf(": ") is > 0 and var name && line.LastIndexOf(" · level ") is var at && at > name ? line.Substring(0, name) + ", " + line.Substring(at + 3) : line;
 
         // The item card says more under a need of the town: the places themselves, and not only the skill.
         private string PlacesFor(VisualElement anchor, ItemDefinition item) =>

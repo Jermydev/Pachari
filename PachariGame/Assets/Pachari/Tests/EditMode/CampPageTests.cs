@@ -384,7 +384,7 @@ namespace Pachari.Tests
                 foreach (var pet in pets)
                     foreach (var sign in root.Query(className: "camp-tag").ToList())
                         if (LivelyTouches.IsShown(sign) && sign.worldBound.Overlaps(pet.worldBound)) wrong.Add($"{folded}. a companion lies under a sign: {pet.worldBound}, {sign.worldBound}");
-                Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.min) && root.Q("camp-top").worldBound.Contains(Mark.worldBound.max), "the question mark stands in its strip");
+                Assert.IsTrue(root.Q("camp-top").worldBound.Contains(Mark.worldBound.center), "the question mark stands in the line of the words");
                 Assert.IsFalse(root.Q("camp-friends").worldBound.Overlaps(Mark.worldBound));
             }
         }

@@ -496,12 +496,12 @@ namespace Pachari.Tests
             var recipe = smithing.Actions.First(a => a != null && a.IsUnlocked(session.Skills) && a.Ingredients.Count > 0 && a.Item != null);
             Look(recipe);
             Call("RefreshCraftingPanels");
-            var rows = root.Query(className: "crafting-item-row").ToList();
+            var rows = root.Q("crafting-inputs").Query(className: "crafting-item-row").ToList();
             var need = recipe.Ingredients[0];
             session.Inventory.Set(need.item.Id, need.quantity + 5);
             Call("RefreshCraftingPanels");
-            CollectionAssert.AreEqual(rows, root.Query(className: "crafting-item-row").ToList());
-            StringAssert.Contains($"You have {need.quantity + 5:N0}", rows[0].Q<Label>(className: "crafting-item-row__amount").text);
+            CollectionAssert.AreEqual(rows, root.Q("crafting-inputs").Query(className: "crafting-item-row").ToList());
+            Assert.AreEqual($"{need.quantity + 5:N0} / {need.quantity:N0}", rows[0].Q<Label>(className: "crafting-item-row__amount").text);
             Assert.IsFalse(rows[0].ClassListContains("crafting-item-row--missing"));
 
             // What can be worn.

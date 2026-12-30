@@ -43,6 +43,9 @@ namespace Pachari.Tests
                 var ofAct = Quests.Definitions.Where(q => q.ActNumber == act).ToList();
                 StringAssert.EndsWith($"ACT {act}: {ofAct[0].ActTitle.ToUpperInvariant()}", On("act"));
                 Assert.AreEqual($"{ofAct.Count(q => Quests.GetProgress(q.Id)?.claimed == true)} of {ofAct.Count} quests done", On("count"));
+                // On a computer the button only says "Quests"; the act and the count stand at the right of the same line.
+                Assert.AreEqual(QuestBoardWords.ActName(Quests, act), root.Q<Label>("quest-act-banner").text);
+                Assert.AreEqual($"{ofAct.Count(q => Quests.GetProgress(q.Id)?.claimed == true)} of {ofAct.Count}", root.Q<Label>("quest-count").text);
                 Assert.AreEqual(Quests.Definitions.First(q => q.Stop == stop).Title, On("quest"));
                 Assert.AreEqual(1, root.Q("quest-list").Query(className: "quest-card").ToList().Count, $"{stop}: one quest at a time");
                 foreach (var later in Quests.Definitions.Where(q => Quests.IsAhead(q) && !On("quest").Contains(q.Title)))
@@ -91,10 +94,10 @@ namespace Pachari.Tests
                 Assert.IsFalse(Story.ClassListContains("quest-story-tab--selected"), tab);
                 Assert.IsNotEmpty(On("quest"), tab);
                 Assert.AreEqual(DisplayStyle.None, root.Q("quest-tab-active").style.display.value, tab);
-                Assert.AreEqual(DisplayStyle.Flex, root.Q("quest-act-banner").style.display.value, tab);
+                Assert.AreEqual(DisplayStyle.None, root.Q("quest-act-banner").style.display.value, tab);
                 using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = Story; Story.SendEvent(submit); }
                 Assert.IsTrue(Story.ClassListContains("quest-story-tab--selected"), tab);
-                Assert.AreEqual(DisplayStyle.None, root.Q("quest-act-banner").style.display.value, tab);
+                Assert.AreEqual(DisplayStyle.Flex, root.Q("quest-act-banner").style.display.value, tab);
             }
         }
 

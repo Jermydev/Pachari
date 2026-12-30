@@ -115,9 +115,12 @@ namespace Pachari.UI
             companionsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Companions);
             achievementsTabButton?.EnableInClassList("quest-tab--selected", boardTab == BoardTab.Achievements);
             if (questActRead != null) SetDisplay(questActRead, StorySwitch.IsOn && boardTab == BoardTab.Story);
-            SetDisplay(questActBanner, boardTab != BoardTab.Story); // the main story has its own button above
+            PlaceQuestHead();
+            SetDisplay(questActBanner, boardTab != BoardTab.Story == phoneLayout); // on the phone the main story has its own button above, on a computer the act stands here
+            SetDisplay(achievementChoice, boardTab == BoardTab.Achievements);
             foreach (var view in new[] { questActiveButton, questAllButton, questCompletedButton }) SetDisplay(view, boardTab == BoardTab.Story);
             RefreshFireSign();
+            if (boardTab != BoardTab.Bounties) questList.RemoveFromClassList("quest-board-list--beside");
             if (boardTab == BoardTab.Story) return false;
             if (boardTab != BoardTab.Bounties) questList.Clear();
             switch (boardTab)
@@ -236,13 +239,14 @@ namespace Pachari.UI
             questActBanner.text = "DAILY BOUNTIES";
             questCountLabel.text = $"{bounties.ReadyCount} ready";
             questBoardStatus.text = $"Three small jobs a day, about 20 to 40 minutes each. New ones in {FormatDuration(BountyCalendar.UntilNext(DateTime.Now))}." + (string.IsNullOrEmpty(bounties.LastMessage) ? "" : " " + bounties.LastMessage);
+            questList.EnableInClassList("quest-board-list--beside", !phoneLayout);
             var rows = new List<KeptRows.Row>();
             for (int i = 0; i < DailyBounties.Count; i++)
             {
                 var bounty = bounties.Today[i];
                 int index = i;
-                string shape = string.Join(" ", bounty.Claimed, bounty.Done, BountyCalendar.Describe(bounty), bounty.Gold, bounty.RewardItemId, currentSession.Pins.IsPinned(GoalKind.Bounty, index.ToString(), index));
-                rows.Add(new KeptRows.Row($"bounty {index}", shape, () => BountyCard(index)));
+                string shape = string.Join(" ", bounty.Claimed, bounty.Done, BountyCalendar.Describe(bounty), bounty.Gold, bounty.RewardItemId, currentSession.Pins.IsPinned(GoalKind.Bounty, index.ToString(), index), phoneLayout);
+                rows.Add(new KeptRows.Row($"bounty {index}", shape, () => phoneLayout ? BountyCard(index) : BountyPlace(index)));
             }
             rows.Add(new KeptRows.Row("bonus", $"{bounties.AllClaimed} {bounties.BonusGold}", () => (BountyBonusCard(), null)));
             questCards.Show(questList, rows);
@@ -299,11 +303,7 @@ namespace Pachari.UI
                 button.AddToClassList("button");
                 button.AddToClassList("button--primary");
                 button.AddToClassList("quest-card__action");
-                button.clicked += () =>
-                {
-                    if (bounty.Done) bounties.TryClaim(index);
-                    else if (database?.Get(bounty.Kind == BountyKind.Fight ? currentSession.CampStyle : bounty.SkillId) is { } skill) Select(skill);
-                };
+                button.clicked += () => DoBounty(index);
                 card.Add(button);
             }
 
@@ -314,6 +314,13 @@ namespace Pachari.UI
                 fill.style.width = Length.Percent(100f * Mathf.Clamp01(now.Progress / (float)now.Goal));
             }
             return (card, Fill);
+        }
+
+        private void DoBounty(int index)
+        {
+            var bounty = currentSession.Bounties.Today[index];
+            if (bounty.Done) currentSession.Bounties.TryClaim(index);
+            else if (database?.Get(bounty.Kind == BountyKind.Fight ? currentSession.CampStyle : bounty.SkillId) is { } skill) Select(skill);
         }
 
         private VisualElement BountyBonusCard()

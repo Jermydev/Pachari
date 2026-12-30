@@ -171,7 +171,7 @@ namespace Pachari.UI
         {
             public VisualElement Root;
             public VisualElement Header;
-            public VisualElement ArtPanel;
+            public VisualElement ArtPanel, Row; // on a computer several of a crop stand in a row
             public VisualElement Soil;
             public VisualElement ProgressTrack;
             public VisualElement ProgressFill;

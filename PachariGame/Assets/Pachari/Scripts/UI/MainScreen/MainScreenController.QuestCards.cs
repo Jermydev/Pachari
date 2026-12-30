@@ -41,7 +41,7 @@ namespace Pachari.UI
             var journal = currentSession.Quests;
             var state = journal.GetProgress(quest.Id);
             string shape = string.Join(" ", state?.accepted == true, state?.claimed == true, state?.progress >= quest.Goal, journal.IsUnlocked(quest),
-                quest == journal.Current, journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0), TownPeople.IsThere(quest, journal));
+                quest == journal.Current, journal.IsLeftBehind(quest), quest.ActNumber < journal.CurrentActNumber, currentSession.Pins.IsPinned(GoalKind.Quest, quest.Id, 0), TownPeople.IsThere(quest, journal), phoneLayout);
             return new KeptRows.Row(quest.Id, shape, () => QuestCard(quest));
         }
 
@@ -57,10 +57,12 @@ namespace Pachari.UI
             if (definition.IsActFinal) card.AddToClassList("quest-card--finale");
             if (!journal.IsUnlocked(definition) && !questComplete && !accepted) card.AddToClassList("quest-card--locked");
             if (questComplete) card.AddToClassList("quest-card--complete");
-            if (QuestFace(definition) is { } face) card.Add(face);
-            var body = Div("quest-card__body");
             // The quest of now has the board to itself: its text on one side with room to breathe, what is to do on the other.
+            // On a computer whoever asks for it stands large beside both, with the button below.
             bool isNow = definition == journal.Current;
+            var asker = isNow && !phoneLayout ? Div("quest-card__asker") : null;
+            if (QuestFace(definition) is { } face) (asker ?? card).Add(face);
+            var body = Div("quest-card__body");
             var told = isNow ? Div("quest-card__told") : body;
             var work = isNow ? Div("quest-card__work") : body;
             if (isNow)
@@ -123,7 +125,12 @@ namespace Pachari.UI
             column.Add(side);
             if (ReadQuestButton(definition) is { } read) column.Add(read);
             if (running) column.Add(GoalPinButton(GoalKind.Quest, definition.Id, 0));
-            if (isNow) work.Insert(0, column); // above what it asks for, so it is in sight however long that is
+            if (asker != null)
+            {
+                asker.Add(column);
+                card.Add(asker);
+            }
+            else if (isNow) work.Insert(0, column); // above what it asks for, so it is in sight however long that is
             else card.Add(column);
 
             void Fill()

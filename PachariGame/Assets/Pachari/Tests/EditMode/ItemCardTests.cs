@@ -207,24 +207,29 @@ namespace Pachari.Tests
             GoOver(page, step);
         }
 
+        /// <summary>The fish hang side by side: each has its card beside it, and the card changes with the fish under the mouse.</summary>
         [Test]
-        public void InTheCatchTableItFollowsTheMouse()
+        public void OverTheCatchEveryFishHasItsOwnCard()
         {
             Begin();
             Open(database.Get("fishing"));
             Rest(150); LayOut();
-            var row = root.Query(className: "item-tooltip-anchor--cursor").ToList().First(e => e.worldBound.height > 10f); // the table begins below the edge of the page
-            var page = row.GetFirstAncestorOfType<ScrollView>();
-            page.scrollOffset = new Vector2(0f, page.verticalScroller.highValue);
-            Rest(300);
-            row = ItemsOnThePage(100).First(e => e.ClassListContains("item-tooltip-anchor--cursor") && e.Contains(root.panel.Pick(e.worldBound.min + e.worldBound.size / 6f))); // the note about the water lies over the left end of some
-            var place = row.worldBound;
-            for (int i = 1; i < 6; i++)
+            var fish = root.Query(className: "catch").ToList().Where(e => e.worldBound.height > 10f).Take(4).ToList();
+            Assert.Greater(fish.Count, 2);
+            var titles = new HashSet<string>();
+            foreach (var one in fish)
             {
-                Move(place.min + place.size * i / 6f);
-                Assert.AreSame(row, hover.Anchor, $"step {i}: {root.panel.Pick(place.min + place.size * i / 6f)} is on top, in {row.GetFirstAncestorOfType<ScrollView>().contentViewport.worldBound}");
-                CheckTheCard($"catch table, step {i}");
+                Bring(one);
+                var place = one.worldBound;
+                for (int i = 1; i < 6; i++)
+                {
+                    Move(place.min + place.size * i / 6f);
+                    Assert.AreSame(one, hover.Anchor, $"step {i}: {root.panel.Pick(place.min + place.size * i / 6f)} is on top");
+                    CheckTheCard($"the catch, step {i}");
+                }
+                titles.Add(Title);
             }
+            Assert.AreEqual(fish.Count, titles.Count, "two fish with the same card");
         }
 
         [Test]

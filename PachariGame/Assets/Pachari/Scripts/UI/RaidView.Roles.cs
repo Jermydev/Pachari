@@ -12,14 +12,15 @@ namespace Pachari.UI
         private readonly VisualElement roleBox = Box("raid__group party-own__roles");
         private readonly Label roleText = Text("raid__copy party-own__role");
         private readonly List<Button> roleButtons = new();
+        private readonly Label roleHint = Text("party-own__hint party-own__hint--quiet");
         private readonly Label fightRoles = Text("raid__copy");
 
         private void BuildRoles(VisualElement parent)
         {
             parent.Add(roleBox);
             var line = Add(roleBox, Box("raid-supply__line party-own__next"));
-            Add(line, Text("raid__caption")).text = "YOUR ROLE";
-            Add(line, Text("party-own__hint party-own__hint--quiet")).text = "A small bonus. You can win without it.";
+            Caption(line, "Your role").tooltip = "A small bonus. You can win without it.";
+            Add(line, roleHint).text = "A small bonus. You can win without it.";
             var buttons = Add(roleBox, Box("raid-styles"));
             foreach (var role in GroupRoles.All)
             {

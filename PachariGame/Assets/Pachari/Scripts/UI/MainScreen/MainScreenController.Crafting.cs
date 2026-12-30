@@ -59,6 +59,18 @@ namespace Pachari.UI
             if (craftingStopButton != null) craftingStopButton.clicked += () => runner?.Stop();
         }
 
+        // What cannot be made yet stands there as a shadow: one sees that something is to come, not what it is.
+        private static VisualElement ClosedPicture(SkillAction recipe)
+        {
+            var frame = Div("action-card__icon-frame");
+            var shadow = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            GearPicture.ShowSmall(shadow, recipe.Item?.Icon, lives: false);
+            shadow.AddToClassList("action-card__icon");
+            shadow.AddToClassList("action-card__shadow");
+            frame.Add(shadow);
+            return frame;
+        }
+
         private static bool IsCraftingSkill(SkillDefinition skill) => skill != null && skill.Group == SkillGroup.Crafting;
 
         private VisualElement stationTabs;
@@ -70,7 +82,7 @@ namespace Pachari.UI
             actionTabs?.Clear();
             if (actionTabs != null) actionTabs.style.display = DisplayStyle.None;
             actionList.Clear();
-            SetDisplay(craftingPanels, true);
+            SetDisplay(craftingPanels, !HasBench);
 
             var recipes = selected.Actions.Where(action => action != null).Concat(currentSession.Secrets.KnownOf(selected)).ToList();
             if (selected.Id == "smithing")
@@ -125,6 +137,8 @@ namespace Pachari.UI
             {
                 actionList.EnableInClassList("armor-recipes", armour);
                 actionList.EnableInClassList(SquaresClass, HasSquares);
+                actionList.EnableInClassList("actions--shelves", HasBench);
+                actionList.EnableInClassList("actions--armor", HasBench && sets != null);
                 craftingPanels.EnableInClassList("armor-panel", armour);
                 cards.Clear();
                 actionList.Clear();
@@ -136,7 +150,7 @@ namespace Pachari.UI
                 {
                     if (foldedCards.Contains(recipe)) continue;
                     if (sets?.First(s => s.Pieces.Contains(recipe)) is { } set && set != shownSet) actionList.Add(ArmorSetHead(shownSet = set));
-                    if (recipe.IsUnlocked(playerSkills)) actionList.Add(CreateCard(recipe));
+                    if (recipe.IsUnlocked(playerSkills)) { var card = CreateCard(recipe); card.userData = recipe; actionList.Add(card); }
                     else
                     {
                         var hidden = new Button(() => SelectCraftingRecipe(recipe));
@@ -148,7 +162,9 @@ namespace Pachari.UI
                         level.AddToClassList("action-card__mystery-level");
                         heading.Add(mark);
                         heading.Add(level);
+                        if (HasBench) heading.Insert(0, ClosedPicture(recipe));
                         hidden.Add(heading);
+                        hidden.userData = recipe;
                         hidden.AddToClassList("action-card");
                         hidden.AddToClassList("action-card--mystery");
                         actionList.Add(hidden);
@@ -377,7 +393,8 @@ namespace Pachari.UI
                 SetDisplay(craftingPanels, false);
                 return;
             }
-            SetDisplay(craftingPanels, true);
+            SetDisplay(craftingPanels, !HasBench);
+            RefreshBenchStop();
             if (selectedCraftingRecipe == null)
             {
                 GearPicture.Show(craftingSelectedIcon, null);
@@ -397,7 +414,8 @@ namespace Pachari.UI
             var action = selectedCraftingRecipe;
             if (!action.IsUnlocked(playerSkills))
             {
-                GearPicture.Show(craftingSelectedIcon, null);
+                GearPicture.Show(craftingSelectedIcon, BenchInUse ? action.Item?.Icon : null, lives: false);
+                craftingSelectedIcon.EnableInClassList("bench__closed", BenchInUse);
                 craftingSelectedItem = null;
                 craftingSelectedName.text = "???";
                 GearLook.MarkName(craftingSelectedName, null);
@@ -414,6 +432,7 @@ namespace Pachari.UI
             ItemDefinition primaryOutput = action.Item;
             ItemDefinition firstOutput = primaryOutput ?? action.Byproducts.FirstOrDefault(drop => drop.item != null).item;
             GearPicture.Show(craftingSelectedIcon, firstOutput != null ? firstOutput.Icon : null);
+            craftingSelectedIcon.RemoveFromClassList("bench__closed");
             craftingSelectedItem = firstOutput;
             craftingSelectedName.text = primaryOutput != null ? primaryOutput.DisplayName : action.DisplayName;
             GearLook.MarkName(craftingSelectedName, primaryOutput);
@@ -429,7 +448,7 @@ namespace Pachari.UI
                 summary += $"\n{ClassDefence.ArmourText(primaryOutput)} · needs {primaryOutput.WearStyleName} {primaryOutput.RequiredSkillLevel} to wear";
             var armourSet = SmithingArmourSet.ForPiece(primaryOutput?.Id);
             if (armourSet != null) summary += $"\n{armourSet.Name} set ({armourSet.CountWorn(equipment)}/4 worn) · {armourSet.Effect}";
-            craftingSelectedSummary.text = summary;
+            craftingSelectedSummary.text = BenchInUse ? BenchText(action, primaryOutput, outputQuantity, armourSet) : summary;
             craftingSelectedSummary.tooltip = XpBonusText.Tooltip(action.Xp, runner.ExperienceFor(action), currentSession?.XpBonusSources(action.Skill.Id));
             SetTooltipNote(craftingSelectedSummary, XpBonusText.Parts(runner.ExperienceFor(action) != action.Xp ? currentSession?.XpBonusSources(action.Skill.Id) : null));
 
@@ -468,6 +487,8 @@ namespace Pachari.UI
             else craftingSelectedStatus.text = "Ready to make." + (WillLastLine(action) is { } last ? " " + last + "." : "");
             bool making = runner.Current == action;
             if (making) craftingSelectedStatus.text = "Making one after another." + (WillLastLine(action) is { } left ? " " + left + "." : "");
+            // On the bench the button and the bar say that it can be made and is made.
+            if (BenchInUse && unlocked && hasTool && hasMaterials && (hasRoom || making)) craftingSelectedStatus.text = WillLastLine(action) is { } lasts ? lasts + "." : "";
             // Without the materials the button takes the player to the first one that is missing.
             missingMaterial = making || !unlocked || !hasTool || hasMaterials || runner.LockedMaterial(action) != null || next.place == null || !next.place.Open && next.place.Link?.Group != SearchGroup.Skills ? null
                 : (next.need.item, next.place.Link, GetButtonText(next.need, next.place));
@@ -518,6 +539,12 @@ namespace Pachari.UI
             {
                 long owned = craftingOwned[id];
                 row.EnableInClassList("crafting-item-row--missing", input && owned < quantity);
+                if (BenchInUse && input)
+                {
+                    amount.text = $"{owned:N0} / {quantity:N0}";
+                    amount.tooltip = $"Each one {(burns ? "burns" : "uses")} {quantity:N0}. You have {owned:N0}.";
+                    return;
+                }
                 amount.text = burns ? $"You have {owned:N0}" : input ? $"Needs {quantity:N0} · You have {owned:N0}" : $"Makes {quantity:N0} · You have {owned:N0}";
             });
         }

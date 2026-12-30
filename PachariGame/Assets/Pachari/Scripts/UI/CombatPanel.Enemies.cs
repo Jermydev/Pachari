@@ -59,7 +59,7 @@ namespace Pachari.UI
             enemyDetails.AddToClassList("enemy-card__details");
             fightButton = new Button(StartChosen) { name = "enemy-fight" };
             foreach (string look in new[] { "button", "button--primary", "enemy-card__fight" }) fightButton.AddToClassList(look);
-            side.Add(enemyGo = Box("enemy-card__go"));
+            side.Add(enemyGo = Box("enemy-card__go", PadNavigator.FootClass));
             enemyGo.Add(fightButton);
             SoftShade.Behind(body);
             enemiesView.Add(body);

@@ -60,6 +60,7 @@ namespace Pachari.UI
             var maker = item != null ? QuestGoods.MakerOf(database, item.Id) : null;
             string skillId = part.Kind == QuestPartKind.Defeat ? part.Style : part.TargetId;
             var foe = part.Kind == QuestPartKind.Defeat ? NextSteps.EnemyOf(database, part.TargetId) : default;
+            bool only = !phoneLayout && quest.Parts.Count == 1; // then the button of the quest leads there already
             var picture = item != null ? item.Icon : foe.enemy != null ? foe.enemy.Icon : part.Kind == QuestPartKind.TowerFloor ? database.Get("defence")?.Icon : part.Kind == QuestPartKind.Building ? townIcon : database.Get(skillId)?.Icon;
             var icon = new Image { image = picture, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             icon.AddToClassList("quest-part__icon");
@@ -104,6 +105,7 @@ namespace Pachari.UI
                 int inUse = journal.CanGiveInUse(quest, part);
                 bool enough = left == 0 || journal.CanGive(quest, part) >= left;
                 var way = running && !enough && inUse == 0 ? NextSteps.PartGoal(currentSession, database, part, quest) : null;
+                if (only) SetDisplay(go, inUse > 0);
                 go.style.visibility = inUse > 0 || way != null ? Visibility.Visible : Visibility.Hidden; // the columns stay in line
                 go.text = inUse > 0 ? GiveInUse : "Go there";
                 go.tooltip = inUse > 0 ? "You use these now, so Hand over leaves them. This asks you first." : way?.text ?? "";

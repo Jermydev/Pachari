@@ -90,6 +90,14 @@ namespace Pachari.UI
             questCountLabel.text = $"{pets.FoundCount} of {CompanionCatalog.All.Count} found";
             questBoardStatus.text = "Now and then a companion joins you while you train. It helps by itself whenever you train its skill, and grows until it helps twice as much. One of them can sit with you at the camp. That is only for show: all of them go on helping you.";
 
+            if (!phoneLayout) DrawCompanionShelves(); else DrawCompanionCards();
+            if (petPicked != null) questList.Q<Button>(petPicked)?.Focus(); // the page was drawn anew under whoever pressed the button
+            petPicked = null;
+        }
+
+        private void DrawCompanionCards()
+        {
+            var pets = currentSession.Companions;
             var grid = Div("pet-grid");
             foreach (var pet in CompanionCatalog.All)
             {
@@ -111,8 +119,6 @@ namespace Pachari.UI
                 grid.Add(card);
             }
             questList.Add(grid);
-            if (petPicked != null) questList.Q<Button>(petPicked)?.Focus(); // the page was drawn anew under whoever pressed the button
-            petPicked = null;
         }
 
         /// <summary>What a companion does, in one line: "Helps in Mining: +2% XP, 1% faster".</summary>

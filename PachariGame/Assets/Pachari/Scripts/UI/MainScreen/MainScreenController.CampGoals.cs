@@ -128,6 +128,19 @@ namespace Pachari.UI
                 ? $"+{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for {FormatDuration(TimeSpan.FromSeconds(boundGoals.BonusSecondsLeft))}"
                 : !alone ? $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for an hour"
                 : $"Each one: +{CampGoals.BonusXpPercent}% gathering and crafting XP (not Farming) for {CampGoals.BonusSecondsAlone / 60:0} minutes. With friends here they are bigger and give an hour.";
+            if (!phoneLayout)
+            {
+                // Short below the tasks; what exactly it counts for stands on its hover card.
+                campGoalsBonus.tooltip = campGoalsBonus.text;
+                campGoalsBonus.text = bonus ? $"+{CampGoals.BonusXpPercent}% XP for {FormatDuration(TimeSpan.FromSeconds(boundGoals.BonusSecondsLeft))}"
+                    : $"Each gives +{CampGoals.BonusXpPercent}% XP for {(alone ? $"{CampGoals.BonusSecondsAlone / 60:0} minutes" : "an hour")}.";
+            }
+            else campGoalsBonus.tooltip = "";
+            if (campGoalsBonus.parent is { } head && head.parent is { } goals && goals.IndexOf(head) == 0 == !phoneLayout)
+            {
+                head.RemoveFromHierarchy();
+                goals.Insert(phoneLayout ? 0 : goals.childCount, head);
+            }
             campGoalsBonus.EnableInClassList("camp-goals__bonus--on", bonus);
             campGoalsReset.text = $"New tasks in {FormatDuration(CampGoalCalendar.UntilNext(DateTime.UtcNow))}";
         }

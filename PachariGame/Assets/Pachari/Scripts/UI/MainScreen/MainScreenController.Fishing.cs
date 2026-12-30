@@ -124,6 +124,8 @@ namespace Pachari.UI
             fishingPanel = new VisualElement();
             fishingPanel.AddToClassList("fishing");
             RemoveFishingHeaderWaters();
+            fishingFront = null;
+            if (!phoneLayout) { BuildFishingPlace(areas); return; }
             var heading = skillDetail?.Q(className: "detail__heading");
             var headerSpot = heading?.Q("equipment-toggle");
             bool inHeader = !phoneLayout && heading != null && headerSpot != null;
@@ -208,30 +210,7 @@ namespace Pachari.UI
             // Hovering a picker shows the rod or bait that's on now.
             RegisterItemTooltip(fishingRodPicker, () => EquippedFishingRod());
             RegisterItemTooltip(fishingBaitPicker, () => EquippedBait());
-            // Start / Stop fishing at the shown spot: the same as clicking its cast card, but easy to find.
-            fishingStartButton = new Button(() =>
-            {
-                CloseFishingMenu();
-                if (runner?.Current != fishingCast && !CanFishSpot(fishingCast, notify: false))
-                {
-                    // Nothing to fish with: to the recipe of the rod, or to the rods in the bank.
-                    if (RodToMake() is { } recipe) OpenFound(Pachari.Game.NextSteps.RecipeLink(recipe));
-                    else if (RodToPutOn() is { } rod) PutOnRod(rod);
-                    else if (!fishingCast.IsAhead(playerSkills) && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
-                    else CanFishSpot(fishingCast, notify: true);
-                    return;
-                }
-                OnCardClicked(fishingCast);
-                RefreshFishingPanel();
-            });
-            fishingStartButton.AddToClassList("fishing-start");
-            fishingStartTitle = new Label { pickingMode = PickingMode.Ignore };
-            fishingStartTitle.AddToClassList("fishing-start__title");
-            fishingStartButton.Add(fishingStartTitle);
-            fishingStartSub = new Label { pickingMode = PickingMode.Ignore };
-            fishingStartSub.AddToClassList("fishing-start__sub");
-            fishingStartButton.Add(fishingStartSub);
-            gear.Add(fishingStartButton);
+            gear.Add(MakeFishingStart());
             // On PC they sit in the header's left column, compact, under the skill's description, so the
             // catch table below can sit higher. Phones keep them full width in the panel.
             var identity = inHeader ? heading.Q(className: "detail__identity") : null;
@@ -247,19 +226,9 @@ namespace Pachari.UI
             else if (inHeader) fishingHeaderWaters.Add(gear);
             else fishingPanel.Add(gear);
             fishingMenu = null;
-            // A click anywhere else on the fishing screen closes an open menu.
-            void CloseOnOutsideClick(PointerDownEvent evt)
-            {
-                if (fishingMenu == null || evt.target is not VisualElement target) return;
-                // Contains() is false for the element itself, so the menu and pickers are checked too:
-                // a click on the open picker is left to its own handler, which closes the menu.
-                bool Inside(VisualElement element) => element == target || element.Contains(target);
-                if (Inside(fishingMenu) || Inside(fishingRodPicker) || Inside(fishingBaitPicker)) return;
-                CloseFishingMenu();
-            }
-            fishingPanel.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
-            fishingHeaderWaters?.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
-            fishingSideGear?.RegisterCallback<PointerDownEvent>(CloseOnOutsideClick, TrickleDown.TrickleDown);
+            fishingPanel.RegisterCallback<PointerDownEvent>(CloseFishingMenuOutside, TrickleDown.TrickleDown);
+            fishingHeaderWaters?.RegisterCallback<PointerDownEvent>(CloseFishingMenuOutside, TrickleDown.TrickleDown);
+            fishingSideGear?.RegisterCallback<PointerDownEvent>(CloseFishingMenuOutside, TrickleDown.TrickleDown);
 
             var top = new VisualElement();
             top.AddToClassList("fishing__top");
@@ -309,6 +278,46 @@ namespace Pachari.UI
 
             actionList.Add(fishingPanel);
             RefreshFishingPanel(force: true);
+        }
+
+        // A click anywhere else on the fishing screen closes an open menu.
+        private void CloseFishingMenuOutside(PointerDownEvent evt)
+        {
+            if (fishingMenu == null || evt.target is not VisualElement target) return;
+            // Contains() is false for the element itself, so the menu and pickers are checked too:
+            // a click on the open picker is left to its own handler, which closes the menu.
+            bool Inside(VisualElement element) => element == target || element.Contains(target);
+            if (Inside(fishingMenu) || Inside(fishingRodPicker) || Inside(fishingBaitPicker)) return;
+            CloseFishingMenu();
+        }
+
+        private Button MakeFishingStart()
+        {
+            // Start / Stop fishing at the shown spot: the same as clicking its cast card, but easy to find.
+            fishingStartButton = new Button(() =>
+            {
+                CloseFishingMenu();
+                if (runner?.Current != fishingCast && !CanFishSpot(fishingCast, notify: false))
+                {
+                    // Nothing to fish with: to the recipe of the rod, or to the rods in the bank.
+                    if (RodToMake() is { } recipe) OpenFound(Pachari.Game.NextSteps.RecipeLink(recipe));
+                    else if (RodToPutOn() is { } rod) PutOnRod(rod);
+                    else if (!fishingCast.IsAhead(playerSkills) && FishingRods().Any(r => inventory.Count(r.Id) > 0)) OpenRodMenu();
+                    else CanFishSpot(fishingCast, notify: true);
+                    return;
+                }
+                OnCardClicked(fishingCast);
+                RefreshFishingPanel();
+            });
+            fishingStartButton.AddToClassList("fishing-start");
+            fishingStartTitle = new Label { pickingMode = PickingMode.Ignore };
+            fishingStartTitle.AddToClassList("fishing-start__title");
+            fishingStartButton.Add(fishingStartTitle);
+            fishingStartSub = new Label { pickingMode = PickingMode.Ignore };
+            fishingStartSub.AddToClassList("fishing-start__sub");
+            fishingStartButton.Add(fishingStartSub);
+            if (!phoneLayout) fishingStartButton.AddToClassList("button");
+            return fishingStartButton;
         }
 
         // A spot row on a water tile: the spot's name and the rod it needs (with that rod's icon).
@@ -376,6 +385,12 @@ namespace Pachari.UI
             int rodTier = equipped != null && equipped.IsFishingRod ? equipped.ToolTier : 0;
             // The best rod the player owns (equipped or in the bank).
             int ownedTier = Mathf.Max(rodTier, FishingRods().Where(r => inventory.Count(r.Id) > 0).Select(r => r.ToolTier).DefaultIfEmpty(0).Max());
+            if (fishingFront != null)
+            {
+                RefreshFishingPlace(shown, equipped, bait, rodTier, ownedTier);
+                foreach (var (item, held) in fishingCounts) held.text = inventory.Count(item.Id).ToString("N0");
+                return;
+            }
             foreach (var water in fishingWaterTiles)
             {
                 bool locked = water.Shallows.IsAhead(playerSkills);

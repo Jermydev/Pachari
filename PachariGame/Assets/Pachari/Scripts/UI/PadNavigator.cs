@@ -177,7 +177,7 @@ namespace Pachari.UI
                 if (way.x != 0f && IsInTopBar(spots[i]) && !IsInTopBar(current)) return float.PositiveInfinity;
                 float more = !linksCount && UiFeel.IsItemLink(spots[i]) ? PadSpots.ByTheWay : 0f;
                 var scroll = ScrollOf(spots[i]);
-                if (scroll == home || scroll != null && scroll.parent == current.parent) return more; // a list right above its buttons, as in the panel of a recipe, is one thing with them
+                if (scroll == home || scroll != null && (scroll.parent == current.parent || IsFoot(current.parent) && scroll.parent == current.parent.parent)) return more; // a list right above its buttons, as in the panel of a recipe, is one thing with them
                 // Down leads to what is below, never into a list that stands beside this one.
                 if (way.y != 0f && scroll != null && IsBeside(scroll.contentViewport.worldBound, current.worldBound)) return float.PositiveInfinity;
                 // Where only words can be seen, as over the pieces of a raid boss on a small screen, there is no better way in.
@@ -197,6 +197,10 @@ namespace Pachari.UI
             text.scrollOffset += new Vector2(0f, down * text.contentViewport.layout.height * PartOfAPage);
             return text.scrollOffset != before;
         }
+
+        /// <summary>For a row of buttons that belongs to the list beside or above it.</summary>
+        internal const string FootClass = "list-foot";
+        private static bool IsFoot(VisualElement row) => row != null && row.ClassListContains(FootClass);
 
         // The beginner tips stand over the page, beside what they are about.
         private static bool IsInTip(VisualElement spot) => spot.parent?.parent?.name == "guide-tip";

@@ -32,6 +32,7 @@ namespace Pachari.UI
             var leftBehind = questViewMode == QuestJournalView.Active ? quests.Where(journal.IsLeftBehind).ToList() : new List<QuestDefinition>();
             if (questCountLabel != null) questCountLabel.text = QuestBoardWords.Count(journal, questViewMode);
             if (questBoardStatus != null) Tell(questBoardStatus, QuestBoardWords.Status(journal, questViewMode));
+            ShowActInHead();
             var rows = new List<KeptRows.Row>();
             if (quests.Count == 0)
             {
@@ -64,8 +65,8 @@ namespace Pachari.UI
             string Name(string id) => database.Get(id)?.DisplayName ?? id;
             string xpSkill = definition.IsActFinal && definition.ActXpSkillId != journal.RewardSkill(definition)
                 ? $"{Name(journal.RewardSkill(definition))} + {Name(definition.ActXpSkillId)}" : Name(journal.RewardSkill(definition));
-            string summary = $"REWARD   {gold:N0} gold  ·  {xp:N0} {xpSkill} XP";
-            if (definition.IsActFinal) summary += $"  ·  with the bonus for finishing act {definition.ActNumber}";
+            string summary = phoneLayout ? $"REWARD   {gold:N0} gold  ·  {xp:N0} {xpSkill} XP" : $"{gold:N0} gold and {xp:N0} {xpSkill} XP";
+            if (definition.IsActFinal) summary += (phoneLayout ? "  ·  " : ", ") + $"with the bonus for finishing act {definition.ActNumber}";
             return summary;
         }
 

@@ -44,7 +44,7 @@ namespace Pachari.UI
             var board = currentSession.Achievements;
             questActBanner.text = "ACHIEVEMENTS";
             questCountLabel.text = $"{board.EarnedCount} of {AchievementCatalog.ShownTo(board).Count} earned";
-            questBoardStatus.text = "Goals from the whole game. Each pays gold once, by itself. They also count while you are away.";
+            questBoardStatus.text = phoneLayout ? "Goals from the whole game. Each pays gold once, by itself. They also count while you are away." : "Each pays its gold once, by itself, also while you are away.";
 
             var filters = Div("achievement-filters");
             foreach (string name in new[] { "All", "Earned", "To do" }.Concat(AchievementCatalog.Categories))
@@ -55,7 +55,12 @@ namespace Pachari.UI
                 if (filter == achievementFilter) chip.AddToClassList("quest-tab--selected");
                 filters.Add(chip);
             }
-            questList.Add(filters);
+            if (phoneLayout) questList.Add(filters);
+            else
+            {
+                achievementChoice.Clear();
+                foreach (var one in filters.Children().ToList()) achievementChoice.Add(one);
+            }
 
             var grid = Div("achievement-grid");
             foreach (var achievement in AchievementCatalog.ShownTo(board).OrderBy(a => board.IsEarned(a.Id) ? 1 : 0))
@@ -65,6 +70,7 @@ namespace Pachari.UI
                 if (achievementFilter == "To do" && earned) continue;
                 if (AchievementCatalog.Categories.Contains(achievementFilter) && achievement.Category != achievementFilter) continue;
 
+                if (!phoneLayout) { grid.Add(AchievementRow(achievement)); continue; }
                 var card = Div("quest-card", "achievement-card");
                 if (earned) card.AddToClassList("quest-card--complete");
                 var body = Div("quest-card__body");

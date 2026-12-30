@@ -20,10 +20,14 @@ namespace Pachari.UI
         public RaidGearList(Action made)
         {
             this.made = made;
+            AddToClassList("raid-gears");
             for (int i = 0; i < RaidCatalog.Bosses.Max(b => b.GearIds.Count); i++) Add(MakeRow());
         }
 
         private Raids raids;
+
+        /// <summary>Where the pieces stand on a shelf: the button is only under what can be made now.</summary>
+        public bool OnlyWhatCanBeMade { get; set; }
 
         private VisualElement MakeRow()
         {
@@ -48,8 +52,9 @@ namespace Pachari.UI
                 if (row.Item == null) continue;
                 GearPicture.ShowSmall(row.Icon, row.Item.Icon);
                 row.Name.text = row.Item.DisplayName;
-                ElementDisplay.SetDisplay(row.Make, canMake);
-                MainScreenController.Allow(row.Make, raids.WhyNotMake(row.Item.Id));
+                string whyNot = raids.WhyNotMake(row.Item.Id);
+                ElementDisplay.SetDisplay(row.Make, canMake && (whyNot == null || !OnlyWhatCanBeMade));
+                MainScreenController.Allow(row.Make, whyNot);
             }
         }
     }

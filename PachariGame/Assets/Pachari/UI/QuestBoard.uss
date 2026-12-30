@@ -197,6 +197,7 @@
 .quest-story-tab { flex-direction: column; align-items: stretch; justify-content: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0 14px 0 22px; padding: 7px 16px 9px 16px; border-width: 2px; border-radius: 5px; border-color: rgb(120, 82, 42); background-image: none; background-color: rgb(36, 20, 12); }
 .quest-story-tab:hover, .quest-story-tab:focus { border-color: rgb(222, 164, 78); background-color: rgb(58, 32, 18); }
 .quest-story-tab--selected, .quest-story-tab--selected:hover { border-color: rgb(255, 208, 96); background-color: rgb(74, 42, 22); }
+.quest-story-tab__name { display: none; }
 .quest-story-tab__line { flex-direction: row; align-items: center; justify-content: space-between; }
 .quest-story-tab__act { margin: 0 14px 0 0; padding: 0; flex-shrink: 1; font-size: var(--text-15); letter-spacing: 1px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: normal; color: rgb(232, 190, 104); }
 .quest-story-tab__count { margin: 0; padding: 0; flex-shrink: 0; font-size: var(--text-16); -unity-font-style: bold; color: rgb(250, 232, 190); }

@@ -31,6 +31,7 @@ namespace Pachari.UI
             gatherPanel = null;
             gatherCard = null;
             gatherSkillId = null;
+            SetupBench();
             if (actionsBrowser == null || skillDetailHost == null || skillDetail is not ScrollView scroll) return;
             gatherPanel = Div("gather-panel");
             gatherPanel.name = "gather-panel";
@@ -46,7 +47,7 @@ namespace Pachari.UI
 
         private void OnSkillPageScrolled(float _) => PlaceSidePanels();
         private void OnSidePanelMoved(GeometryChangedEvent _) => PlaceSidePanels();
-        private void OnGatherPageSized(GeometryChangedEvent _) { if (HasGatherCard) FitCardsToWidth(actionList); }
+        private void OnGatherPageSized(GeometryChangedEvent _) { if (HasGatherCard || HasBench) FitCardsToWidth(actionList); }
 
         /// <summary>The panel of a crafting page is never higher than the page shows, and comes along when the page is scrolled.</summary>
         private void PlaceSidePanels()
@@ -75,21 +76,22 @@ namespace Pachari.UI
         private void RefreshGatherCard()
         {
             if (gatherPanel == null) return;
-            bool has = HasGatherCard;
-            if (has != skillDetailHost.ClassListContains("skill-detail-host--place"))
+            bool has = HasGatherCard, open = has || HasBench || !phoneLayout && selected?.Id is "fishing" or "farming"; // the painting is the ground of the page
+            UseBench(HasBench);
+            if (open != skillDetailHost.ClassListContains("skill-detail-host--place"))
             {
-                skillDetailHost.EnableInClassList("skill-detail-host--place", has);
+                skillDetailHost.EnableInClassList("skill-detail-host--place", open);
                 RefreshNextGoal(true); // it stands elsewhere on these pages
             }
             SetDisplay(gatherPanel, has);
             RefreshAreaDots();
             if (!has)
             {
+                if (!HasBench) skillDetail.style.marginBottom = StyleKeyword.Null; // also in Farming and Fishing, which have no front
                 if (gatherSkillId == null) return;
                 gatherPanel.Clear();
                 gatherCard = null;
                 gatherSkillId = null;
-                skillDetail.style.marginBottom = StyleKeyword.Null;
                 return;
             }
             var runs = runner?.Current?.Skill == selected ? runner.Current : null;
@@ -172,6 +174,8 @@ namespace Pachari.UI
         // Every frame while the bar moves.
         private void MoveGatherBar(float progress)
         {
+            MoveBenchBar(progress);
+            MoveFishingBar(progress);
             if (gatherCard == null || gatherCard.Action != runner?.Current) return;
             SetMovingFill(gatherCard.BarFill, progress);
         }

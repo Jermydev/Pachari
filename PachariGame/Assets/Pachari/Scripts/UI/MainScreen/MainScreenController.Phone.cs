@@ -142,7 +142,7 @@ namespace Pachari.UI
         {
             if (camp != null) camp.Lower = phoneLayout ? 50f : 0f;
             towerView?.ArrangeForPhone(phoneLayout);
-            raidView?.LeaveBesideFoe(phoneLayout);
+            raidView?.ArrangeForPhone(phoneLayout);
         }
 
         /// <summary>How far from the left edge a card may begin: on a phone beside the camera, not under it.</summary>

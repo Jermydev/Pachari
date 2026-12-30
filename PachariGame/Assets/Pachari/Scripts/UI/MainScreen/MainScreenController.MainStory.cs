@@ -19,6 +19,7 @@ namespace Pachari.UI
         {
             storyTabButton = root.Q<Button>("quest-tab-story");
             if (storyTabButton == null || storyTabButton.childCount > 0) return;
+            storyTabButton.Add(Words("Quests", "quest-story-tab__name")); // all it says on a computer, where the act stands at the right of the head
             var top = Div("quest-story-tab__line");
             top.Add(storyTabAct = Words("", "quest-story-tab__act"));
             top.Add(storyTabCount = Words("", "quest-story-tab__count"));

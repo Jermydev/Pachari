@@ -59,7 +59,8 @@ namespace Pachari.UI
             Element.name = "raid-view";
             Element.style.display = DisplayStyle.None;
 
-            var header = Add(Element, Box("raid__header party-header"));
+            Element.Add(ground);
+            Element.Add(header);
             Styled(Add(header, pageTitle), "detail__name party-header__title");
             BuildTabs(header);
 
@@ -73,27 +74,28 @@ namespace Pachari.UI
             foreach (var boss in RaidCatalog.Bosses.Append(RaidCatalog.Giant)) row.Add(MakeCard(boss));
             cards[cards.Count - 1].Root.AddToClassList("raid-card--last");
             var columns = Add(lobbyPage, Box("raid__columns"));
+            SoftShade.Behind(columns);
 
             // The boss: what it does.
-            var left = Add(Add(columns, Box("raid__column raid__column--boss")), Scroll());
-            foreach (var label in new[] { bossName, bossText, bossRules }) left.Add(label);
+            bossScroll = Add(bossColumn = Add(columns, Box("raid__column raid__column--boss")), Scroll());
 
             // Supplies, and who gave them.
-            var middle = Add(Add(columns, Box("raid__column raid__column--supplies")), Scroll());
-            Add(middle, Text("raid__caption")).text = "SUPPLIES";
+            var middle = supplyScroll = Add(Add(columns, Box("raid__column raid__column--supplies")), Scroll());
+            supplyHeading = Caption(middle, "Supplies");
             middle.Add(supplyNote);
-            for (int i = 0; i < 4; i++) middle.Add(MakeSupplyRow());
-            Add(middle, Text("raid__caption raid__caption--next")).text = "WHO GAVE WHAT";
+            middle.Add(supplyShelf);
+            for (int i = 0; i < 4; i++) supplyShelf.Add(MakeSupplyRow());
+            giftHeading = Caption(middle, "Who gave what", "raid__caption raid__caption--next");
             middle.Add(giftList);
 
             // What it gives; for the giant also how far it is.
-            var right = Add(lobbyRewards = Add(columns, Box("raid__column raid__column--last")), Scroll());
+            var right = rewardScroll = Add(lobbyRewards = Add(columns, Box("raid__column raid__column--last")), Scroll());
             giantBar.Add(giantFill);
             giantBar.Add(giantHealth);
             shardLine.Add(shardIcon);
             shardLine.Add(shardCount);
             Hover(shardIcon, () => Viewed.ShardId);
-            foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, bossPay, shardLine }) right.Add(part);
+            foreach (var part in new VisualElement[] { rewardHeading, giantBar, giantParts, winShelf, bossPay, shardLine }) right.Add(part);
             right.Add(gear = new RaidGearList(Refresh));
 
             readyButton = MakeButton("", () => { if (OnlyLooks) BringFriend?.Invoke(); else raids.SetReady(!raids.IsReady); }, "raid-ready");
@@ -104,6 +106,7 @@ namespace Pachari.UI
             BuildPartyBar();
             BuildFight();
             BuildResult();
+            ArrangeForPhone(false);
         }
 
         // Long texts scroll when the player has chosen larger letters.
@@ -201,10 +204,17 @@ namespace Pachari.UI
             string order = $"First it is weak to {weak[0]}" + string.Concat(weak.Skip(1).Select(word => ", then to " + word));
             string use = "Class, weapon, points and element stay the same until it is over, so choose before you start."
                 + (RaidFighter.Styles.Any(style => raids.CanUse(style) && session.Combat.CanBeCrushed(boss, style)) ? " Take a class with good armor." : "");
-            bossRules.text = boss.IsGiant
-                ? $"{order}, and then it starts again. {use}\n\nAt least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work."
+            string giantRules = $"At least {RaidCatalog.MinimumPlayers} of you have to hit it at the same time. Its wounds stay until Sunday ends, so you can come back as often as you like. If you fall, you stand up again after a minute. Every new player adds about {RaidCatalog.GiantHours:0} hours of work.";
+            if (!onPhone)
+            {
+                bossMeta.text = boss.IsGiant ? "All weekend" : $"Level {boss.Level}, {boss.Minutes} minutes";
+                bossStand.image = PictureOf(boss);
+                ShowWeak(weak, boss.IsGiant ? "Weak to, one after the other, and then again" : "Weak to, while its health goes down");
+            }
+            bossRules.text = !onPhone ? boss.IsGiant ? $"{giantRules} {use}" : $"{use} If you fall, you are out, but you lose nothing." : boss.IsGiant
+                ? $"{order}, and then it starts again. {use}\n\n{giantRules}"
                 : $"{order}. {WhenItChanges(boss.Phases)} {use}\n\nYou have {boss.Minutes} minutes. If you fall, you are out, but you lose nothing.";
-            bossPay.text = boss.IsGiant
+            if (!onPhone) ShowPay(boss); else bossPay.text = boss.IsGiant
                 ? $"When it falls, you get {RaidCatalog.GiantGold(raids.BestLevel):N0} gold (more with a higher level), {RaidCatalog.GiantShards} shards and a trophy, even if you are away then. For that you have to do a fair part."
                 : $"{WinText(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false))}"
                   + "\n\n"
@@ -227,15 +237,34 @@ namespace Pachari.UI
         /// <param name="weaponBonus">What adds to the combat XP, in percent, without a meal: that can be over before the raid is.</param>
         internal static string WinText(RaidBoss boss, int level, Stance stance = Stance.Attack, int weaponBonus = 0, int guardBonus = 0)
         {
+            var (gold, weapon, defence, why) = WinParts(boss, level, stance, weaponBonus, guardBonus);
+            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear.{why}"
+                + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
+        }
+
+        private static (double gold, double weapon, double defence, string why) WinParts(RaidBoss boss, int level, Stance stance, int weaponBonus, int guardBonus)
+        {
             var (gold, xp) = RaidRewards.WinPay(boss, level);
             var (weapon, defence) = GuardRules.Shared(stance, xp);
-            weapon *= 1 + weaponBonus / 100.0;
-            defence *= 1 + guardBonus / 100.0;
             int above = level - boss.Level;
             string why = above > RaidRewards.FreeLevelsAbove ? $" You are {above} levels above it, so you get {100 * gold / boss.Gold:0}% of the gold and XP. The shards and the gear stay the same."
                 : above < 0 ? $" You are {(above == -1 ? "1 level" : $"{-above} levels")} below it, so you get {100 * xp / boss.Xp:0}% of the XP." : "";
-            return $"A win pays you {Math.Round(gold):N0} gold, {Short(Math.Round(weapon))} combat XP, {Short(Math.Round(defence))} Defense XP and {RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards} shards. In {boss.GearDropPercent:0.##}% of all wins you also get a piece of gear.{why}"
-                + $"\n\nFor all of that you have to do {100 * RaidCatalog.FairPart:0}% of an even part of the damage. With less you get less gold and XP, and no shards.";
+            return (gold, weapon * (1 + weaponBonus / 100.0), defence * (1 + guardBonus / 100.0), why);
+        }
+
+        /// <summary>On a computer the pay stands on a shelf, and only what a picture can not say is written.</summary>
+        private void ShowPay(RaidBoss boss)
+        {
+            string trophy = raids.HasTrophy(boss.Id) ? "" : $" The trophy gives +{RaidCatalog.TrophyXpPercent}% gathering and crafting XP (not Farming).";
+            if (boss.IsGiant)
+            {
+                ShowWin($"{RaidCatalog.GiantGold(raids.BestLevel):N0}", $"{RaidCatalog.GiantShards}", null, null, boss);
+                bossPay.text = "You get this when it falls, even if you are away then. For that you have to do a fair part. A higher level gets more gold." + trophy;
+                return;
+            }
+            var (gold, weapon, defence, why) = WinParts(boss, raids.BestLevel, session.Combat.StanceOf(raids.Style), session.Combat.XpBonusElsewhere(raids.Style, raids.Style, false), session.Combat.XpBonusElsewhere("defence", raids.Style, false));
+            ShowWin($"{Math.Round(gold):N0}", $"{RaidCatalog.MinimumShards} to {RaidCatalog.MaximumShards}", Short(Math.Round(weapon)), Short(Math.Round(defence)), boss);
+            bossPay.text = $"Do at least {100 * RaidCatalog.FairPart:0}% of an even part of the damage, or you get less gold and XP, and no shards.{why}{trophy}";
         }
 
         private void RefreshGear(RaidBoss boss)
@@ -244,7 +273,8 @@ namespace Pachari.UI
             gear.Refresh(raids, database, boss, !OnlyLooks);
             if (boss.IsGiant) return;
             shardIcon.image = database.FindItem(boss.ShardId)?.Icon;
-            shardCount.text = $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice{(OnlyLooks ? ", in your bank" : "")}.";
+            shardCount.text = !onPhone ? $"One of these comes with {boss.GearDropPercent:0.##}% of all wins. {RaidCatalog.ShardsForGear} shards make one of your choice{(OnlyLooks ? ", in your bank" : "")}. You have {session.Inventory.Count(boss.ShardId):N0}."
+                : $"You have {session.Inventory.Count(boss.ShardId):N0} shards. {RaidCatalog.ShardsForGear} make a piece of your choice{(OnlyLooks ? ", in your bank" : "")}.";
         }
 
         /// <summary>What to bring to the fight itself: the potions are drunk during it, from the player's own bank.</summary>
@@ -279,6 +309,9 @@ namespace Pachari.UI
             int group = raids.SuppliesFor(boss), camp = Math.Min(raids.PlayersInCamp, RaidCatalog.MaximumPlayers);
             // The numbers follow who is ready, not who sits at the fire: so it says that, and what comes on top.
             bool more = !done && !boss.IsGiant && camp > group;
+            if (!onPhone) supplyHeading.text = done ? "Supplies" : $"Supplies for {group} players, {(boss.IsGiant ? "once for the whole weekend" : "used up when the raid starts")}";
+            SetDisplay(supplyNote, onPhone || done);
+            supplyHeading.tooltip = boss.IsGiant ? "" : $"For everyone who is ready, and for at least {RaidCatalog.MinimumPlayers}";
             supplyNote.text = done ? "The camp has brought everything for this weekend."
                 : boss.IsGiant ? $"Needed once for the whole weekend, for {group} players."
                 : (more ? $"The numbers are for {group} players. When all {camp} of you are ready, it takes more." : $"The numbers are for {group} players: everyone who is ready, and at least {RaidCatalog.MinimumPlayers}.")
@@ -296,7 +329,9 @@ namespace Pachari.UI
                 row.Count.text = done ? "Done" : $"{stocked:N0} / {needed:N0}";
                 row.Count.EnableInClassList("raid-supply__count--done", done || stocked >= needed);
                 SetBar(row.Fill, done ? 1 : (double)stocked / needed);
-                row.Own.text = $"You have {own:N0}" + (more ? $" · {supply.PerPlayer * camp:N0} for all {camp} of you" : "");
+                row.Own.text = onPhone ? $"You have {own:N0}" + (more ? $" · {supply.PerPlayer * camp:N0} for all {camp} of you" : "")
+                    : (own > 0 ? $"you have {own:N0}" : "you have none") + (more ? $"\n{supply.PerPlayer * camp:N0} for all {camp}" : "");
+                row.Root.EnableInClassList("raid-supply--none", own == 0 && !done && stocked < needed);
                 int room = raids.RoomFor(boss, supply.ItemId);
                 // First what this group still needs, then some for a bigger one.
                 row.Amount = (int)Math.Min(own, stocked < needed ? Math.Min(room, needed - stocked) : room);
@@ -304,8 +339,10 @@ namespace Pachari.UI
                 row.Give.text = row.Amount <= 0 ? "Give" : session.IsLocked(supply.ItemId) ? "Locked" : session.IsInUse(supply.ItemId) ? "Give these too" : stocked >= needed ? $"{row.Amount:N0} extra" : $"Give {row.Amount:N0}";
                 row.Give.SetEnabled(row.Amount > 0 && !raids.IsGiving);
                 SetDisplay(row.Give, !OnlyLooks);
+                row.Give.style.visibility = onPhone || row.Amount > 0 ? StyleKeyword.Null : Visibility.Hidden; // nothing to give, nothing to press
             }
             var given = raids.Board.gifts.Where(g => g.boss == boss.Id).ToList();
+            foreach (var part in new VisualElement[] { giftHeading, giftList }) SetDisplay(part, onPhone || given.Count > 0);
             string now = string.Join("\n", given.Select(g => $"{g.name}: {g.count:N0} {g.item}"));
             if (now == giftsShown) return;
             giftsShown = now;
@@ -320,7 +357,7 @@ namespace Pachari.UI
         {
             var giant = raids.Board.giant;
             RefreshRoles(!boss.IsGiant);
-            rewardHeading.text = boss.IsGiant ? "THE GIANT'S HEALTH" : "REWARDS";
+            rewardHeading.text = onPhone ? boss.IsGiant ? "THE GIANT'S HEALTH" : "REWARDS" : boss.IsGiant ? "The giant's health" : "A win gives";
             SetDisplay(giantBar, boss.IsGiant);
             SetDisplay(giantParts, boss.IsGiant);
             if (boss.IsGiant)
@@ -367,7 +404,7 @@ namespace Pachari.UI
         {
             var card = new BossCard { Boss = boss, Root = Box("raid-card"), Mark = Text("raid-card__mark") };
             card.Root.name = "raid-card-" + boss.Id;
-            Add(card.Root, Picture("raid-card__picture")).image = Resources.Load<Texture2D>(PicturePath + boss.Id);
+            Add(card.Root, Picture("raid-card__picture")).image = PictureOf(boss);
             var body = Add(card.Root, Box("raid-card__body"));
             Add(body, Text("raid-card__name")).text = boss.Name;
             Add(body, Text("raid-card__level")).text = boss.IsGiant ? "Weekend giant" : $"Level {boss.Level}";
@@ -388,7 +425,7 @@ namespace Pachari.UI
                 Root = Box("raid-supply"), Fill = Box("raid-supply__fill"), Icon = Picture("raid-supply__icon"),
                 Name = Text("raid-supply__name"), Count = Text("raid-supply__count"), Own = Text("raid-supply__own")
             };
-            row.Give = MakeButton("Give", () => Give(Viewed, row.ItemId, row.Amount), null, "raid__small-button");
+            row.Give = MakeButton("Give", () => Give(Viewed, row.ItemId, row.Amount), null, "raid__small-button word-button");
             row.Root.Add(row.Icon);
             var body = Add(row.Root, Box("raid-supply__body"));
             var line = Add(body, Box("raid-supply__line"));

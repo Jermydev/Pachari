@@ -76,11 +76,21 @@ namespace Pachari.UI
         private void FitFishingMenu(VisualElement menu)
         {
             var page = skillDetail;
-            if (phoneLayout || page == null || menu.style.flexWrap == Wrap.Wrap || menu.worldBound.yMax <= page.worldBound.yMax) return;
+            if (phoneLayout || page == null) return;
+            if (fishingFront != null) KeepOnPage();
+            if (menu.style.flexWrap == Wrap.Wrap || menu.worldBound.yMax <= page.worldBound.yMax && menu.layout.height <= page.layout.height - 8f) return;
             menu.style.width = 2f * FishingMenuWidth;
             menu.style.flexDirection = FlexDirection.Row;
             menu.style.flexWrap = Wrap.Wrap;
             foreach (var line in menu.Children()) line.style.width = Length.Percent(line.ClassListContains("fishing-menu__row") ? 50f : 100f);
+
+            // The two words stand in the middle of the page, so a list below them moves up and to the left until all of it is seen.
+            void KeepOnPage()
+            {
+                float over = menu.worldBound.xMax - page.worldBound.xMax + 24f, below = menu.worldBound.yMax - page.worldBound.yMax + 6f;
+                if (over > 1f) menu.style.left = Mathf.Max(0f, menu.layout.x - over);
+                if (below > 1f) menu.style.top = Mathf.Max(0f, menu.layout.y - below);
+            }
         }
 
         // One menu line: icon, name, a detail line and a state on the right.

@@ -171,7 +171,7 @@ namespace Pachari.Tests
         }
 
         [Test]
-        public void TheNotesBesideTheCatchTableNeverLieOverIt()
+        public void TheWatersAndTheCatchLeaveEachOtherRoom()
         {
             Play(60, false).Fire.SawPrologue();
             root.Q("profile-screen").style.display = DisplayStyle.None;
@@ -179,15 +179,10 @@ namespace Pachari.Tests
             {
                 Call("Select", database.Get("fishing"));
                 Frames();
-                var table = root.Q(className: "fishing__table--header");
-                var notes = root.Query(className: "fishing-corner").ToList().Where(IsSeen).ToList();
-                Assert.AreEqual(2, notes.Count, where);
-                // The table goes by under them when the page is scrolled, so they have to be beside it and not only below.
-                foreach (var note in notes)
-                    if (Mathf.Min(note.worldBound.xMax, table.worldBound.xMax) - Mathf.Max(note.worldBound.xMin, table.worldBound.xMin) > 1f) wrong.Add($"{where}: the note at {note.worldBound} over the table at {table.worldBound}");
-                foreach (var button in root.Q(className: "detail__heading--fishing").Children().Where(e => e is Button && IsSeen(e)))
-                    if (Meet(button.worldBound, root.Q(className: "fishing-header").worldBound)) wrong.Add($"{where}: {button.name} lies over the waters");
-                if (where == "1920x1080, 100%") Assert.AreEqual(760f, table.layout.width, 5f, "as it always was");
+                VisualElement waters = root.Q(className: "water-shelf"), front = root.Q(className: "water-front"), table = root.Q(className: "water-catch");
+                Assert.IsTrue(IsSeen(waters) && IsSeen(front) && IsSeen(table), where);
+                LookOver(where, root.Q(className: "fishing--place"));
+                if (front.worldBound.yMin < waters.worldBound.yMax - 1f || table.worldBound.yMin < front.worldBound.yMax - 1f) wrong.Add($"{where}: they lie over each other, {waters.worldBound}, {front.worldBound}, {table.worldBound}");
             }
             AllFits();
         }
@@ -213,7 +208,7 @@ namespace Pachari.Tests
                 if (box.yMax > page.yMax + 1f || box.xMax > page.xMax + 1f) wrong.Add($"{where}: the menu ends at {box.max}, the page at {page.max}");
                 LookOver(where, menu);
                 int columns = rows.Select(r => Mathf.RoundToInt(r.worldBound.x)).Distinct().Count();
-                if (where == "1920x1080, 100%") Assert.AreEqual((1, 480f), (columns, menu.layout.width), "as it always was");
+                if (where == "1920x1080, 100%") Assert.AreEqual((2, 960f), (columns, menu.layout.width), "beside each other, so that nothing has to be scrolled");
                 Call("CloseFishingMenu");
             }
             AllFits();
@@ -405,12 +400,13 @@ namespace Pachari.Tests
                 Call("SelectCraftingRecipe", recipes[0]);
                 session.Runner.Tick(.1f); // the time is written anew as the work goes on
                 Frames();
-                VisualElement active = root.Q("crafting-active-panel"), page = root.Q<ScrollView>("skill-detail").contentViewport;
-                Assert.IsTrue(IsSeen(active), where);
-                LookOver(where, active);
-                if (active.worldBound.yMax > page.worldBound.yMax + 1f) wrong.Add($"{where}: the running work ends below the page, {active.worldBound} in {page.worldBound}, with {root.Q("crafting-words").worldBound}");
-                float words = root.Q<ScrollView>("crafting-words").contentViewport.layout.height;
-                if (words < 200f) wrong.Add($"{where}: only {words} left for the words of the recipe");
+                VisualElement bench = root.Q("bench"), page = bench.parent;
+                Assert.IsTrue(IsSeen(bench), where);
+                LookOver(where, bench);
+                var stop = root.Q<Button>("crafting-stop");
+                Assert.IsTrue(IsSeen(stop) && stop.text == $"Stop {recipes[1].DisplayName}", $"{where}: {stop.text}");
+                foreach (var part in bench.Query<Button>().ToList().Cast<VisualElement>().Append(root.Q("crafting-selected-summary")).Append(root.Q("crafting-selected-status")).Where(IsSeen))
+                    if (part.worldBound.yMax > page.worldBound.yMax + 1f || part.worldBound.xMax > page.worldBound.xMax + 1f) wrong.Add($"{where}: {part.name} ends outside, {part.worldBound} in {page.worldBound}");
             }
             AllFits();
         }
