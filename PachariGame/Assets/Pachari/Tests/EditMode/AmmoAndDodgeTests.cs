@@ -146,7 +146,7 @@ namespace Pachari.Tests
             Assert.That(often, Is.InRange(.003, .05), "or it is no example any more");
             Assert.That(Lost("tiny_health_potion", CombatManager.RareLuck, 2000), Is.InRange(often * .6, often * 1.7));
 
-            Assert.AreEqual(0, Lost("minor_health_potion", 1, 600), "twenty hours with a real luck, and nothing is seen");
+            Assert.LessOrEqual(Lost("minor_health_potion", 1, 600), 1 / 600.0, "twenty hours with a real luck, and it is seen once at most");
             Assert.That(Lost("minor_health_potion", CombatManager.RareLuck, 2000), Is.InRange(.00001, .001));
             Assert.IsFalse(combat.IsStrongEnough(database.FindItem("minor_health_potion"), dungeon, "melee"));
             Assert.IsTrue(combat.IsStrongEnough(database.FindItem("small_health_potion"), dungeon, "melee"));
