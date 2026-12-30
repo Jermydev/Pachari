@@ -13,6 +13,9 @@ namespace Pachari.UI
         /// <summary>"Take my best" for one enemy or for a whole dungeon, as this class: takes it and says what came of it.</summary>
         public System.Func<string, CombatEnemyDefinition, DungeonDefinition, string> TakeBest;
 
+        /// <summary>A weapon, a shield, points or an element chosen in a fight count from now on: told with the part of the page that changed.</summary>
+        public System.Action<VisualElement> Settled;
+
         private DamageTypePicker typePicker;
         private DamageSigns cardSigns;
         private Label cardWhy, cardTaken;
@@ -24,7 +27,7 @@ namespace Pachari.UI
         private void BuildTypes()
         {
             gearRow.parent.Q("damage-type")?.RemoveFromHierarchy(); // the screen can be set up again on the same root
-            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker { Foe = () => FoeOnPage });
+            gearRow.parent.Insert(gearRow.parent.IndexOf(gearRow) + 1, typePicker = new DamageTypePicker { Foe = () => FoeOnPage, Settled = part => Settled?.Invoke(part) });
         }
 
         // Below the outlook of the chosen enemy: its signs, one line why, what that means for the player, and the button.

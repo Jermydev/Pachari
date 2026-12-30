@@ -47,6 +47,7 @@ namespace Pachari.UI
             if (combatPanel == null) return;
             combatPanel.SpecialsWanted -= ShowSpecials; combatPanel.SpecialsWanted += ShowSpecials;
             combatPanel.TakeBest = TakeBest;
+            combatPanel.Settled = part => lively?.Pop(part);
             combatPanel.PotionsWanted -= OpenPotionShop; combatPanel.PotionsWanted += OpenPotionShop;
             combatPanel.DungeonEntered -= TakeStrongPotions; combatPanel.DungeonEntered += TakeStrongPotions;
             combatPanel.DungeonSceneChanged -= OnDungeonSceneChanged; combatPanel.DungeonSceneChanged += OnDungeonSceneChanged;

@@ -54,6 +54,8 @@
 
 /* ===== Small touches (LivelyTouches): on for a moment, then back by the transition. All of it needs .feel. ===== */
 .feel .bank-slot__icon, .feel .resource-change-entry__icon { transition-property: scale; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
+.feel .combat-equipment-slot__icon, .feel .element-now__sign, .feel .damage-type__points > .button { transition-property: scale; transition-duration: 0.28s; transition-timing-function: ease-out-back; }
+.feel .combat-equipment-slot__icon.lively-pop, .feel .element-now__sign.lively-pop, .feel .damage-type__points > .button.lively-pop { scale: 1.15; transition-duration: 0s; }
 .feel .bank-slot__icon.lively-pop { scale: 1.22; transition-duration: 0s; }
 .feel .resource-change-entry__icon.lively-pop { scale: 1.4; transition-duration: 0s; }
 .feel .bar, .feel .camp-goal__track { transition-property: background-color; transition-duration: 0.3s; transition-timing-function: ease-out; }

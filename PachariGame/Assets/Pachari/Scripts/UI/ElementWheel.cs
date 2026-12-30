@@ -135,10 +135,12 @@ namespace Pachari.UI
                 var type = (CombatDamageType)sign.userData;
                 bool isOpen = combat.IsOpen(type);
                 long held = combat.RunesHeld(type);
-                sign.Q<Label>().text = !isOpen ? $"Level {combat.OpensAt(type)}" : held > 0 ? BankView.ShortCount(held) : "none";
+                bool waits = combat.NextType("magic") == type;
+                sign.Q<Label>().text = waits ? DamageWords.Next : !isOpen ? $"Level {combat.OpensAt(type)}" : held > 0 ? BankView.ShortCount(held) : "none";
                 sign.Q<Image>().tintColor = isOpen ? Color.white : Dark;
                 sign.EnableInClassList("element-wheel__place--closed", !isOpen);
-                sign.EnableInClassList("element-wheel__place--none", isOpen && held == 0);
+                sign.EnableInClassList("element-wheel__place--none", isOpen && held == 0 && !waits);
+                sign.EnableInClassList("element-wheel__place--next", waits); // chosen in a fight: it counts from the next enemy on
                 sign.EnableInClassList("element-wheel__place--chosen", type == combat.Element);
             }
             ShowMiddle();

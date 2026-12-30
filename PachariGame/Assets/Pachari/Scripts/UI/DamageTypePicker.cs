@@ -23,12 +23,17 @@ namespace Pachari.UI
         private readonly Action chosen;
         private readonly Button element;
         private readonly Image elementSign = new() { scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-        private readonly Label elementName = new() { pickingMode = PickingMode.Ignore }, elementRunes = new() { pickingMode = PickingMode.Ignore };
+        private readonly Label elementName = new() { pickingMode = PickingMode.Ignore }, elementRunes = new() { pickingMode = PickingMode.Ignore }, nextName = new() { pickingMode = PickingMode.Ignore };
+        private readonly Image nextSign = new() { scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+        private readonly VisualElement nextLine = new() { pickingMode = PickingMode.Ignore };
+        private CombatDamageType? waited; // what waited for the next enemy when it was drawn last
         private readonly ElementWheel wheel;
         private CombatManager combat;
 
         /// <summary>The enemy on the page now, whose rings the wheel shows, or null.</summary>
         public Func<WeakSpot> Foe;
+        /// <summary>What was chosen in a fight counts from now on: told with the part that changed.</summary>
+        public Action<VisualElement> Settled;
 
         /// <param name="chosen">The page to draw again after a click, where the fight does not do it.</param>
         public DamageTypePicker(Action chosen = null)
@@ -39,9 +44,8 @@ namespace Pachari.UI
             Add(line = new Label { name = "damage-type-line" });
             line.AddToClassList("damage-type__line");
             points.AddToClassList("damage-type__points");
-            // "Blunt tips" says both already.
             foreach (var type in new[] { CombatDamageType.Piercing, CombatDamageType.Slashing, CombatDamageType.Blunt })
-                MakeButton(points, pointButtons, type, "arrow-points-", type == CombatDamageType.Blunt ? DamageWords.Points(type).Replace(' ', '\n') : $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}");
+                MakeButton(points, pointButtons, type, "arrow-points-", PointText(type, false));
             Add(points);
             elements.AddToClassList("damage-type__elements");
             foreach (var type in DamageTypes.Elements) MakeButton(elements, elementButtons, type, "element-", DamageWords.Name(type)).style.color = DamageColours.ForWords(type);
@@ -53,8 +57,18 @@ namespace Pachari.UI
             elementSign.AddToClassList("element-now__sign");
             elementName.AddToClassList("element-now__name");
             elementRunes.AddToClassList("element-now__runes");
+            nextLine.AddToClassList("element-now__next");
+            nextSign.AddToClassList("element-now__next-sign");
+            nextName.AddToClassList("element-now__next-name");
+            var then = new Label("then") { pickingMode = PickingMode.Ignore };
+            then.AddToClassList("element-now__then");
+            foreach (var part in new VisualElement[] { then, nextSign, nextName }) nextLine.Add(part);
+            var names = new VisualElement { pickingMode = PickingMode.Ignore };
+            names.AddToClassList("element-now__names");
+            names.Add(elementName);
+            names.Add(nextLine);
             element.Add(elementSign);
-            element.Add(elementName);
+            element.Add(names);
             element.Add(elementRunes);
             wheel = new ElementWheel(element, chosen);
             Add(note = new Label { name = "damage-type-note" });
@@ -77,6 +91,19 @@ namespace Pachari.UI
             elementName.style.color = DamageColours.ForWords(now);
             elementRunes.text = held > 0 ? $"{BankView.ShortCount(held)} {(held == 1 ? "rune" : "runes")}" : $"No {AmmoWords.Runes(now)}";
             element.EnableInClassList("element-now--none", held == 0);
+            var next = combat.NextType("magic");
+            SetDisplay(nextLine, next != null);
+            if (next is not { } then) return;
+            nextSign.image = Signs.Of(then);
+            nextName.text = DamageWords.Name(then);
+            nextName.style.color = DamageColours.ForWords(then);
+        }
+
+        // "Blunt tips" says both already.
+        private static string PointText(CombatDamageType type, bool waits)
+        {
+            var (first, second) = type == CombatDamageType.Blunt && DamageWords.Points(type).Split(' ') is { Length: 2 } words ? (words[0], words[1]) : (DamageWords.Points(type), DamageWords.Of(type));
+            return $"{first}\n{(waits ? DamageWords.Next : second)}";
         }
 
         private bool IsOnPhone
@@ -92,7 +119,7 @@ namespace Pachari.UI
         private void ShowRunes(Button button, CombatDamageType type)
         {
             long held = combat.RunesHeld(type);
-            string text = $"{DamageWords.Name(type)}\n<size=85%>{(held > 0 ? BankView.ShortCount(held) : combat.IsOpen(type) ? "none" : $"level {combat.OpensAt(type)}")}</size>";
+            string text = $"{DamageWords.Name(type)}\n<size=85%>{(combat.NextType("magic") == type ? DamageWords.Next : held > 0 ? BankView.ShortCount(held) : combat.IsOpen(type) ? "none" : $"level {combat.OpensAt(type)}")}</size>";
             if (button.text != text) button.text = text;
             button.EnableInClassList("damage-type__none", held == 0);
         }
@@ -112,6 +139,7 @@ namespace Pachari.UI
             this.combat = combat;
             bool isMage = style == "magic", isArcher = style == "ranged";
             var now = combat.DamageTypeOf(style);
+            var next = combat.NextType(style);
             line.text = isArcher ? "Arrow points" : isMage ? "Element" : $"Type of damage: {DamageWords.Name(now)}";
             line.tooltip = isArcher ? PointsHelp : isMage ? AmmoWords.ElementHelp : "It comes from the weapon you hold.";
             SetDisplay(points, isArcher);
@@ -124,11 +152,16 @@ namespace Pachari.UI
             {
                 var type = (CombatDamageType)button.userData;
                 button.EnableInClassList("damage-type__chosen", type == (isMage ? combat.Element : combat.ArrowPoints));
+                button.EnableInClassList("damage-type__next", type == next);
                 bool isOpen = combat.IsOpen(type);
                 button.SetEnabled(isOpen);
                 button.tooltip = !isOpen ? AmmoWords.OpensAt(type, combat.OpensAt(type)) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
                 if (isMage) ShowRunes(button, type);
+                else if (isArcher && PointText(type, type == next) is var text && button.text != text) button.text = text;
             }
+            if (waited != null && next == null && waited == (isMage ? combat.Element : combat.ArrowPoints))
+                Settled?.Invoke(isMage && !phone ? elementSign : (isMage ? elementButtons : pointButtons).Find(b => waited.Equals(b.userData)));
+            waited = next;
             note.text = isMage ? $"{combat.BareText(style)}." : $"{combat.BareText(style)}, whatever you choose here.";
             SetDisplay(note, isArcher ? now != combat.ArrowPoints : combat.IsBare(style));
         }

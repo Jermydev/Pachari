@@ -336,6 +336,74 @@ namespace Pachari.Tests
             Assert.IsTrue(combat.IsActive, "the fight goes on");
         }
 
+        // Another weapon, chosen while the fight goes on.
+        private static void Take(GameSession session, string owner, ItemDefinition next)
+        {
+            session.Inventory.Set(next.Id, 1);
+            Assert.IsTrue(session.Combat.TryEquipItem(owner, EquipmentSlot.Tool, next), session.Combat.LastMessage);
+            Assert.AreSame(next, session.Combat.NextWeapon(owner));
+        }
+
+        /// <summary>What was chosen in a fight stands beside what is used now, on the button, on the wheel and in the corner of the slot, and all of it can be read.</summary>
+        [Test] public void WhatWaitsForTheNextEnemyStandsBesideWhatIsUsedNow() => Cases.Run(this);
+        private void WhatWaitsForTheNextEnemyStandsBesideWhatIsUsedNow([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var wrong = new List<string>();
+            void Whole(VisualElement part, string where)
+            {
+                foreach (var label in part.Query<Label>().ToList()) if (IsSeen(label) && label.text.Length > 0 && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
+            }
+            void Corner(string style, string cell, ItemDefinition next)
+            {
+                var slot = Cells.Single(e => e.ClassListContains(cell));
+                var corner = slot.Q("slot-next");
+                Assert.IsNotNull(corner, $"{style} {cell}");
+                Assert.AreSame(next.Icon, corner.Q<Image>().image);
+                Assert.AreEqual($"{next.DisplayName} from the next enemy on.", CombatPanel.WaitsAt(slot), "on its card");
+                Whole(corner, $"{style} {cell}");
+                if (!IsIn(corner.worldBound, slot.worldBound)) wrong.Add($"{style} {cell}: {corner.worldBound} is outside of the slot {slot.worldBound}");
+                if (slot.Q<Label>(className: "gear-slot__word") is { } word && IsSeen(word) && Meet(corner.worldBound, word.worldBound, 4f)) wrong.Add($"{style} {cell}: it lies over the word of the slot");
+            }
+
+            var session = Fighter("magic", true);
+            session.Combat.TakeType(CombatDamageType.Lightning); // the longest name
+            Frames();
+            Click(NowElement);
+            Click(OnWheel(CombatDamageType.Water));
+            Assert.IsNull(Wheel, "it closes by itself");
+            Assert.AreEqual((CombatDamageType.Lightning, CombatDamageType.Water, true), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault(), session.Combat.IsActive));
+            Frames();
+            Assert.AreEqual("Lightning then Water", string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text).Take(3)));
+            Whole(NowElement, "the button");
+            Click(NowElement);
+            Frames();
+            Assert.AreEqual("next", OnWheel(CombatDamageType.Water).Q<Label>().text);
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Water) }, Wheel.Query<Button>(className: "element-wheel__place--next").ToList());
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Lightning) }, Wheel.Query<Button>(className: "element-wheel__place--chosen").ToList());
+            Whole(Wheel, "the wheel");
+            Wheel.Close();
+
+            session = Fighter("ranged", true);
+            Frames();
+            Click(Board.Q<Button>("arrow-points-blunt"));
+            var bow = database.FindItem("yew_bow");
+            Take(session, "ranged", bow);
+            Frames();
+            var waits = Board.Query<Button>(className: "damage-type__next").ToList().Single();
+            Assert.AreEqual(("arrow-points-blunt", "Blunt\nnext"), (waits.name, waits.text));
+            Assert.AreEqual("Needle\npiercing", Board.Q<Button>("arrow-points-piercing").text);
+            Corner("ranged", "gear-cell--weapon", bow);
+
+            session = Fighter("melee", true);
+            var maul = database.FindItem("icebreaker_maul");
+            Take(session, "melee", maul);
+            Frames();
+            Corner("melee", "gear-cell--weapon", maul);
+            if (Cells.Single(e => e.ClassListContains("gear-cell--offhand")) is Button) Corner("melee", "gear-cell--offhand", maul); // it takes that hand too
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         /// <summary>With real clicks on the fight page: chosen, taken back by a click on what is used now, chosen again, and in the hands when the next enemy comes.</summary>
         [Test]
         public void WhatIsChosenInAFightCanBeTakenBackAndCountsForTheNextEnemy()
@@ -444,6 +512,46 @@ namespace Pachari.Tests
             Call("WearChosen", new List<GearSwap> { Swap(bow), Swap(hood) });
             Assert.AreEqual(bow, session.Combat.NextWeapon("ranged"));
             CollectionAssert.Contains(((NotificationLog)Get("notifications")).Entries.Select(e => e.Text), "Put on 1 piece. Yew Bow from the next enemy on.");
+        }
+
+        /// <summary>In a raid the card says "after this fight". When it counts, the part that changed moves a little, once.</summary>
+        [Test]
+        public void WhatWaitedSettlesInItsPlace()
+        {
+            Size(1920, 1080);
+            var session = Fighter("magic", true);
+            var combat = session.Combat;
+            var settled = new List<string>();
+            ((CombatPanel)Get("combatPanel")).Settled = part => settled.Add(part.GetClasses().First(c => c is "element-now__sign" or "combat-equipment-slot__icon"));
+            combat.TakeType(CombatDamageType.Fire);
+            Frames();
+            void NextEnemy()
+            {
+                Frames(1);
+                for (int i = 0; i < 40000 && (combat.NextType("magic") != null || combat.NextWeapon("magic") != null); i++) combat.Tick(.25f);
+                Frames();
+            }
+
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice));
+            Frames();
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Fire));
+            Frames();
+            CollectionAssert.IsEmpty(settled, "taken back");
+            Assert.IsTrue(combat.ChooseType(CombatDamageType.Ice));
+            NextEnemy();
+            Assert.AreEqual(CombatDamageType.Ice, combat.Element);
+            CollectionAssert.AreEqual(new[] { "element-now__sign" }, settled);
+
+            var staff = database.FindItem("oak_staff");
+            var elsewhere = combat.FightsElsewhere;
+            combat.FightsElsewhere = () => true;
+            Take(session, "magic", staff);
+            Frames();
+            Assert.AreEqual(staff.DisplayName + " after this fight.", CombatPanel.WaitsAt(Cells.Single(e => e.ClassListContains("gear-cell--weapon"))));
+            combat.FightsElsewhere = elsewhere;
+            NextEnemy();
+            Assert.AreEqual(staff.Id, session.Equipment.GetItemId("magic", EquipmentSlot.Tool));
+            CollectionAssert.AreEqual(new[] { "element-now__sign", "combat-equipment-slot__icon" }, settled);
         }
 
         [Test]

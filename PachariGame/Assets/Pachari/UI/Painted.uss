@@ -2293,11 +2293,30 @@
 /* ===== The element of a mage: one button (DamageTypePicker.cs), and the stone wheel it opens (ElementWheel.cs) ===== */
 .computer .damage-type > .button.element-now { flex-direction: row; align-items: center; flex-grow: 0; flex-shrink: 0; align-self: stretch; width: auto; min-height: 46px; margin: 2px 0 0 0; padding: 3px 14px 3px 10px; }
 .element-now__sign { width: 34px; height: 34px; flex-shrink: 0; margin: 0 9px 0 0; }
-.computer .element-now__name { flex-grow: 1; margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .element-now__name { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .element-now__runes { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-16); -unity-font-style: normal; -unity-text-align: middle-right; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .element-now--none > .element-now__runes { color: var(--bad); }
 .computer .party--place .damage-type > .button.element-now, .computer .tower--place .damage-type > .button.element-now { align-self: flex-start; margin: 0; padding: 2px 10px 6px 4px; }
-.computer .party--place .element-now__name, .computer .tower--place .element-now__name { flex-grow: 0; margin: 0 14px 0 0; }
+.computer .party--place .element-now__names, .computer .tower--place .element-now__names { flex-grow: 0; margin: 0 14px 0 0; }
+.element-now__names { flex-grow: 1; flex-shrink: 1; justify-content: center; }
+.element-now__next { flex-direction: row; align-items: center; margin: -2px 0 0 0; }
+.computer .element-now__then, .computer .element-now__next-name { margin: 0; padding: 0; font-size: var(--text-15); -unity-font-style: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .element-now__next-name { -unity-font-style: bold; }
+.element-now__next-sign { width: 20px; height: 20px; flex-shrink: 0; margin: 0 4px 0 6px; }
+/* What was chosen in a fight waits for the next enemy: a thin gold ring and the word "next". */
+.element-wheel__place--next > .element-wheel__mark { display: flex; left: -13%; right: -13%; top: -13%; bottom: -13%; border-width: 3px; background-color: rgba(0, 0, 0, 0); }
+.element-wheel__place--next > .element-wheel__count { color: rgb(255, 214, 120); }
+.computer .combat-loadout-panel .damage-type .button.damage-type__next { border-width: 1px; border-color: rgb(255, 214, 120); border-radius: 4px; }
+.computer .gear-slot.gear-slot--next .gear-slot__picture { right: 42%; }
+.gear-slot__next { position: absolute; right: 2px; top: 2px; width: 46%; align-items: center; padding: 1px 0 1px 0; border-width: 1px; border-color: rgb(255, 214, 120); border-radius: 4px; background-color: rgba(18, 10, 9, 0.92); }
+.gear-slot__next-picture { width: 32px; height: 32px; margin: 0; }
+.computer .gear-slot__next-word { margin: -2px 0 -1px 0; padding: 0; font-size: var(--text-13); -unity-font-style: bold; -unity-text-align: middle-center; color: rgb(255, 214, 120); }
+.computer.larger-text .gear-slot__next-picture { width: 21px; height: 21px; }
+/* In a low slot, which has no word of its own, both stand beside each other. */
+.computer .combat-equipment-slots--small .gear-slot.gear-slot--next .gear-slot__picture { right: 60%; }
+.computer .combat-equipment-slots--small .gear-slot__next { flex-direction: row; justify-content: center; width: auto; padding: 0 3px 0 1px; }
+.computer .combat-equipment-slots--small .gear-slot__next-picture { width: 24px; height: 24px; }
+.computer .combat-equipment-slots--small .gear-slot__next-word { margin: 0 0 0 2px; }
 .element-wheel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .element-wheel__body { position: absolute; }
 .element-wheel__rim { position: absolute; left: -8px; right: -8px; top: -8px; border-radius: 50%; background-color: rgba(14, 6, 5, 0.78); }

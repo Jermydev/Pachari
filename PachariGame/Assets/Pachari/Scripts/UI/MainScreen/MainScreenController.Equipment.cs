@@ -131,6 +131,7 @@ namespace Pachari.UI
 
         private IEnumerable<(string name, string value)> WorkNotesFor(VisualElement anchor)
         {
+            if (CombatPanel.WaitsAt(anchor) is { } waits) yield return ("Next", waits);
             if (tooltipNotes.TryGetValue(anchor, out var note)) yield return ("XP boost", note);
             if (SpeedNoteFor(anchor) is { } faster) yield return ("Faster", faster);
             if (bestXpMark?.parent == anchor) yield return (bestXpMark.text == BestStar ? BestStar + " Best XP" : bestXpMark.text, bestXpMark.tooltip);

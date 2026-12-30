@@ -62,7 +62,7 @@ namespace Pachari.UI
                 key.Append("~").Append(ammoId).Append(combat.ArrowPoints);
             }
             else if (style == "magic") key.Append("~").Append(combat.Element);
-            key.Append('~').Append(shot?.Id);
+            key.Append('~').Append(shot?.Id).Append('>').Append(combat.NextWeapon(style)?.Id).Append('>').Append(combat.NextWeapon("defence")?.Id);
             string slotsKey = key.ToString();
             key.Clear().Append(combat.AutoPotionPercent);
             if (!string.IsNullOrEmpty(potionId)) key.Append('#').Append(combat.GetItemCount(potionId)).Append('#').Append(combat.OtherPotionsHeld);
@@ -87,7 +87,7 @@ namespace Pachari.UI
             combatEquipmentSlots.Clear(); // the card of the slot under the mouse stays: the new slot takes over
             for (int i = 0; i < CombatSlotLayout.Length; i++)
             {
-                if (i == OffHandCell && style != "magic" && (style == "ranged" || combat.BothHandsTaken(style))) { var taken = BothHandsCell(style); taken.AddToClassList("gear-cell--offhand"); combatEquipmentSlots.Add(taken); continue; }
+                if (i == OffHandCell && style != "magic" && (style == "ranged" || combat.BothHandsTaken(style))) { var taken = BothHandsCell(style); if (style == "melee") ShowNext(taken, combat.NextWeapon("defence")); taken.AddToClassList("gear-cell--offhand"); combatEquipmentSlots.Add(taken); continue; }
                 var (position, shield) = CellAt(i, style);
                 if (!position.HasValue && !shield)
                 {
@@ -142,10 +142,42 @@ namespace Pachari.UI
                     countedSlots.Add((button, look, itemName, shortName, slot, item, worn));
                     ShowSlotCount(countedSlots[^1]);
                 }
+                if (slot == EquipmentSlot.Tool)
+                {
+                    var waits = combat.NextWeapon(owner);
+                    if (shield && waits == null && combat.NextWeapon("melee") is { } large && large.IsTwoHanded()) waits = large; // it takes this hand too
+                    ShowNext(button, waits);
+                    if (waitedWeapons.TryGetValue(owner, out var before) && before != null && before == item && waits == null) Settled?.Invoke(icon);
+                    waitedWeapons[owner] = combat.NextWeapon(owner);
+                }
                 ItemHover.Mark(button, () => item);
                 combatEquipmentSlots.Add(button);
             }
         }
+
+        private readonly Dictionary<string, ItemDefinition> waitedWeapons = new(); // by owner: what waited when the slots were drawn last
+
+        // What was chosen in a fight and waits for the next enemy: a small picture in the corner of the slot.
+        private void ShowNext(VisualElement slot, ItemDefinition next)
+        {
+            if (next == null) return;
+            var corner = new VisualElement { name = "slot-next", pickingMode = PickingMode.Ignore, userData = NextText(next) };
+            corner.AddToClassList("gear-slot__next");
+            var picture = new Image { image = next.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            picture.AddToClassList("gear-slot__next-picture");
+            corner.Add(picture);
+            var word = new Label(DamageWords.Next) { pickingMode = PickingMode.Ignore };
+            word.AddToClassList("gear-slot__next-word");
+            corner.Add(word);
+            slot.Add(corner);
+            slot.AddToClassList("gear-slot--next");
+            slot.tooltip = $"{NextText(next)}\n{slot.tooltip}";
+        }
+
+        private string NextText(ItemDefinition next) => $"{next.DisplayName} {combat.WhenText}.";
+
+        /// <summary>"Birch Maul from the next enemy on.", for the card of what is in this slot now, or null.</summary>
+        internal static string WaitsAt(VisualElement slot) => slot?.Q("slot-next")?.userData as string;
 
         private static string MakeshiftWord(string style) => style == "magic" ? AmmoWords.WeakSpell : "Makeshift";
 
