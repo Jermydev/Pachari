@@ -118,6 +118,14 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void ASignInFrontKeepsItsLastLineInThePicture()
+        {
+            Assert.AreEqual(700f, CampView.SignTop(700f, 80f, 900f), "enough room below");
+            Assert.AreEqual(816f, CampView.SignTop(850f, 80f, 900f), "higher, so that all of it is seen");
+            Assert.AreEqual(850f, CampView.SignTop(850f, float.NaN, 900f), "not measured yet");
+        }
+
+        [Test]
         public void TheLargeCampHasTheSeatsOfTheSmallOne()
         {
             CampLayout Load(string file) => CampLayout.Parse(AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>("Assets/Pachari/Art/Camp/" + file).text);

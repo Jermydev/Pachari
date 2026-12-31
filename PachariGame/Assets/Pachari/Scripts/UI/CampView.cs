@@ -45,7 +45,7 @@ namespace Pachari.UI
             /// <summary>The mouse is on the player or on their sign: a click on either opens the same page, so both light up.</summary>
             public CampGlow.Watch Watch;
             /// <summary>How wide the sign was when it got its place.</summary>
-            public float PlacedWidth;
+            public float PlacedWidth, PlacedHeight;
             /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
             public bool Dressed;
         }
@@ -64,6 +64,7 @@ namespace Pachari.UI
         private readonly Image[] shades = new Image[4];
         private readonly float[] shadeOpacity = { -1f, -1f, -1f, -1f };
         private readonly Image fireFront, fireFrontLit;
+        private readonly CampLogs[] logs; // at the back and in front
         private Texture2D contactMap;
         private readonly SeatView[] seats = new SeatView[SeatCount];
         private readonly IVisualElementScheduledItem ticker;
@@ -100,11 +101,11 @@ namespace Pachari.UI
             host.Add(stage);
 
             // Firelight on the ground: the picture is in full firelight, and these shades take some of it away while the flame is low.
-            shades[0] = FullStageLayer(CampLight.Paint(CampLight.AroundAt, "CampShadeAround"));
-            shades[1] = FullStageLayer(CampLight.Paint(CampLight.LeftAt, "CampShadeLeft"));
-            shades[2] = FullStageLayer(CampLight.Paint(CampLight.RightAt, "CampShadeRight"));
-            shades[3] = FullStageLayer(CampLight.Paint(CampLight.LanternAt, "CampShadeLantern"));
-            foreach (var shade in shades) stage.Add(shade);
+            var dark = new[] { CampLight.Paint(CampLight.AroundAt, "CampShadeAround"), CampLight.Paint(CampLight.LeftAt, "CampShadeLeft"),
+                CampLight.Paint(CampLight.RightAt, "CampShadeRight"), CampLight.Paint(CampLight.LanternAt, "CampShadeLantern") };
+            for (int i = 0; i < shades.Length; i++) stage.Add(shades[i] = FullStageLayer(dark[i]));
+            var picture = new Vector2(layout.Width, layout.Height);
+            logs = new[] { new CampLogs(false, art.lightCenter, dark, picture), new CampLogs(true, art.lightCenter, dark, picture) };
 
             fire = new PixelFire(fine: true) { StepInterval = 0.055f };
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
@@ -135,7 +136,6 @@ namespace Pachari.UI
                 };
                 seat.Contact.style.position = Position.Absolute;
                 seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
-                stage.Add(seat.Contact);
                 var sign = new VisualElement { pickingMode = PickingMode.Ignore };
                 sign.AddToClassList("camp-sign");
                 var line = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -157,7 +157,12 @@ namespace Pachari.UI
                 seat.Tag.EnableInClassList("camp-tag--below", data.front);
                 // Measured against the width it was placed for: at another place the same sign can be a pixel wider or narrower, and
                 // moving it for that would never end.
-                seat.Tag.RegisterCallback<GeometryChangedEvent>(e => { if ((clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - seat.PlacedWidth) > SignRounding) Arrange(); });
+                seat.Tag.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    bool wider = (clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - seat.PlacedWidth) > SignRounding;
+                    bool taller = seat.Data.front && Mathf.Abs(e.newRect.height - seat.PlacedHeight) > SignRounding;
+                    if (wider || taller) Arrange();
+                });
                 if (!data.front) seat.Tag.Add(seat.Badges);
                 seat.Tag.Add(sign);
                 seat.Tag.Add(seat.Work);
@@ -187,8 +192,9 @@ namespace Pachari.UI
             }
 
             // Draw order: back row behind the fire, front row in front of it, labels on top.
-            foreach (var seat in seats) if (seat != null && !seat.Data.front) stage.Add(seat.Figure);
+            // The companions of each row stand behind its logs, and the players sit on them.
             stage.Add(Props.Behind);
+            AddRow(false);
             stage.Add(fireImage);
             // What stands in front of the flame (front firewood, near embers) is drawn over it,
             // so the fire burns inside the wood instead of floating on top of the picture.
@@ -197,7 +203,7 @@ namespace Pachari.UI
             stage.Add(fireFront);
             stage.Add(fireFrontLit);
             stage.Add(Props.Front);
-            foreach (var seat in seats) if (seat != null && seat.Data.front) stage.Add(seat.Figure);
+            AddRow(true);
             foreach (var seat in seats)
             {
                 if (seat == null) continue;
@@ -212,6 +218,13 @@ namespace Pachari.UI
             ticker.Pause();
             Tick(FrameMs / 1000f);
             SetMembers(Array.Empty<CampMember>());
+        }
+
+        private void AddRow(bool front)
+        {
+            stage.Add(logs[front ? 1 : 0]);
+            foreach (var seat in seats) if (seat != null && seat.Data.front == front) stage.Add(seat.Contact);
+            foreach (var seat in seats) if (seat != null && seat.Data.front == front) stage.Add(seat.Figure);
         }
 
         /// <summary>Shows a short reaction above a seat for a few seconds: its picture, or the words if there is none.</summary>
@@ -398,10 +411,11 @@ namespace Pachari.UI
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.PlacedWidth = float.IsNaN(seat.Tag.layout.width) ? 0f : seat.Tag.layout.width;
+                seat.PlacedHeight = float.IsNaN(seat.Tag.layout.height) ? 0f : seat.Tag.layout.height;
                 float middle = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + beside : 0f,
                     clearRight > 0f ? beside + w - clearRight : float.MaxValue);
                 seat.Tag.style.left = middle;
-                seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale
+                seat.Tag.style.top = seat.Data.front ? SignTop(sy + FrontTagDrop * scale, seat.Tag.layout.height, (stageH + h) / 2f - down)
                     : SignEnd(top - (seat.Dressed ? .14f * size : scale), middle, seat.Tag.layout.size, new Rect(clearTop.x + beside, clearTop.y + (stageH - h) / 2f - down, clearTop.width, clearTop.height));
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
@@ -417,6 +431,10 @@ namespace Pachari.UI
             float middle = Mathf.Min(player, end - signWidth / 2f);
             return covered <= 0f ? middle : Mathf.Max(middle, covered + signWidth / 2f);
         }
+
+        /// <summary>Where the upper edge of a sign in front goes: just below its player, or higher when its last line would go under the lower edge of what is seen.</summary>
+        public static float SignTop(float player, float signHeight, float seenEnd) =>
+            float.IsNaN(signHeight) ? player : Mathf.Min(player, seenEnd - signHeight - 4f);
 
         /// <summary>Where the lower edge of a sign at the back goes: just above its player, or lower when it would reach into what stands at the top.</summary>
         public static float SignEnd(float player, float middle, Vector2 sign, Rect above)
@@ -452,7 +470,11 @@ namespace Pachari.UI
                 if (seat != null && seat.Occupied) seat.Figure.ApplyLight(light.Level);
         }
 
-        private void Shade(int index, float opacity) => FireLitFigure.SetOpacity(shades[index], ref shadeOpacity[index], opacity);
+        private void Shade(int index, float opacity)
+        {
+            FireLitFigure.SetOpacity(shades[index], ref shadeOpacity[index], opacity);
+            foreach (var pair in logs) pair.Shade(index, opacity);
+        }
 
         private static Image FullStageLayer(Texture2D texture)
         {
