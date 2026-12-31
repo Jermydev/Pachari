@@ -416,3 +416,12 @@ Chosen by the owner.
 - Art/Icons/skill_runecarving.png (256 px): three round stones with fire, ice and lightning
 - Resources/Pachari/Backdrops/runecarving.png (1536 x 1024 px): standing stones in the forest at night, and a round stone table with the six signs. The signs glow and the vines move (LivingScenes.Skills.cs)
 - Art/Icons (256 px), the work gear: item_runecarving_*_kit (6, from the Shop), item_glowstone_* (6), chalky_hood, old_study_coat, kneepad_trousers, soft_cave_shoes, flint_chisel, string_of_test_stones, hood_of_small_lights, coat_of_forty_pockets, moonlit_trousers, slate_soles, crystal_chisel, reading_lens, and the six pieces of the First Rune
+
+## Weak pictures painted again, December 30, 2026 (same names, same .meta files)
+
+Each one shown to the owner beside the old one, and chosen by the owner.
+
+- goblin_scout: he holds his slingshot now (Resources/Pachari/Frontier, 1024 px, and Art/Monsters, 256 px)
+- Art/UI (256 px): nav_goals, party_banner
+- Resources/Pachari/Frontier: quarry_terraces (800 x 529 px), oakwood (1024 x 399 px); by script a little lighter and with a little more color, evenly over the whole picture
+- Resources/Pachari/Backdrops (1536 x 1024 px): melee, magic, ranged. Their movements were measured again (LivingScenes.Skills.cs, SceneMasks.txt)

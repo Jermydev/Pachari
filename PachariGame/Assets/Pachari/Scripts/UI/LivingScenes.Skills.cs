@@ -231,70 +231,53 @@ namespace Pachari.UI
             },
             ["melee"] = new LivingScene
             {
-                Cell = 6.3f,
                 Zones = new[]
                 {
-                    MoveZone.Flame(172f, 247f, 1.6f, 5f, 3f, 2f, 5f, .3f).On(6.3f, .3f, 5.1f),                     // the fire basket under the roof
-                    MoveZone.Flame(122f, 226f, 1.6f, 5.5f, 3.2f, 2f, 5f, .3f).On(6.3f, .3f, 3.7f),                 // the torch on the wall
-                    MoveZone.Flame(732f, 850f, 1.8f, 6f, 2.8f, 2.2f, 5f, .3f).On(6.29f, 4.9f, 1f),                 // the brazier in front
-                    MoveZone.Clouds(20f, 110f, 14f, 240f, 100f, .3f),                               // the night clouds
+                    MoveZone.Flame(186f, 246f, 8f, 28f, 2.8f, 14f, 30f, .25f).On(1f, 0f, 0f),      // the fire basket under the roof
+                    MoveZone.Flame(132f, 231f, 8f, 32f, 3f, 14f, 32f, .25f).On(1f, 0f, 0f),        // the torch on the wall
+                    MoveZone.Flame(728f, 830f, 10f, 36f, 2.6f, 16f, 36f, .25f).On(1f, 0f, 0f),     // the brazier in front
+                    MoveZone.Shine(.5f, .9f, 22f, 16f, .55f, .05f, .35f),                      // the coals behind the bars
+                    MoveZone.Clouds(20f, 110f, 14f, 240f, 100f, .3f),                          // the night clouds
+                    MoveZone.Glass(),                                                          // the windows of the castle
+                    MoveZone.Bend(9f, 4.6f, .05f),                                             // the banners
+                    MoveZone.Bend(4f, 3.4f, .06f),                                             // the vines, the tree over the wall
+                    MoveZone.Bend(5f, 3.6f, .05f),                                             // plants on the ground
                 },
-                Pieces = new[]
-                {
-                    ScenePiece.Swing(254f, 94f, 200f, 2f, 3.6f),                               // the fire basket on its chain
-                    ScenePiece.Hang(437f, 136f, 202f, 56f, 7f, 4.2f), ScenePiece.Hang(1284f, 116f, 248f, 72f, 8f, 4.6f), // the banners
-                    ScenePiece.Swing(40f, 66f, 66f, 3.5f, 3.1f), ScenePiece.Swing(66f, 82f, 64f, 3.5f, 2.9f), ScenePiece.Swing(44f, 128f, 60f, 3.5f, 3.3f), ScenePiece.Swing(26f, 150f, 74f, 3.5f, 3.2f), ScenePiece.Swing(30f, 222f, 60f, 3.5f, 3f), ScenePiece.Swing(42f, 276f, 68f, 3.5f, 3.4f), // the leaves on the left
-                    ScenePiece.Swing(110f, 22f, 78f, 3f, 3.5f), ScenePiece.Swing(1518f, 14f, 42f, 4f, 3f), ScenePiece.Swing(1518f, 72f, 44f, 4f, 3.2f), ScenePiece.Swing(1518f, 114f, 44f, 4f, 2.8f), ScenePiece.Swing(1524f, 392f, 50f, 4f, 3.1f),
-                    ScenePiece.Swing(640f, 2f, 72f, 3f, 3.6f), // the tree over the wall
-                    ScenePiece.Plant(1336f, 944f, 70f, 60f, 4f, 3.4f),                         // a tuft of grass
-                },
-                Lights = new[]
-                {
-                    new SceneLight(LightKind.Fire, 257f, 222f, 440f, 1f, Fire, .02f, 1).On(13f, 4.4f, 0.2f, 104f, 40f, 1.5f), new SceneLight(LightKind.Fire, 1432f, 195f, 400f, 1f, Fire), new SceneLight(LightKind.Fire, 160f, 810f, 460f, 1f, Fire),
-                },
+                Lights = new[] { new SceneLight(LightKind.Fire, 253f, 222f, 440f, 1f, Fire), new SceneLight(LightKind.Fire, 1430f, 195f, 400f, 1f, Fire), new SceneLight(LightKind.Fire, 160f, 800f, 460f, 1f, Fire) },
 
             },
             ["ranged"] = new LivingScene
             {
-                Cell = 6.2f,
-                Zones = new[] { MoveZone.Clouds(0f, 110f, 14f, 260f, 110f, .4f), MoveZone.Glass(18f) },                 // the night clouds
-                Pieces = new[]
+                Zones = new[]
                 {
-                    ScenePiece.Swing(1402f, 154f, 128f, 3f, 3.2f),                             // the lantern
-                    ScenePiece.Swing(140f, 0f, 76f, 3f, 3.6f), ScenePiece.Swing(256f, 0f, 78f, 3f, 3.3f), ScenePiece.Swing(364f, 56f, 98f, 3f, 3.8f), ScenePiece.Swing(484f, 0f, 76f, 3f, 3.5f), ScenePiece.Swing(512f, 46f, 58f, 3.5f, 3.2f), ScenePiece.Swing(588f, 0f, 74f, 3f, 3.7f), // the branches above
-                    ScenePiece.Plant(60f, 900f, 180f, 110f, 5f, 4.2f), ScenePiece.Plant(1266f, 926f, 126f, 70f, 5f, 3.6f), ScenePiece.Plant(1158f, 968f, 80f, 64f, 4f, 3.4f), ScenePiece.Plant(340f, 1014f, 96f, 84f, 4f, 3.7f), // bushes
+                    MoveZone.Clouds(0f, 110f, 14f, 260f, 110f, .4f),                           // the night clouds
+                    MoveZone.Flame(638f, 684f, 5f, 18f, 2.8f, 10f, 24f, .25f).On(1f, 0f, 0f),      // the small fire
+                    MoveZone.Shine(.5f, .9f, 14f, 10f, .7f, .05f, .35f),                       // its coals
+                    MoveZone.Bend(4f, 3.6f, .06f),                                             // the leaves above
+                    MoveZone.Bend(4f, 3.8f, .05f),                                             // the torn edge of the cloth over the table
+                    MoveZone.Bend(6f, 3.8f, .05f),                                             // bushes and grass
                 },
-                Lights = new[] { new SceneLight(LightKind.Lamp, 1402f, 235f, 420f, 1f, Lamp, .02f, 1).On(13f, 3.2f, 0f, 64f, 32f, 1f), new SceneLight(LightKind.Lamp, 165f, 425f, 360f, 1f, Lamp), new SceneLight(LightKind.Glow, 1193f, 50f, 170f, .4f, Lamp) },
+                Lights = new[] { new SceneLight(LightKind.Fire, 160f, 682f, 340f, 1f, Fire), new SceneLight(LightKind.Glow, 1200f, 54f, 200f, .4f, Lamp) },
 
             },
             ["magic"] = new LivingScene
             {
-                Cell = 5.7f,
                 Zones = new[]
                 {
                     MoveZone.Shine(.7f, .5f, 26f, 26f, .7f, .1f, .5f),                         // the sky behind the glass
-                    MoveZone.Shine(.25f, .2f, 40f, 40f, .9f, .1f, .5f),                        // the glass of the ball
-                    MoveZone.Shine(0f, -.55f, 300f, 70f, 1f, .1f, .5f),                        // a light runs along the runes
-                    MoveZone.Spin(147f, 752.5f, 18f, 16f, 5.75f, 3.4f, 4.3f, .14f, .5f),             // the galaxy in the ball
-                    MoveZone.Gleam(1330f, 745f, 3.4f, 150f, 15f, 1f, 1.5f, .1f, .5f),            // the crystals
+                    MoveZone.Shine(.25f, .2f, 40f, 40f, .9f, .02f, .3f),                       // the ball of glass
+                    MoveZone.Shine(0f, -.55f, 300f, 70f, 1f, .1f, .5f),                        // a light runs along the signs in the pillar
+                    MoveZone.Gleam(1332f, 742f, 3.4f, 150f, 15f, 1f, 1.5f, .1f, .5f),            // the crystals
                     MoveZone.Shine(.9f, 1.3f, 7f, 7f, 1.3f, .05f, .3f),                         // the stars twinkle
-                    MoveZone.Glass(),                                                          // the lanterns and the small candles
-                },
-                Pieces = new[]
-                {
-                    ScenePiece.Swing(613f, 0f, 156f, 2.4f, 3.6f),                              // the lantern on its chain
-                    ScenePiece.Hang(171f, 64f, 296f, 72f, 7f, 4.6f), ScenePiece.Hang(1341f, 462f, 134f, 62f, 5f, 4.2f), // the banners
-                    ScenePiece.Swing(322f, 254f, 130f, 2.4f, 3.7f), ScenePiece.Swing(56f, 18f, 66f, 3.5f, 3.3f), ScenePiece.Swing(50f, 70f, 46f, 3.5f, 3f), ScenePiece.Swing(18f, 94f, 46f, 3.5f, 3.2f), // ivy
-                    ScenePiece.Swing(1520f, 546f, 52f, 3.5f, 3.4f), ScenePiece.Swing(1488f, 34f, 52f, 3.5f, 3.2f),
-                    ScenePiece.Swing(40f, 588f, 50f, 3.5f, 3f), ScenePiece.Swing(48f, 630f, 56f, 3.5f, 3.3f), ScenePiece.Swing(78f, 932f, 48f, 3.5f, 3.1f), ScenePiece.Swing(92f, 972f, 60f, 3f, 3.4f),
-                    ScenePiece.Plant(28f, 773f, 50f, 18f, 2.6f, 1.5f), ScenePiece.Plant(210f, 437f, 26f, 14f, 1.6f, 1.3f), ScenePiece.Plant(190f, 461f, 22f, 12f, 1.6f, 1.4f), ScenePiece.Plant(20f, 422f, 32f, 18f, 2f, 1.6f), // the flames of the candles
+                    MoveZone.Sway(7f, 0f, 1.35f, 900f, 700f),                                  // the great banner
+                    MoveZone.Sway(5f, 0f, 1.5f, 900f, 700f),                                   // the cloths on the stairs and on the shelf
+                    MoveZone.Sway(2.6f, .8f, 1.1f, 150f, 170f, .06f, .5f),                     // the ivy
                 },
                 Lights = new[]
                 {
-                    new SceneLight(LightKind.Glow, 1322f, 92f, 330f, .8f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 146f, 746f, 210f, .7f, new Color(.6f, .4f, 1f), .03f), new SceneLight(LightKind.Glow, 1392f, 820f, 210f, 1.1f, new Color(.6f, .4f, 1f), .03f),
-                    new SceneLight(LightKind.Lamp, 613f, 92f, 320f, 1f, Lamp, .02f, 1).On(12f, 3.5f, .9f, 64f, 32f, 1f), new SceneLight(LightKind.Candle, 28f, 750f, 190f, 1f, Lamp), new SceneLight(LightKind.Candle, 205f, 440f, 180f, 1f, Lamp), new SceneLight(LightKind.Lamp, 828f, 118f, 130f, 1f, Lamp),
+                    new SceneLight(LightKind.Glow, 1327f, 87f, 330f, .8f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 143f, 752f, 230f, .8f, new Color(.6f, .4f, 1f), .04f), new SceneLight(LightKind.Glow, 1390f, 820f, 240f, 1.2f, new Color(.6f, .4f, 1f), .04f),
                 },
-                Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104), .42f, .8f, 6f), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f, 6f) },
+                Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104)), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f) },
 
             },
             ["defence"] = new LivingScene

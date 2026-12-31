@@ -51,7 +51,7 @@ namespace Pachari.UI
             ["weaving"] = new[] { Glow(.432f, .32f, .07f, Lamp), Glow(.631f, .32f, .06f, Lamp), Glow(.941f, .53f, .14f, Lamp), Dust(.59f, .1f, .788f, .55f, 9, Blue), Dust(.095f, .1f, .5f, .9f, 7, Pale) },
             ["runecarving"] = new[] { Glow(.104f, .488f, .13f, Blue), Glow(.205f, .356f, .09f, Green), Glow(.771f, .61f, .05f, Fire), Glow(.894f, .073f, .1f, White), Firefly(.05f, .55f, .3f, .92f, 5, Gold), Firefly(.7f, .5f, .97f, .92f, 5, Gold), Dust(.72f, .55f, .97f, .8f, 6, Pale) },
             ["melee"] = new[] { Spark(.075f, .5f, .135f, .78f, 8, Fire), Spark(.15f, .06f, .185f, .2f, 5, Fire), Spark(.915f, .02f, .95f, .15f, 5, Fire), Leaf(.3f, 0, .6f, .8f, 3, Green), Dust(.25f, .3f, .8f, .9f, 6, Pale) },
-            ["ranged"] = new[] { Firefly(.05f, .5f, .95f, .92f, 10, Gold), Leaf(.02f, .04f, .42f, .85f, 4, Green), Dust(.86f, .15f, .97f, .35f, 5, Gold) },
+            ["ranged"] = new[] { Firefly(.05f, .5f, .95f, .92f, 10, Gold), Leaf(.02f, .04f, .42f, .85f, 4, Green), Spark(.095f, .5f, .115f, .65f, 5, Fire) },
             ["magic"] = new[] { Firefly(.2f, .3f, .9f, .9f, 9, Violet), Dust(.04f, .55f, .16f, .78f, 6, Violet), Dust(.86f, .62f, .95f, .85f, 6, Violet), Sparkle(.898f, .75f, .92f, .84f, 2, White), Sparkle(.875f, .8f, .893f, .845f, 1, White) },
             ["defence"] = new[] { Spark(.875f, 0, .935f, .14f, 9, Fire), Dust(.25f, .2f, .85f, .9f, 8, Pale) },
             ["buried_sun"] = new[] { Dust(.05f, .3f, .95f, .85f, 18, Gold), Spark(.42f, .3f, .58f, .54f, 7, Fire), Spark(.14f, .25f, .33f, .54f, 6, Fire), Spark(.67f, .25f, .86f, .54f, 6, Fire) },
