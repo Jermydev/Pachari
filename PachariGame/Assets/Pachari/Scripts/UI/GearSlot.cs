@@ -11,6 +11,8 @@ namespace Pachari.UI
     {
         /// <summary>In a low slot the word is not taller than this part of it, so the piece can still be seen.</summary>
         private const float WordPart = .27f;
+        /// <summary>Where the slot is too low for a word the number stands alone, and may be this part of it.</summary>
+        private const float NumberPart = .45f;
         private static readonly Color Dark = new(.047f, .02f, .012f);
 
         private readonly VisualElement slot, shade;
@@ -29,6 +31,7 @@ namespace Pachari.UI
             count = Over(new Label(), "gear-slot__count");
             slot.RegisterCallback<GeometryChangedEvent>(_ => Fit());
             count.RegisterCallback<GeometryChangedEvent>(_ => Fit()); // also without a number it is as high as a line: the player chose another size of text
+            picture.RegisterCallback<GeometryChangedEvent>(_ => Fit()); // it gets the room of the word when the slots become too low for one
         }
 
         private T Over<T>(T element, string style) where T : VisualElement
@@ -58,15 +61,16 @@ namespace Pachari.UI
         private void Fit()
         {
             float wide = slot.contentRect.width, high = slot.contentRect.height, full = slot.resolvedStyle.fontSize;
-            if (!(wide > 0f) || !(high > 0f) || !(full > 0f) || word.resolvedStyle.display == DisplayStyle.None) return;
-            float size = Mathf.Min(full, high * WordPart);
-            float room = wide - 6f, wanted = Wide(word, ref wordWide) * size, number = count.text.Length > 0 ? Wide(count, ref countWide) * size + 4f : 0f;
-            // A long word and a large number: the number stands above the word, so both can be read.
-            bool above = number > 0f && room - number < wanted * .8f;
-            if (!above) room -= number;
-            count.style.bottom = above ? size * 1.2f : StyleKeyword.Null;
-            Size(word, wanted > room ? size * room / wanted : size, full);
-            Size(count, size, full);
+            if (!(wide > 0f) || !(high > 0f) || !(full > 0f)) return;
+            bool alone = word.resolvedStyle.display == DisplayStyle.None; // no word: the slot is too low for one, or this is a phone
+            float size = Mathf.Min(full, high * (alone ? NumberPart : WordPart));
+            float room = wide - 8f, wanted = alone ? 0f : Wide(word, ref wordWide) * size, number = count.text.Length > 0 ? Wide(count, ref countWide) * size : 0f;
+            // They share a line only when both are whole there. Else the number stands above the word, and each has the whole width.
+            bool above = !alone && number > 0f && wanted + 6f + number > room;
+            slot.EnableInClassList("gear-slot--two-lines", above);
+            count.style.bottom = above ? size * 1.2f + word.resolvedStyle.paddingBottom : StyleKeyword.Null;
+            if (!alone) Size(word, wanted > room ? size * room / wanted : size, full);
+            Size(count, number > room ? size * room / number : size, full);
             shade.style.height = size * (above ? 2.9f : 1.75f);
         }
 

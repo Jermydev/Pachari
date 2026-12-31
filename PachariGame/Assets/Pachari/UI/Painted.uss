@@ -2051,8 +2051,9 @@
 .unknown-picture__sign { width: 72%; height: 72%; max-width: 72px; max-height: 72px; flex-shrink: 0; margin: 0; }
 .quest-board-line__sign { width: 44px; height: 44px; flex-shrink: 0; margin: 0 12px 0 0; }
 .combat-stat-row__sign { width: 28px; height: 28px; flex-shrink: 0; margin: 0 6px 0 0; }
-/* The word of a slot is as wide as it is long: the number stands beside it. */
-.computer .gear-slot--counted .gear-slot__word { right: auto; max-width: 66%; }
+/* The word of a slot is as wide as it is long: the number stands beside it. When both do not fit there, the number stands above it (GearSlot) and the word in the middle, as in the other slots. */
+.computer .gear-slot--counted .gear-slot__word { right: auto; padding-right: 2px; }
+.computer .gear-slot--counted.gear-slot--two-lines .gear-slot__word { left: 0; right: 0; padding-right: 0; -unity-text-align: lower-center; }
 /* The keyboard gets the same light as the mouse. */
 .computer.feel-keys .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
 .computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-slice-scale: 0.24px; border-radius: 0; }
