@@ -280,6 +280,7 @@ namespace Pachari.UI
                     string view = data.front ? "rear" : "near";
                     var sprite = Resources.Load<Texture2D>($"Pachari/CampSeats/{view}_{character}")
                         ?? (data.front ? art.figureBack : art.figureFront);
+                    if (data.front && sprite != null) sprite = LogSeat.Seated(sprite, character, mirror); // the log hides the legs
                     var direction = DirectionToFire(data);
                     if (mirror) direction.x = -direction.x;
                     seat.Figure.style.scale = new Scale(new Vector3(mirror ? -1 : 1, 1, 1));
