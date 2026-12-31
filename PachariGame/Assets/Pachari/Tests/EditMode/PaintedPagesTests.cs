@@ -903,6 +903,48 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
+        /// <summary>The shade behind the name of a place is as long as the words and a soft edge, for every place and every dungeon with its waves, and the words begin where the health bar begins.</summary>
+        [Test] public void TheShadeOfAPlaceIsAsLongAsItsName() => Cases.Run(this);
+        private void TheShadeOfAPlaceIsAsLongAsItsName([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var session = Fighter("melee", false);
+            var place = root.Q<Label>("combat-stage-location");
+            var wrong = new List<string>();
+            var widths = new List<float>();
+            void Look(string where)
+            {
+                Frames(3);
+                var (box, words) = (place.worldBound, place.MeasureTextSize(place.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined));
+                bool oneLine = place.contentRect.height < 1.5f * words.y;
+                widths.Add(box.width);
+                if (!IsWhole(place)) wrong.Add($"{where}: {place.text} is cut off, {words} in {place.contentRect}");
+                if (box.width > words.x + 44f) wrong.Add($"{where}: the shade of {place.text} is {box.width} wide, the words {words.x}");
+                if (oneLine && box.width < words.x + 40f) wrong.Add($"{where}: the shade of {place.text} ends with the words");
+                var bar = root.Q(className: "combat-health-card__bar--player").worldBound;
+                if (Mathf.Abs(box.x + place.contentRect.x - bar.x) > 2f) wrong.Add($"{where}: {place.text} begins at {box.x + place.contentRect.x} and the health bar at {bar.x}");
+                foreach (var part in new[] { root.Q(className: "combat-enemy-sheet"), root.Q(className: "combat-scene__pace") })
+                    if (IsSeen(part) && Meet(box, part.worldBound, 1f)) wrong.Add($"{where}: {place.text} {box} lies on {string.Join(".", part.GetClasses())} {part.worldBound}");
+            }
+            foreach (string id in database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id).Concat(database.Dungeons.Select(d => d.Id))) session.Combat.Records[id] = 1000; // every place is open
+            session.Combat.Note("summit_map");
+            foreach (var area in database.CombatAreas)
+            {
+                session.Combat.Stop();
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"), session.Combat.LastMessage);
+                Look(area.Id);
+            }
+            foreach (var dungeon in database.Dungeons)
+            {
+                session.Combat.Stop();
+                DungeonSimulation.Open(session, dungeon.Id);
+                Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), $"{dungeon.Id}: {session.Combat.LastMessage}");
+                Look(dungeon.Id);
+            }
+            CollectionAssert.IsEmpty(wrong);
+            Assert.Greater(widths.Max() - widths.Min(), 80f, "a long name has a longer shade than a short one");
+        }
+
         /// <summary>The rule of a boss, its numbers, all of its moves and what it leaves behind stand there at once: nothing has to be scrolled, and nothing lies over the next blow.</summary>
         [Test] public void AllTheMovesOfABossAreSeenAtOnce() => Cases.Run(this);
         private void AllTheMovesOfABossAreSeenAtOnce([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
