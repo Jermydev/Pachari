@@ -45,6 +45,38 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void TheLogHidesTheBootsInFrontAndTheCapeHangsOverIt()
+        {
+            for (int character = 0; character < 12; character++)
+            {
+                var whole = Resources.Load<Texture2D>("Pachari/CampSeats/rear_" + character);
+                Assert.IsNotNull(whole, "rear_" + character);
+                Assert.Greater(Seen(whole, 70, 90, 86, 94), 100, "the boots are painted, figure " + character);
+                foreach (bool rightLog in new[] { false, true })
+                {
+                    var seated = LogSeat.Seated(whole, character, rightLog);
+                    Assert.AreEqual(0, Seen(seated, 70, 90, 86, 94), "no boots, figure " + character);
+                    Assert.AreEqual(Seen(whole, 0, 48, 0, 98), Seen(seated, 0, 48, 0, 98), "the whole cape, figure " + character);
+                    Assert.AreEqual(Seen(whole, 0, 100, 0, 56), Seen(seated, 0, 100, 0, 56), "everything above the log, figure " + character);
+                    Assert.AreSame(seated, LogSeat.Seated(whole, character, rightLog), "made only once");
+                }
+            }
+
+            // Visible pixels in a part of the picture, in percent from the left and from the top.
+            static int Seen(Texture2D picture, float left, float right, float top, float bottom)
+            {
+                var pixels = FireLighting.ReadPixels(picture);
+                int seen = 0;
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    float x = (i % picture.width + .5f) / picture.width * 100f, y = 100f - (i / picture.width + .5f) / picture.height * 100f;
+                    if (x > left && x < right && y > top && y < bottom && pixels[i].a > 1) seen++;
+                }
+                return seen;
+            }
+        }
+
+        [Test]
         public void ArtIsImportedAsCrispPixels()
         {
             foreach (var name in new[] { "camp_figure.png", "camp_figure_back.png" })
