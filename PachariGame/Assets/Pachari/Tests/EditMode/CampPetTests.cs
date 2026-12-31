@@ -239,6 +239,19 @@ namespace Pachari.Tests
         }
 
         [Test]
+        public void AClickOnOneOpensThePageOfTheCompanions()
+        {
+            var session = Play(40, false);
+            session.Companions.Add(CompanionCatalog.ForSkill("mining"));
+            Call("ShowCamp");
+            var stage = root.Q("camp-stage");
+            Assert.IsEmpty(root.Query<Button>(className: "pets__one").ToList());
+            var pet = stage.Q("camp-pet.mining");
+            using (var click = ClickEvent.GetPooled()) { click.target = pet; pet.SendEvent(click); }
+            Assert.AreEqual(CompanionCatalog.All.Count, root.Query<Button>(className: "pets__one").ToList().Count);
+        }
+
+        [Test]
         public void ThePlayerChoosesOnThePageOfTheCompanions()
         {
             var session = Play(40, false);

@@ -32,7 +32,6 @@ namespace Pachari.UI
                 foreach (var part in banner.Children()) part.pickingMode = PickingMode.Ignore;
                 above.parent.Insert(above.parent.IndexOf(above) + 1, banner);
             }
-            if (camp != null) (camp.Props.TrophyClicked, camp.Props.PetClicked) = (ShowTrophies, id => { if (id == 0) OpenBoardTab(BoardTab.Companions); else ShowFriend(id); }); // a friend's stands on the page of that friend
         }
 
         private void BindTrophies(GameSession session)

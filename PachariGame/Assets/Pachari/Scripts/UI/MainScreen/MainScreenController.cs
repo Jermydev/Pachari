@@ -361,6 +361,7 @@ namespace Pachari.UI
             camp = new CampView(root.Q("camp-view"), campArt)
                 { Database = database, Visible = false };
             camp.MemberClicked = ShowFriend;
+            (camp.Props.TrophyClicked, camp.Props.PetClicked) = (ShowTrophies, id => { if (id == 0) OpenBoardTab(BoardTab.Companions); else ShowFriend(id); }); // a friend's stands on the page of that friend
             ArrangeForPhone();
             town?.Dispose();
             town = new TownView(root.Q("town-view"), townArt) { Visible = false };
