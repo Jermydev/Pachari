@@ -236,6 +236,91 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
+        /// <summary>Every potion, food, arrow, bolt and rune there is, and millions of it: its word and its number are whole and lie beside or above each other. The slots stay as they are.</summary>
+        [Test] public void TheWordsAndNumbersOnTheGearBoardAreWhole() => Cases.Run(this);
+        private void TheWordsAndNumbersOnTheGearBoardAreWhole([ValueSource(nameof(Classes))] string style)
+        {
+            const long many = 8_888_888;
+            var things = database.HealingItems.Select(i => (slot: EquipmentSlot.Potion, item: i)).ToList();
+            if (style != "melee") things.AddRange(database.GearFor(style, EquipmentSlot.Ammo).Where(i => i.IsAmmo).Select(i => (EquipmentSlot.Ammo, i)));
+            Assert.Greater(things.Count, 20);
+            foreach (var (_, item) in things) Assert.Greater(item.DisplayName.Length, 0);
+            Size(1920, 1080);
+            var session = Fighter(style, true);
+            var counted = (List<(Button button, GearSlot look, Label name, Label shortName, EquipmentSlot slot, ItemDefinition item, ItemDefinition worn)>)typeof(CombatPanel).GetField("countedSlots", Hidden).GetValue(Get("combatPanel"));
+            // What the panel itself writes for each of them.
+            string WordOf(EquipmentSlot slot, ItemDefinition item) => item.IsRune ? DamageWords.Name(item.RuneElement) : CombatPanel.SlotWord(slot == EquipmentSlot.Potion ? CombatPanel.PotionKind(item) : item.DisplayName);
+            var words = things.GroupBy(t => t.slot).ToDictionary(g => g.Key, g => g.Select(t => WordOf(t.slot, t.item)).Distinct().ToList());
+            var potion = database.HealingItems.First();
+            session.Inventory.Set(potion.Id, many);
+            session.Equipment.Restore("combat", EquipmentSlot.Potion, potion.Id, database, 99);
+            foreach (var item in database.GearFor(style, EquipmentSlot.Ammo).Where(i => i.IsAmmo)) session.Inventory.Set(item.Id, many);
+            var wrong = new List<string>();
+            foreach (var (width, height) in new[] { (1920, 1080), (1949, 1064), (1517, 948), (1600, 900) })
+                foreach (int text in new[] { 100, 140 })
+                {
+                    Size(width, height, text);
+                    Frames();
+                    CollectionAssert.IsSubsetOf(words.Keys, counted.Select(c => c.slot).ToList(), style);
+                    foreach (var (slot, all) in words)
+                    {
+                        var (button, look, _, _, _, now, _) = counted.Single(c => c.slot == slot);
+                        Label word = button.Q<Label>(className: "gear-slot__word"), count = button.Q<Label>(className: "gear-slot__count");
+                        Assert.AreEqual(WordOf(slot, now), word.text);
+                        Rect Letters(Label label, bool atTheRight)
+                        {
+                            var (box, size) = (label.worldBound, label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined));
+                            bool middle = label.resolvedStyle.unityTextAlign == TextAnchor.LowerCenter && !atTheRight;
+                            return new Rect(middle ? box.center.x - size.x / 2f : atTheRight ? box.xMax - size.x : box.xMin, box.yMax - label.resolvedStyle.paddingBottom - size.y, size.x, size.y);
+                        }
+                        foreach (string say in all)
+                        {
+                            look.Say(say, left: many);
+                            for (int i = 0; i < 4; i++) Picture(20);
+                            string where = $"{width}x{height}, {text}%: {say} {count.text}";
+                            var (room, chest) = (button.worldBound, Cells.First(c => c.ClassListContains("gear-cell--chest")).worldBound);
+                            if (Mathf.Abs(room.width - chest.width) > 1.1f || Mathf.Abs(room.height - chest.height) > 1.1f) wrong.Add($"{where}: the slot is {room.size} and the one of the chest {chest.size}");
+                            var number = Letters(count, true);
+                            if (!IsWhole(count) || !IsIn(number, room)) wrong.Add($"{where}: the number is cut off, {number} in {room}");
+                            if (count.resolvedStyle.fontSize < 9.5f) wrong.Add($"{where}: the number is only {count.resolvedStyle.fontSize} high");
+                            if (!IsSeen(word)) continue; // too low for a word
+                            var letters = Letters(word, false);
+                            if (!IsWhole(word) || !IsIn(letters, room)) wrong.Add($"{where}: the word is cut off, {letters} in {room}");
+                            if (word.resolvedStyle.fontSize < 11.5f) wrong.Add($"{where}: the word is only {word.resolvedStyle.fontSize} high");
+                            if (Meet(new Rect(letters.x, letters.y, letters.width + 3f, letters.height), number, 1f)) wrong.Add($"{where}: the word {letters} and the number {number} lie on each other");
+                        }
+                        look.Say(WordOf(slot, now), left: many);
+                    }
+                }
+            CollectionAssert.IsEmpty(wrong);
+        }
+
+        /// <summary>In a raid the gear board is not there. What is brought for it stands on a shelf, the number above the name.</summary>
+        [Test]
+        public void TheNamesAndNumbersOfWhatARaidNeedsAreWhole()
+        {
+            var session = Play(99, true);
+            var wrong = new List<string>();
+            foreach (var item in database.AllItems.Where(i => i != null)) if (RaidCatalog.Bosses.Any(b => b.Supplies.Any(s => s.ItemId == item.Id))) session.Inventory.Set(item.Id, 8_888_888);
+            foreach (var (width, height) in new[] { (1920, 1080), (1949, 1064), (1517, 948), (1600, 900) })
+                foreach (int text in new[] { 100, 140 })
+                {
+                    Size(width, height, text);
+                    Call("OpenParty");
+                    Frames();
+                    var rows = root.Q("raid-view").Query(className: "raid-supply").ToList().Where(IsSeen).ToList();
+                    Assert.IsNotEmpty(rows, $"{width}x{height}, {text}%");
+                    var labels = rows.SelectMany(r => new[] { "raid-supply__name", "raid-supply__count", "raid-supply__own" }.Select(c => r.Q<Label>(className: c))).Where(IsSeen).ToList();
+                    Assert.IsTrue(labels.Any(l => l.text.Contains("8,888,888")), string.Join(", ", labels.Select(l => l.text)));
+                    foreach (var label in labels)
+                    {
+                        if (!IsWhole(label)) wrong.Add($"{width}x{height}, {text}%: {label.text} is cut off");
+                        foreach (var other in labels) if (other != label && Meet(label.worldBound, other.worldBound, 3f)) wrong.Add($"{width}x{height}, {text}%: {label.text} lies on {other.text}");
+                    }
+                }
+            CollectionAssert.IsEmpty(wrong.Distinct());
+        }
+
         [Test]
         public void EveryPieceOfGearIsReachedByTheController()
         {

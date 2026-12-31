@@ -214,7 +214,8 @@ namespace Pachari.Tests
                         }
                 for (int i = 0; i < 5; i++) Picture(20);
                 Assert.Greater(moved, 0);
-                Assert.IsTrue(box.Query<Label>(className: "gear-slot__word").ToList().Any(w => w.resolvedStyle.fontSize < 13f), "no word had to get smaller, so nothing was tried");
+                var places = box.Query(className: "gear-slot").ToList().Select(s => s.ClassListContains("gear-slot--two-lines")).Distinct();
+                Assert.AreEqual(2, places.Count(), "some numbers stand beside their word and some above it, or nothing was tried");
                 moved = 0;
                 for (int i = 0; i < 3; i++) Picture(20);
                 Assert.AreEqual(0, moved, $"still going back and forth at {scale}");
