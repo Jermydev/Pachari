@@ -12,6 +12,7 @@ namespace Pachari.Tests
     /// <summary>The picture behind a skill's page is loaded when the page opens or will probably be opened next, and is there at once.</summary>
     public class BackdropTests : PageTests
     {
+        private static readonly string[] Fine = { "melee", "ranged", "magic", "runecarving" };
         private const string Skills = "Assets/Pachari/Resources/Pachari/Backdrops/", Others = "Assets/Pachari/Art/SkillBackdrops/";
 
         private Texture2D Shown => root.Q("skill-backdrop").resolvedStyle.backgroundImage.texture;
@@ -32,7 +33,9 @@ namespace Pachari.Tests
             {
                 var picture = skill.Backdrop;
                 Assert.AreEqual(Skills + skill.Id + ".png", AssetDatabase.GetAssetPath(picture), skill.Id);
-                Assert.AreEqual((FilterMode.Point, 1), (picture.filterMode, picture.mipmapCount), skill.Id);
+                // Painted finely, without coarse pixels: drawn larger with hard pixels its edges would be jagged ("smooth flat" in PixelArtImporter).
+                bool fine = Fine.Contains(skill.Id);
+                Assert.AreEqual((fine ? FilterMode.Bilinear : FilterMode.Point, 1), (picture.filterMode, picture.mipmapCount), skill.Id);
                 Assert.GreaterOrEqual(picture.width, 1536, skill.Id);
             }
             // The page that has no skill keeps its picture in the style sheet. A new picture for a skill belongs in the other folder, or nobody sees it.
