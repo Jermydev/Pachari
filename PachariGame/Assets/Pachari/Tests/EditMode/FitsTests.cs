@@ -310,7 +310,20 @@ namespace Pachari.Tests
                 var fight = Of<VisualElement>(view, "fightPage");
                 fight.style.display = DisplayStyle.Flex;
                 RaidView.PlaceNote(Of<Label>(view, "ownNote"), Of<VisualElement>(view, "ownColumn"), Of<VisualElement>(view, "ownNoteBelow"));
-                foreach (var row in fight.Query(className: "raid-player").ToList()) row.Q<Label>(className: "raid-player__name").text = "Morwenna the Brave, Keeper of the Drowned Bell";
+                var rows = fight.Query(className: "raid-player").ToList();
+                var says = new[] { ("Thimble", "Knight · Hunter · 28,300 damage"), ("Soot", "Knight · Protector · 129,682 damage"), ("Al", "Mage · 5 damage"), ("Sir Ember", "Ranger · Hunter · 30,656 damage") };
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    rows[i].style.display = DisplayStyle.Flex;
+                    (rows[i].Q<Label>(className: "raid-player__name").text, rows[i].Q<Label>(className: "raid-player__state").text) = says[i % says.Length];
+                }
+                Frames();
+                RaidView.MakeEven(rows.Select(r => r.Q<Label>(className: "raid-player__state")).ToList());
+                Frames();
+                LookOver($"{where}, {root.Q("raid-view").name}, players", fight.Q(className: "raid__column--group"));
+                var heights = rows.Select(r => Mathf.Round(r.worldBound.height)).Distinct().ToList();
+                if (heights.Max() - heights.Min() > 1f) wrong.Add($"{where}: the players in the raid are {string.Join(", ", rows.Select(r => $"{r.worldBound.height:0}"))} high");
+                foreach (var row in rows) (row.Q<Label>(className: "raid-player__name").text, row.Q<Label>(className: "raid-player__state").text, row.Q<Label>(className: "raid-player__state").style.minHeight) = ("Morwenna the Brave, Keeper of the Drowned Bell", "", 0f);
                 Fight(where, root.Q("raid-view"), view, fight, "The Tide Rises: Every 20 seconds a wave takes a third of your health, less for everyone behind a Protector. "
                     + "A shield helps you as a Knight.\n\nIt is weak to slashing, lightning and wind now. Your Ranger hits it harder.");
             }

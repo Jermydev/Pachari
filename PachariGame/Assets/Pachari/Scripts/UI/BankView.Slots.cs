@@ -160,6 +160,7 @@ namespace Pachari.UI
             GearLook.Mark(view.Root, item);
             view.Root.EnableInClassList("bank-slot--selected", state.Selected);
             view.Name.text = state.Name;
+            view.Name.EnableInClassList("bank-slot__name--long", state.Name.Length > 18); // "Ancient Lightning Rune"
             view.Count.text = state.Count == 1 && item?.IsEquipment == true ? "" : ShortCount(state.Count); // one sword needs no "1"
             SetIcon(view.Icon, item != null ? ImageFor(item) : null, view.IsLaidOut);
             ShowMark(view, ref view.LockMark, "bank-slot__lock", "LOCK", state.Locked);

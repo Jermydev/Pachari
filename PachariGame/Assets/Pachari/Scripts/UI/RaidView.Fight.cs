@@ -183,6 +183,15 @@ namespace Pachari.UI
                 SetBar(group[i].Fill, down ? 0 : fighter.maximum > 0 ? (double)fighter.health / fighter.maximum : 1);
                 group[i].Root.EnableInClassList("raid-player--down", down);
             }
+            MakeEven(group.Take(fighters.Count).Select(row => row.State).ToList());
+        }
+
+        /// <summary>Where the words of one player need a second line, all of them get the room, so that no one stands higher than the others.</summary>
+        internal static void MakeEven(IReadOnlyList<Label> states)
+        {
+            if (states.Count == 0 || !(states[0].contentRect.width > 0f)) return;
+            float most = states.Max(s => s.MeasureTextSize(s.text, s.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined).y);
+            foreach (var state in states) if (state.style.minHeight.value.value != most) state.style.minHeight = most;
         }
 
         // Class and level give the figure, as at the fire. Who has fallen turns dark and stays where they are.

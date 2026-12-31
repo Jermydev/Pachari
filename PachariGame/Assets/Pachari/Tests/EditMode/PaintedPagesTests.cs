@@ -103,6 +103,49 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
+        /// <summary>The longest of them is "Ancient Lightning Rune". No name may lie on the number of the shelf above, on its own picture or on the name beside it.</summary>
+        [Test] public void TheNamesOfTheRunesHaveRoomOnTheirShelf() => Cases.Run(this);
+        private void TheNamesOfTheRunesHaveRoomOnTheirShelf([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            var session = Play(60, false);
+            var runes = database.AllItems.Where(i => i != null && i.IsRune).ToList();
+            Assert.AreEqual(36, runes.Count);
+            foreach (var rune in runes.Concat(database.AllItems.Where(i => i != null && !i.IsRune).Take(60))) session.Inventory.Set(rune.Id, 12_400); // so many that the page scrolls: the bar takes room too
+            Grid.EnableInClassList("bank__grid--names", true);
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            Call("ShowBank");
+            Frames();
+            Rect Words(VisualElement slot, string part) // the letters themselves, and not the box around them
+            {
+                var label = slot.Q<Label>(className: part);
+                var (box, size) = (label.worldBound, label.MeasureTextSize(label.text, label.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined));
+                return new Rect(box.center.x - size.x / 2f, part == "bank-slot__name" ? box.yMax - size.y : box.center.y - size.y / 2f, size.x, size.y);
+            }
+            var wrong = new List<string>();
+            var things = Things;
+            var ofRunes = things.Where(s => s.Q<Label>(className: "bank-slot__name").text.EndsWith(" Rune")).ToList();
+            Assert.AreEqual(36, ofRunes.Count);
+            foreach (var slot in ofRunes)
+            {
+                string name = slot.Q<Label>(className: "bank-slot__name").text;
+                var words = Words(slot, "bank-slot__name");
+                var label = slot.Q<Label>(className: "bank-slot__name");
+                if (!IsWhole(label)) wrong.Add($"{name} is cut off");
+                // On a screen of another size the letters are a hair wider, so a little room has to be left.
+                float narrow = label.MeasureTextSize(name, label.contentRect.width - 4f, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined).y;
+                float line = label.MeasureTextSize("Rune", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+                if (narrow > 2.5f * line) wrong.Add($"{name} needs three lines with 4 less than {label.contentRect.width:0}");
+                if (Meet(words, slot.Q(className: "bank-slot__icon").worldBound, 1f)) wrong.Add($"{name} lies on its picture");
+                foreach (var other in things.Where(o => o != slot))
+                {
+                    if (Meet(words, Words(other, "bank-slot__count"), 3f)) wrong.Add($"{name} {words} lies on the number of {other.Q<Label>(className: "bank-slot__name").text} {Words(other, "bank-slot__count")}");
+                    var beside = Words(other, "bank-slot__name");
+                    if (Meet(new Rect(words.x - 3f, words.y, words.width + 6f, words.height), beside, 0f)) wrong.Add($"{name} {words} touches {other.Q<Label>(className: "bank-slot__name").text} {beside}");
+                }
+            }
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         [Test]
         public void ANameInTheBankComesToTheThingOneIsAt()
         {
@@ -353,6 +396,8 @@ namespace Pachari.Tests
             void Whole(VisualElement part, string where)
             {
                 foreach (var label in part.Query<Label>().ToList()) if (IsSeen(label) && label.text.Length > 0 && !IsWhole(label)) wrong.Add($"{where}: {label.text} is cut off");
+                foreach (var label in NowElement.Query<Label>().ToList())
+                    if (IsSeen(label) && !IsIn(label.worldBound, NowElement.worldBound)) wrong.Add($"{where}: {label.text} {label.worldBound} hangs out of the button {NowElement.worldBound}");
             }
             void Corner(string style, string cell, ItemDefinition next)
             {
@@ -366,41 +411,120 @@ namespace Pachari.Tests
                 if (slot.Q<Label>(className: "gear-slot__word") is { } word && IsSeen(word) && Meet(corner.worldBound, word.worldBound, 4f)) wrong.Add($"{style} {cell}: it lies over the word of the slot");
             }
 
-            var session = Fighter("magic", true);
-            session.Combat.TakeType(CombatDamageType.Lightning); // the longest name
+            // Where everything on the board stands. The words above and in the button come and go, and nothing else moves.
+            Dictionary<string, Rect> Places()
+            {
+                var all = Board.Query<Button>().Where(b => IsSeen(b) && b.name.Length > 0).ToList().ToDictionary(b => b.name, b => b.worldBound);
+                foreach (var cell in Cells) all[cell.GetClasses().First(c => c.StartsWith("gear-cell--"))] = cell.worldBound;
+                foreach (string part in new[] { "special-bar", "combat-stage-block" }) all[part] = Board.Q(part)?.worldBound ?? default;
+                return all;
+            }
+            void NothingMoves(string style, Dictionary<string, Rect> before)
+            {
+                foreach (var (name, place) in Places())
+                    if (!before.TryGetValue(name, out var was)) wrong.Add($"{style}: {name} is new");
+                    else if ((place.center - was.center).magnitude > 1.5f || (place.size - was.size).magnitude > 1.5f) wrong.Add($"{style}: {name} moves from {was} to {place}");
+            }
+            var hint = root.Q(className: "next-gear"); // the hint for better gear is about something else, and comes and goes by itself
+            GameSession Begin(string style)
+            {
+                var fighter = Fighter(style, true);
+                Call("RefreshNextGear");
+                hint.style.display = DisplayStyle.None;
+                Frames();
+                return fighter;
+            }
+            // One line in the place of the heading. Where a sentence has no room there is a shorter one, and at last the heading: the slot shows what waits in any case.
+            void Line(params string[] longestFirst)
+            {
+                var (heading, says) = (Board.Q<Label>("damage-type-line"), Board.Q<Label>("damage-type-switch"));
+                Assert.AreNotEqual(IsSeen(heading), says.text.Length > 0, "one of them");
+                string shown = says.text.Length > 0 ? says.text : heading.text;
+                if (text == 100) Assert.AreEqual(longestFirst[0], shown);
+                else CollectionAssert.Contains(longestFirst, shown);
+            }
+
+            var session = Begin("magic");
+            session.Combat.TakeType(CombatDamageType.Water);
             Frames();
+            var places = Places();
             Click(NowElement);
-            Click(OnWheel(CombatDamageType.Water));
+            Click(OnWheel(CombatDamageType.Lightning)); // the longest name
             Assert.IsNull(Wheel, "it closes by itself");
-            Assert.AreEqual((CombatDamageType.Lightning, CombatDamageType.Water, true), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault(), session.Combat.IsActive));
+            Assert.AreEqual((CombatDamageType.Water, CombatDamageType.Lightning, true), (session.Combat.Element, session.Combat.NextType("magic").GetValueOrDefault(), session.Combat.IsActive));
             Frames();
-            Assert.AreEqual("Lightning then Water", string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text).Take(3)));
-            Whole(NowElement, "the button");
+            string Said() => string.Join(" ", NowElement.Query<Label>().ToList().Where(IsSeen).Select(l => l.text));
+            StringAssert.IsMatch("^Water .* runes Switching to Lightning next$", Said());
+            Line("Element");
+            Whole(Board.Q("damage-type"), "magic");
+            NothingMoves("magic", places);
             Click(NowElement);
             Frames();
-            Assert.AreEqual("next", OnWheel(CombatDamageType.Water).Q<Label>().text);
-            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Water) }, Wheel.Query<Button>(className: "element-wheel__place--next").ToList());
-            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Lightning) }, Wheel.Query<Button>(className: "element-wheel__place--chosen").ToList());
+            Assert.AreEqual("next", OnWheel(CombatDamageType.Lightning).Q<Label>().text);
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Lightning) }, Wheel.Query<Button>(className: "element-wheel__place--next").ToList());
+            CollectionAssert.AreEqual(new[] { OnWheel(CombatDamageType.Water) }, Wheel.Query<Button>(className: "element-wheel__place--chosen").ToList());
             Whole(Wheel, "the wheel");
             Wheel.Close();
-
-            session = Fighter("ranged", true);
+            var staff = database.FindItem("oak_staff");
+            Take(session, "magic", staff);
             Frames();
+            Line($"Switching to {staff.DisplayName} next");
+            Whole(Board.Q("damage-type"), "magic, a staff too");
+            NothingMoves("magic, a staff too", places);
+            Corner("magic", "gear-cell--weapon", staff);
+            var elsewhere = session.Combat.FightsElsewhere;
+            session.Combat.FightsElsewhere = () => true;
+            Frames();
+            Line("Switching to Lightning after this fight"); // the button has no room for so many words, so they stand above it
+            StringAssert.IsMatch("^Water .* runes$", Said());
+            Whole(Board.Q("damage-type"), "magic in a raid");
+            NothingMoves("magic in a raid", places);
+            session.Combat.FightsElsewhere = elsewhere;
+
+            session = Begin("ranged");
+            places = Places();
             Click(Board.Q<Button>("arrow-points-blunt"));
+            Frames();
+            Line("Switching to Blunt tips next");
             var bow = database.FindItem("yew_bow");
             Take(session, "ranged", bow);
             Frames();
-            var waits = Board.Query<Button>(className: "damage-type__next").ToList().Single();
-            Assert.AreEqual(("arrow-points-blunt", "Blunt\nnext"), (waits.name, waits.text));
-            Assert.AreEqual("Needle\npiercing", Board.Q<Button>("arrow-points-piercing").text);
+            Line("Switching to Yew Bow and Blunt tips next", "Switching to Blunt tips next");
+            Assert.AreEqual("arrow-points-blunt", Board.Query<Button>(className: "damage-type__next").ToList().Single().name);
+            Assert.AreEqual(("Blunt\ntips", "Needle\npiercing"), (Board.Q<Button>("arrow-points-blunt").text, Board.Q<Button>("arrow-points-piercing").text));
+            Whole(Board.Q("damage-type"), "ranged");
+            NothingMoves("ranged", places);
             Corner("ranged", "gear-cell--weapon", bow);
+            session.Combat.FightsElsewhere = () => true;
+            Frames();
+            Line("Switching to Blunt tips after this fight"); // the bow has no room, and its slot shows it
+            Whole(Board.Q("damage-type"), "ranged in a raid");
+            NothingMoves("ranged in a raid", places);
+            session.Combat.FightsElsewhere = elsewhere;
 
-            session = Fighter("melee", true);
+            session = Begin("melee");
+            places = Places();
             var maul = database.FindItem("icebreaker_maul");
             Take(session, "melee", maul);
             Frames();
+            Line("Switching to Icebreaker Maul next");
+            Whole(Board.Q("damage-type"), "melee");
+            NothingMoves("melee", places);
             Corner("melee", "gear-cell--weapon", maul);
             if (Cells.Single(e => e.ClassListContains("gear-cell--offhand")) is Button) Corner("melee", "gear-cell--offhand", maul); // it takes that hand too
+            // The longest name of a sword, and a shield.
+            var (sword, shield) = (database.FindItem("mainspring_sabre"), database.FindItem("aetherite_shield"));
+            Take(session, "melee", sword);
+            Take(session, "defence", shield);
+            Frames();
+            Line($"Switching to {sword.DisplayName} next", "Type of damage: Slashing"); // both have no room, and the slot of the shield shows it
+            Whole(Board.Q("damage-type"), "melee, sword and shield");
+            session.Combat.FightsElsewhere = () => true;
+            Frames();
+            Line("Type of damage: Slashing"); // so long a name has no room here, but both slots show what waits
+            Whole(Board.Q("damage-type"), "melee in a raid");
+            NothingMoves("melee in a raid", places);
+            session.Combat.FightsElsewhere = elsewhere;
             CollectionAssert.IsEmpty(wrong);
         }
 
