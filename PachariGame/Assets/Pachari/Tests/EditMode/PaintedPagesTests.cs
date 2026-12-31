@@ -64,6 +64,36 @@ namespace Pachari.Tests
             return need.y <= text.contentRect.height + 2f && (wraps || need.x <= text.contentRect.width + 1.5f);
         }
 
+        // ---- The bar at the top ----
+
+        /// <summary>What can be clicked in the bar looks like a button, and only that. The open page has its golden frame instead.</summary>
+        [Test] public void WhatCanBeClickedInTheBarHasTheBodyOfAButton() => Cases.Run(this);
+        private void WhatCanBeClickedInTheBarHasTheBodyOfAButton([Values(1080, 956, 948, 900)] int height, [Values(100, 140)] int text)
+        {
+            Play(60, false);
+            Size(height switch { 1080 => 1920, 956 => 1700, 948 => 1517, _ => 1600 }, height, text);
+            Call("ShowBank");
+            Frames();
+            string Body(VisualElement e) => e.resolvedStyle.backgroundImage.texture is { } picture ? picture.name : "nothing";
+            var bar = root.Q("header");
+            var tiles = bar.Query(className: "nav-tile").ToList().Where(IsSeen).ToList();
+            Assert.Greater(tiles.Count, 7);
+            Assert.AreEqual(1, tiles.Count(t => Body(t) != "bar_button"), string.Join(", ", tiles.Select(Body)));
+            Assert.AreNotEqual("bar_button", Body(tiles.Single(t => t.ClassListContains("skill-row--selected"))), "the open page looks like the others");
+            var wrong = new List<string>();
+            foreach (var tile in tiles)
+            {
+                var name = tile.Q<Label>(className: "nav-tile__name");
+                if (!IsWhole(name)) wrong.Add($"{name.text} is cut off");
+                if (tile.Q<Label>(className: "nav-tile__count") is { text: { Length: > 0 } } count && IsSeen(count) && !IsWhole(count)) wrong.Add($"the number of {name.text} is cut off");
+                if (!IsIn(tile.worldBound, bar.worldBound)) wrong.Add($"{name.text} hangs out of the bar");
+            }
+            foreach (var part in new[] { root.Q("total-level-badge"), root.Q("header-more"), bar.Q(className: "goal-badge") }) if (IsSeen(part) && Body(part) != "bar_button") wrong.Add($"{part.name} has {Body(part)}");
+            Assert.IsTrue(IsSeen(root.Q("total-level-badge")) && IsSeen(root.Q("header-more")));
+            foreach (string quiet in new[] { "gold-wallet", "header__clock" }) if (Body(bar.Q(className: quiet)) != "nothing") wrong.Add($"{quiet} cannot be clicked and looks like a button: {Body(bar.Q(className: quiet))}");
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         // ---- The bank ----
 
         private VisualElement Grid => root.Q("bank-view").Q(className: "bank__grid");
@@ -901,6 +931,48 @@ namespace Pachari.Tests
             if (picture.worldBound.height < 200f) wrong.Add($"the enemy is only {picture.worldBound.height} high");
             foreach (var button in root.Q(className: "combat-stage__footer").Query<Button>().ToList()) if (IsSeen(button) && (!IsIn(button.worldBound, stage.worldBound) || Meet(button.worldBound, Board.worldBound))) wrong.Add($"{button.text} stands outside of the scene");
             CollectionAssert.IsEmpty(wrong.Distinct());
+        }
+
+        /// <summary>The shade behind the name of a place is as long as the words and a soft edge, for every place and every dungeon with its waves, and the words begin where the health bar begins.</summary>
+        [Test] public void TheShadeOfAPlaceIsAsLongAsItsName() => Cases.Run(this);
+        private void TheShadeOfAPlaceIsAsLongAsItsName([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            var session = Fighter("melee", false);
+            var place = root.Q<Label>("combat-stage-location");
+            var wrong = new List<string>();
+            var widths = new List<float>();
+            void Look(string where)
+            {
+                Frames(3);
+                var (box, words) = (place.worldBound, place.MeasureTextSize(place.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined));
+                bool oneLine = place.contentRect.height < 1.5f * words.y;
+                widths.Add(box.width);
+                if (!IsWhole(place)) wrong.Add($"{where}: {place.text} is cut off, {words} in {place.contentRect}");
+                if (box.width > words.x + 44f) wrong.Add($"{where}: the shade of {place.text} is {box.width} wide, the words {words.x}");
+                if (oneLine && box.width < words.x + 40f) wrong.Add($"{where}: the shade of {place.text} ends with the words");
+                var bar = root.Q(className: "combat-health-card__bar--player").worldBound;
+                if (Mathf.Abs(box.x + place.contentRect.x - bar.x) > 2f) wrong.Add($"{where}: {place.text} begins at {box.x + place.contentRect.x} and the health bar at {bar.x}");
+                foreach (var part in new[] { root.Q(className: "combat-enemy-sheet"), root.Q(className: "combat-scene__pace") })
+                    if (IsSeen(part) && Meet(box, part.worldBound, 1f)) wrong.Add($"{where}: {place.text} {box} lies on {string.Join(".", part.GetClasses())} {part.worldBound}");
+            }
+            foreach (string id in database.CombatAreas.SelectMany(a => a.Enemies).Select(e => e.Id).Concat(database.Dungeons.Select(d => d.Id))) session.Combat.Records[id] = 1000; // every place is open
+            session.Combat.Note("summit_map");
+            foreach (var area in database.CombatAreas)
+            {
+                session.Combat.Stop();
+                Assert.IsTrue(session.Combat.StartAreaCombat(area, area.Enemies[0], "melee"), session.Combat.LastMessage);
+                Look(area.Id);
+            }
+            foreach (var dungeon in database.Dungeons)
+            {
+                session.Combat.Stop();
+                DungeonSimulation.Open(session, dungeon.Id);
+                Assert.IsTrue(session.Combat.StartDungeon(dungeon, "melee"), $"{dungeon.Id}: {session.Combat.LastMessage}");
+                Look(dungeon.Id);
+            }
+            CollectionAssert.IsEmpty(wrong);
+            Assert.Greater(widths.Max() - widths.Min(), 80f, "a long name has a longer shade than a short one");
         }
 
         /// <summary>The rule of a boss, its numbers, all of its moves and what it leaves behind stand there at once: nothing has to be scrolled, and nothing lies over the next blow.</summary>

@@ -21,8 +21,19 @@
 .computer .header-joint__nail--low { top: auto; bottom: -7px; }
 .computer .header .header__brand { margin-right: 0; }
 .computer .header--stack .header-joint { display: none; }
-.computer .header-nav .skill-row.nav-tile:hover { background-image: none; background-color: var(--touch); border-radius: 4px; }
-.computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-slice-scale: 0.24px; border-radius: 0; }
+/* What can be clicked in the bar has the body of a small button. The gold and the clock cannot, so they stand on the wood. The open page keeps its golden frame. */
+.computer .header-nav .skill-row.nav-tile, .computer .header .header__right .header-new-button, .computer .header .total-badge, .computer .header .header__right #header-pachari {
+    background-color: rgba(0, 0, 0, 0); background-image: var(--bar-button); border-radius: 0; -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-slice-left: var(--bar-button-side); -unity-slice-right: var(--bar-button-side); -unity-slice-top: var(--bar-button-side); -unity-slice-bottom: var(--bar-button-side); -unity-slice-type: sliced; -unity-slice-scale: var(--bar-button-scale);
+}
+.computer .header-nav .skill-row.nav-tile:hover { background-image: var(--bar-button-lit); }
+.computer .header-nav .skill-row.nav-tile.is-pressed, .computer .header-nav .skill-row.nav-tile:active { -unity-background-image-tint-color: var(--bar-button-down); }
+/* Narrow buttons and large letters: the longest names stay on their button. */
+.computer.text-140 .header--compact .header-nav .nav-tile .nav-tile__name { font-size: var(--text-13); }
+/* The Peddler is away: his button is there, but quiet until the mouse or the keyboard is on it. */
+.computer .header-nav .skill-row.nav-tile.nav-peddler--away { -unity-background-image-tint-color: var(--bar-button-away); }
+.computer .header-nav .skill-row.nav-tile.nav-peddler--away:hover, .computer.feel-keys .header-nav .skill-row.nav-tile.nav-peddler--away:focus { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.computer .header-nav .skill-row.nav-tile.skill-row--selected, .computer .header-nav .skill-row.nav-tile.skill-row--selected:hover, .computer .header .total-badge.total-badge--open, .computer .header .total-badge.total-badge--open:hover { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-background-image-tint-color: rgb(255, 255, 255); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; -unity-slice-scale: 0.24px; border-radius: 0; }
 .computer .header .nav-tile .nav-tile__count { border-width: 1px; border-color: var(--edge); }
 
 .computer .skill-list { background-image: var(--post); -unity-slice-left: var(--post-side); -unity-slice-right: var(--post-side); -unity-slice-top: var(--post-top); -unity-slice-bottom: var(--post-bottom); -unity-slice-scale: var(--post-scale); -unity-slice-type: sliced; padding: 4px 13px 20px 13px; }
@@ -1252,7 +1263,7 @@
 .computer .combat-enemy-sheet .drop-chip__chance { font-size: var(--text-18); -unity-font-style: bold; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .drop-chip__chance { margin: 0 0 0 6px; padding: 0; flex-shrink: 0; font-size: var(--text-14); color: rgb(235, 221, 201); }
 
-.computer .combat-scene > .combat-scene__location { left: 46.8%; right: 0; top: 2px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-left; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .combat-scene__location { position: relative; left: 0; right: 0; top: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-left; font-size: var(--text-17); color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .combat-scene > .combat-scene__pace { left: 0; right: 55.4%; margin-top: 48px; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: upper-left; font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .combat-scene > .combat-scene__message { background-color: rgba(0, 0, 0, 0); font-size: var(--text-17); color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .combat-stage__footer { position: absolute; left: 378px; right: 24px; bottom: 12px; min-height: 50px; padding: 0; }
@@ -2055,7 +2066,7 @@
 .computer .gear-slot--counted .gear-slot__word { right: auto; padding-right: 2px; }
 .computer .gear-slot--counted.gear-slot--two-lines .gear-slot__word { left: 0; right: 0; padding-right: 0; -unity-text-align: lower-center; }
 /* The keyboard gets the same light as the mouse. */
-.computer.feel-keys .header-nav .skill-row.nav-tile:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
+.computer.feel-keys .header-nav .skill-row.nav-tile:focus { background-image: var(--bar-button-lit); }
 .computer.feel-keys .header-nav .skill-row.nav-tile.skill-row--selected:focus { background-color: rgba(0, 0, 0, 0); background-image: var(--chip-on); -unity-slice-scale: 0.24px; border-radius: 0; }
 
 /* ===== A low window: less than 1,000 lines at the chosen size of the letters ===== */
@@ -2130,9 +2141,13 @@
 .computer .party--place .raid-player__state { width: 100%; margin-top: -3px; }
 .computer.text-140 .party--place .raid-player__state { font-size: var(--text-15); }
 
-/* What can be clicked at the top gets the same soft light everywhere, under the mouse and for the keyboard. */
+/* What can be clicked at the top gets the same light everywhere, under the mouse and for the keyboard. */
 .computer .header .header__right .header-new-button:hover:enabled, .computer .header .total-badge:hover, .computer .header .header__right #header-pachari:hover,
-.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus { background-image: none; background-color: var(--touch); border-radius: 4px; }
+.computer.feel-keys .header .header__right .header-new-button:focus, .computer.feel-keys .header .total-badge:focus, .computer.feel-keys .header .header__right #header-pachari:focus {
+    background-color: rgba(0, 0, 0, 0); background-image: var(--bar-button-lit); -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-slice-left: var(--bar-button-side); -unity-slice-right: var(--bar-button-side); -unity-slice-top: var(--bar-button-side); -unity-slice-bottom: var(--bar-button-side); -unity-slice-scale: var(--bar-button-scale);
+}
+.computer .header .header__right .header-new-button:active:enabled, .computer .header .total-badge.is-pressed, .computer .header .header__right #header-pachari:active:enabled { background-image: var(--bar-button-lit); -unity-background-image-tint-color: var(--bar-button-down); }
 
 /* The bank on a low window: the tools have their own row, or they lie over "Get more slots". */
 .computer .screen--low .bank__tools { position: relative; left: 0; right: auto; top: 0; margin: 0 0 4px 0; }
@@ -2220,7 +2235,7 @@
 .computer .combat-health-card__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .computer.larger-text .screen--low .combat-health-card__name { font-size: var(--text-16); }
 .computer.text-140 .screen--low .combat-health-card__name { font-size: var(--text-13); }
-.computer.text-140 .screen--low .combat-scene > .combat-scene__location { font-size: var(--text-14); }
+.computer.text-140 .screen--low .combat-scene__location { font-size: var(--text-14); }
 /* A little air between the sentence and the button behind it. */
 .computer #contracts-others { margin-left: 14px; }
 .water-spot-pair { flex-direction: row; align-items: center; flex-shrink: 0; }
@@ -2294,7 +2309,8 @@
 .computer .screen--low .enemy-card--chosen .enemy-panel__line { min-height: 27px; }
 .computer .screen--low .enemy-card--chosen .enemy-panel__rule { margin: 3px 0 3px 0; }
 /* The place stands on the side of the player: under the health of the enemy is its panel. */
-.computer .combat-scene > .combat-scene__location { left: 0; right: 55.4%; color: var(--words-quiet); }
+/* 20 to the left and 22 to the right of the words belong to the soft edge of their shade. */
+.computer .combat-scene > .combat-scene__place { position: absolute; left: -20px; right: 53.5%; top: -6px; align-items: flex-start; }
 
 /* ===== The element of a mage: one button (DamageTypePicker.cs), and the stone wheel it opens (ElementWheel.cs) ===== */
 /* While another element waits, "Switching to Ice next" stands under the name, and the button stays as high as it is. */
@@ -2369,7 +2385,7 @@
 .computer.text-140 .enemy-panel__kind, .computer.text-140 .enemy-panel__kind:hover, .computer.text-140 .enemy-panel__kind:focus { margin-right: 9px; }
 .computer.text-140 .screen--low .enemy-panel__facts .enemy-panel__label { font-size: var(--text-13); }
 .computer.text-140 .screen--low .combat-scene > .combat-enemy-sheet { left: 42%; }
-.computer.text-140 .screen--low .combat-scene > .combat-scene__pace, .computer.text-140 .screen--low .combat-scene > .combat-scene__location { right: 59%; }
+.computer.text-140 .screen--low .combat-scene > .combat-scene__pace { right: 59%; }
 .computer.text-140 .screen--low .combat-scene > .combat-enemy-sheet { height: 256px; }
 .computer.text-140 .screen--low .combat-scene > .combat-scene__respawn { top: 250px; }
 .computer.text-140 .enemy-card--chosen .enemy-panel__facts { flex-wrap: wrap; justify-content: flex-start; }
@@ -2378,8 +2394,8 @@
 .computer .combat-scene--boss > .combat-enemy-sheet, .computer.text-140 .screen--low .combat-scene--boss > .combat-enemy-sheet { height: auto; max-height: 66%; }
 .computer.larger-text .screen--low .combat-scene--boss > .combat-enemy-sheet { left: 36%; }
 .computer.text-140 .screen--low .combat-scene--boss > .combat-enemy-sheet { max-height: 72%; }
-.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__pace, .computer.larger-text .screen--low .combat-scene--boss > .combat-scene__location { right: 65%; }
-.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__location { white-space: normal; -unity-text-align: upper-left; }
+.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__pace { right: 65%; }
+.computer.larger-text .screen--low .combat-scene--boss .combat-scene__location { white-space: normal; -unity-text-align: upper-left; }
 .computer .combat-scene--boss .boss-rule, .computer .combat-scene--boss .boss-rule.boss-rule--ready { margin: 0 0 3px 0; padding: 3px 12px 4px 12px; }
 .computer .combat-scene--boss .enemy-panel { margin: 0 0 2px 0; padding: 3px 14px 4px 14px; }
 .computer .combat-scene--boss .enemy-panel__rule { margin: 3px 0 3px 0; }
@@ -2402,9 +2418,11 @@
 .computer .screen--low .dungeon-foot { flex-wrap: wrap; justify-content: space-between; }
 .computer .screen--low .dungeon-foot__help { flex-grow: 0; flex-shrink: 0; flex-basis: 100%; margin: 0 0 6px 0; }
 .computer .screen--low .dungeon-foot__go { margin: 0; }
-.computer .combat-stage .combat-scene > .combat-scene__location { color: var(--words-quiet); opacity: 1; }
-/* The name of the place lies on whatever the painting has there: a soft dark shade behind its line, and the words stay where they were. */
-.computer .combat-stage .combat-scene > .combat-scene__location { margin: -8px 0 0 -30px; padding: 10px 0 14px 30px; background-image: var(--shade); -unity-slice-left: var(--shade-side); -unity-slice-right: var(--shade-side); -unity-slice-top: var(--shade-top); -unity-slice-bottom: var(--shade-bottom); -unity-slice-type: sliced; -unity-slice-scale: 0.22px; }
+.computer .combat-stage .combat-scene__location { color: var(--words-quiet); opacity: 1; }
+/* The name of the place lies on whatever the painting has there: a soft dark shade behind it, as long as the words and a soft edge beyond them. */
+.computer .combat-stage .combat-scene__location { max-width: 100%; margin: 0; padding: 10px 22px 14px 20px; background-image: var(--shade); -unity-slice-left: var(--shade-side); -unity-slice-right: var(--shade-side); -unity-slice-top: var(--shade-top); -unity-slice-bottom: var(--shade-bottom); -unity-slice-type: sliced; -unity-slice-scale: 0.22px; }
+.computer.text-140 .screen--low .combat-scene > .combat-scene__place { right: 58%; }
+.computer.larger-text .screen--low .combat-scene--boss > .combat-scene__place { right: 64%; }
 .computer .screen--low .enemy-panel__element, .computer .screen--low .enemy-panel__element:hover, .computer .screen--low .enemy-panel__element:focus { margin-right: 10px; }
 .computer .screen--low .enemy-panel__kind, .computer .screen--low .enemy-panel__kind:hover, .computer .screen--low .enemy-panel__kind:focus { margin-right: 9px; }
 .computer .screen--low .enemy-panel__kind-sign { width: 23px; height: 23px; margin-right: 4px; }

@@ -46,6 +46,12 @@
     --button-down: rgb(186, 164, 150);
     --button-off: rgba(150, 140, 136, 0.6);
     --more: url("../Art/UI/Painted/more.png");
+    /* the body of a button in the top bar: at rest and under the mouse */
+    --bar-button: url("../Art/UI/Painted/bar_button.png");
+    --bar-button-lit: url("../Art/UI/Painted/bar_button_lit.png");
+    --bar-button-side: 26; --bar-button-scale: 0.5px;
+    --bar-button-down: rgb(196, 184, 176);
+    --bar-button-away: rgba(255, 255, 255, 0.45);
     /* what things stand on */
     --shelf: url("../Art/UI/Painted/shelf.png");
     --shelf-row: url("../Art/UI/Painted/shelf_row.png");
