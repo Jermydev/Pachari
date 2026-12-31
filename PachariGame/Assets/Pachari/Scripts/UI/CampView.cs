@@ -45,7 +45,7 @@ namespace Pachari.UI
             /// <summary>The mouse is on the player or on their sign: a click on either opens the same page, so both light up.</summary>
             public CampGlow.Watch Watch;
             /// <summary>How wide the sign was when it got its place.</summary>
-            public float PlacedWidth;
+            public float PlacedWidth, PlacedHeight;
             /// <summary>Wears something, so the name tag above the head moves up to make room.</summary>
             public bool Dressed;
         }
@@ -157,7 +157,12 @@ namespace Pachari.UI
                 seat.Tag.EnableInClassList("camp-tag--below", data.front);
                 // Measured against the width it was placed for: at another place the same sign can be a pixel wider or narrower, and
                 // moving it for that would never end.
-                seat.Tag.RegisterCallback<GeometryChangedEvent>(e => { if ((clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - seat.PlacedWidth) > SignRounding) Arrange(); });
+                seat.Tag.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    bool wider = (clearLeft > 0f || clearRight > 0f) && Mathf.Abs(e.newRect.width - seat.PlacedWidth) > SignRounding;
+                    bool taller = seat.Data.front && Mathf.Abs(e.newRect.height - seat.PlacedHeight) > SignRounding;
+                    if (wider || taller) Arrange();
+                });
                 if (!data.front) seat.Tag.Add(seat.Badges);
                 seat.Tag.Add(sign);
                 seat.Tag.Add(seat.Work);
@@ -398,10 +403,11 @@ namespace Pachari.UI
                 // Back row: name tag just above the hood (the hood starts ~8 texels into the sprite).
                 // Front row: just below the figure, as above the hood it would cover the back row.
                 seat.PlacedWidth = float.IsNaN(seat.Tag.layout.width) ? 0f : seat.Tag.layout.width;
+                seat.PlacedHeight = float.IsNaN(seat.Tag.layout.height) ? 0f : seat.Tag.layout.height;
                 float middle = SignMiddle(sx, seat.Tag.layout.width, clearLeft > 0f ? clearLeft + beside : 0f,
                     clearRight > 0f ? beside + w - clearRight : float.MaxValue);
                 seat.Tag.style.left = middle;
-                seat.Tag.style.top = seat.Data.front ? sy + FrontTagDrop * scale
+                seat.Tag.style.top = seat.Data.front ? SignTop(sy + FrontTagDrop * scale, seat.Tag.layout.height, (stageH + h) / 2f - down)
                     : SignEnd(top - (seat.Dressed ? .14f * size : scale), middle, seat.Tag.layout.size, new Rect(clearTop.x + beside, clearTop.y + (stageH - h) / 2f - down, clearTop.width, clearTop.height));
                 seat.Bubble.style.left = sx;
                 seat.Bubble.style.top = seat.Data.front ? top - 4 * scale : top - 26 * scale;
@@ -417,6 +423,10 @@ namespace Pachari.UI
             float middle = Mathf.Min(player, end - signWidth / 2f);
             return covered <= 0f ? middle : Mathf.Max(middle, covered + signWidth / 2f);
         }
+
+        /// <summary>Where the upper edge of a sign in front goes: just below its player, or higher when its last line would go under the lower edge of what is seen.</summary>
+        public static float SignTop(float player, float signHeight, float seenEnd) =>
+            float.IsNaN(signHeight) ? player : Mathf.Min(player, seenEnd - signHeight - 4f);
 
         /// <summary>Where the lower edge of a sign at the back goes: just above its player, or lower when it would reach into what stands at the top.</summary>
         public static float SignEnd(float player, float middle, Vector2 sign, Rect above)
