@@ -153,6 +153,28 @@ namespace Pachari.Tests
             Assert.AreEqual(still, Drawn());
         }
 
+        /// <summary>The log hides their feet, never the head; the one that flies is in the air behind it.</summary>
+        [Test]
+        public void TheyStandBehindTheEndOfTheLog()
+        {
+            var layout = CampLayout.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Pachari/Art/Camp/camp_large_layout.json").text);
+            foreach (var pet in CompanionCatalog.All)
+            foreach (int stage in new[] { CompanionGrowth.Small, CompanionGrowth.Young, CompanionGrowth.Grown })
+            for (int seat = 0; seat < 4; seat++)
+            {
+                var props = new CampProps();
+                props.SetPets(new[] { At(seat, pet.SkillId + ":" + stage) });
+                props.Arrange(layout.Width, layout.Height, 1f);
+                var at = Place(Seen(props).Single());
+                float hidden = (at.yMax - CampLogs.EdgeAt(at.center.x, seat)) / at.height;
+                string which = $"{pet.Name}, seat {seat}, stage {stage}";
+                if (pet.SkillId == "magic") Assert.That(hidden, Is.InRange(0f, .08f), which);
+                else Assert.That(hidden, Is.InRange(.2f, .32f), which);
+            }
+        }
+
+        private static Rect Place(VisualElement e) => new(e.style.left.value.value, e.style.top.value.value, e.style.width.value.value, e.style.height.value.value);
+
         /// <summary>The places by the numbers of the picture: beside the own player, clear of the flame, the trophies, the other players and the signs.</summary>
         [Test]
         public void EachSitsCloseToItsPlayerAndCoversNothing()
@@ -188,8 +210,6 @@ namespace Pachari.Tests
                 }
             }
 
-            static Rect Place(VisualElement e) => new(e.style.left.value.value, e.style.top.value.value, e.style.width.value.value, e.style.height.value.value);
-
             // A figure is drawn 77 texels large, and the player in it has an empty edge around.
             Rect Player(CampLayout.Seat seat)
             {
@@ -201,9 +221,23 @@ namespace Pachari.Tests
         }
     }
 
-    /// <summary>Choosing on the real page.</summary>
+    /// <summary>On the real page: choosing, and what is drawn over what.</summary>
     public class CampPetPageTests : PageTests
     {
+        [Test]
+        public void TheLogsAreDrawnOverThemAndThePlayersOverTheLogs()
+        {
+            Play(40, false);
+            Call("ShowCamp");
+            var stage = root.Q("camp-stage");
+            int At(string name) => stage.IndexOf(stage.Q(name));
+            var players = stage.Children().Select((e, i) => (e, i)).Where(p => p.e is FireLitFigure).Select(p => p.i).ToList();
+            Assert.AreEqual(4, players.Count);
+            var order = new[] { At("camp-props-behind"), At("camp-logs-back"), players[0], players[1], At("camp-props-front"), At("camp-logs-front"), players[2], players[3] };
+            CollectionAssert.IsOrdered(order, string.Join(" ", order));
+            Assert.GreaterOrEqual(order[0], 0);
+        }
+
         [Test]
         public void ThePlayerChoosesOnThePageOfTheCompanions()
         {

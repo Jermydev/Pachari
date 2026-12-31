@@ -64,6 +64,7 @@ namespace Pachari.UI
         private readonly Image[] shades = new Image[4];
         private readonly float[] shadeOpacity = { -1f, -1f, -1f, -1f };
         private readonly Image fireFront, fireFrontLit;
+        private readonly CampLogs[] logs; // at the back and in front
         private Texture2D contactMap;
         private readonly SeatView[] seats = new SeatView[SeatCount];
         private readonly IVisualElementScheduledItem ticker;
@@ -100,11 +101,11 @@ namespace Pachari.UI
             host.Add(stage);
 
             // Firelight on the ground: the picture is in full firelight, and these shades take some of it away while the flame is low.
-            shades[0] = FullStageLayer(CampLight.Paint(CampLight.AroundAt, "CampShadeAround"));
-            shades[1] = FullStageLayer(CampLight.Paint(CampLight.LeftAt, "CampShadeLeft"));
-            shades[2] = FullStageLayer(CampLight.Paint(CampLight.RightAt, "CampShadeRight"));
-            shades[3] = FullStageLayer(CampLight.Paint(CampLight.LanternAt, "CampShadeLantern"));
-            foreach (var shade in shades) stage.Add(shade);
+            var dark = new[] { CampLight.Paint(CampLight.AroundAt, "CampShadeAround"), CampLight.Paint(CampLight.LeftAt, "CampShadeLeft"),
+                CampLight.Paint(CampLight.RightAt, "CampShadeRight"), CampLight.Paint(CampLight.LanternAt, "CampShadeLantern") };
+            for (int i = 0; i < shades.Length; i++) stage.Add(shades[i] = FullStageLayer(dark[i]));
+            var picture = new Vector2(layout.Width, layout.Height);
+            logs = new[] { new CampLogs(false, art.lightCenter, dark, picture), new CampLogs(true, art.lightCenter, dark, picture) };
 
             fire = new PixelFire(fine: true) { StepInterval = 0.055f };
             fireImage = new Image { image = fire.Texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
@@ -135,7 +136,6 @@ namespace Pachari.UI
                 };
                 seat.Contact.style.position = Position.Absolute;
                 seat.Contact.style.backgroundImage = new StyleBackground(contactMap);
-                stage.Add(seat.Contact);
                 var sign = new VisualElement { pickingMode = PickingMode.Ignore };
                 sign.AddToClassList("camp-sign");
                 var line = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -192,8 +192,9 @@ namespace Pachari.UI
             }
 
             // Draw order: back row behind the fire, front row in front of it, labels on top.
-            foreach (var seat in seats) if (seat != null && !seat.Data.front) stage.Add(seat.Figure);
+            // The companions of each row stand behind its logs, and the players sit on them.
             stage.Add(Props.Behind);
+            AddRow(false);
             stage.Add(fireImage);
             // What stands in front of the flame (front firewood, near embers) is drawn over it,
             // so the fire burns inside the wood instead of floating on top of the picture.
@@ -202,7 +203,7 @@ namespace Pachari.UI
             stage.Add(fireFront);
             stage.Add(fireFrontLit);
             stage.Add(Props.Front);
-            foreach (var seat in seats) if (seat != null && seat.Data.front) stage.Add(seat.Figure);
+            AddRow(true);
             foreach (var seat in seats)
             {
                 if (seat == null) continue;
@@ -217,6 +218,13 @@ namespace Pachari.UI
             ticker.Pause();
             Tick(FrameMs / 1000f);
             SetMembers(Array.Empty<CampMember>());
+        }
+
+        private void AddRow(bool front)
+        {
+            stage.Add(logs[front ? 1 : 0]);
+            foreach (var seat in seats) if (seat != null && seat.Data.front == front) stage.Add(seat.Contact);
+            foreach (var seat in seats) if (seat != null && seat.Data.front == front) stage.Add(seat.Figure);
         }
 
         /// <summary>Shows a short reaction above a seat for a few seconds: its picture, or the words if there is none.</summary>
@@ -462,7 +470,11 @@ namespace Pachari.UI
                 if (seat != null && seat.Occupied) seat.Figure.ApplyLight(light.Level);
         }
 
-        private void Shade(int index, float opacity) => FireLitFigure.SetOpacity(shades[index], ref shadeOpacity[index], opacity);
+        private void Shade(int index, float opacity)
+        {
+            FireLitFigure.SetOpacity(shades[index], ref shadeOpacity[index], opacity);
+            foreach (var pair in logs) pair.Shade(index, opacity);
+        }
 
         private static Image FullStageLayer(Texture2D texture)
         {

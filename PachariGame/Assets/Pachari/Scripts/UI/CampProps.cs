@@ -41,10 +41,14 @@ namespace Pachari.UI
         };
 
         /// <summary>
-        /// Where the companion of a seat sits, for its feet: on the log close beside its player. At the back on the outer end, where neither the flame nor a
-        /// trophy is behind it, in front on the end toward the fire, clear of the sign below the player.
+        /// Where the companion of a seat is, close beside its player: on the ground behind the end of the log. At the back it is the outer end, where
+        /// neither the flame nor a trophy is behind it, in front the end toward the fire. This is the edge of the log there, and CampLogs hides
+        /// what is below it.
         /// </summary>
-        private static readonly Vector2[] PetPlaces = { new(.2735f, .443f), new(.736f, .443f), new(.392f, .7255f), new(.5934f, .7255f) };
+        private static readonly Vector2[] PetPlaces = { new(.2698f, .432f), new(.7417f, .437f), new(.3927f, .704f), new(.591f, .704f) };
+        /// <summary>So much of its height a companion is below the edge of the log; the one that flies only touches it.</summary>
+        private const float BehindLog = .26f, InTheAir = .04f;
+        private const string Flies = "magic";
         private const float BackPetSize = 22f, FrontPetSize = 26f; // texels, like the players of the row
         private const float BackPetLight = .84f; // further from the fire
         private const float FireX = .4979f;
@@ -54,7 +58,8 @@ namespace Pachari.UI
         {
             public readonly VisualElement Element;
             public readonly Rect Place; // the foot as a part of the picture, and the size in texels
-            public Prop(VisualElement element, Rect place) { Element = element; Place = place; }
+            public readonly float Down; // the foot is so many texels lower
+            public Prop(VisualElement element, Rect place, float down = 0f) { Element = element; Place = place; Down = down; }
         }
 
         /// <summary>A companion at its place, and what it does now.</summary>
@@ -166,24 +171,28 @@ namespace Pachari.UI
             var element = new VisualElement { name = "camp-" + pet.Id, tooltip = $"{pet.Name} the {CompanionGrowth.KindAt(pet, stage)}", userData = foot.y };
             element.style.position = Position.Absolute;
             element.RegisterCallback<ClickEvent>(_ => PetClicked?.Invoke(owner));
-            var shadow = Drawn(Shadow, 8, 80, 84, 24);
-            shadow.scaleMode = ScaleMode.StretchToFill;
-            element.Add(shadow);
+            bool front = IsFrontSeat(seat), flies = pet.SkillId == Flies;
+            if (!flies) // nobody sees the ground under one in the air: it is behind the log
+            {
+                var shadow = Drawn(Shadow, 8, 80, 84, 24);
+                shadow.scaleMode = ScaleMode.StretchToFill;
+                element.Add(shadow);
+            }
             // The picture and the light behind it move together.
             var body = new VisualElement { pickingMode = PickingMode.Ignore, usageHints = UsageHints.DynamicTransform };
             body.style.position = Position.Absolute;
             body.style.left = body.style.top = body.style.right = body.style.bottom = 0;
             body.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(PetFeet * 100f));
             element.Add(body);
-            float texels = (IsFrontSeat(seat) ? FrontPetSize : BackPetSize) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
-            (IsFrontSeat(seat) ? Front : Behind).Add(element);
+            float texels = (front ? FrontPetSize : BackPetSize) * (stage == CompanionGrowth.Grown ? 1.2f : stage == CompanionGrowth.Young ? 1.08f : .95f);
+            (front ? Front : Behind).Add(element);
             var icon = CompanionArt.Icon(pet, stage);
             var glow = new CampGlow(new Vector2(texels, texels));
             body.Add(glow);
             body.Add(Drawn(icon, 0, 0, 100, 100));
             var living = new Living
             {
-                Shown = shown, Owner = owner, Body = body, Prop = new Prop(element, new Rect(foot, new Vector2(texels, texels))),
+                Shown = shown, Owner = owner, Body = body, Prop = new Prop(element, new Rect(foot, new Vector2(texels, texels)), texels * (flies ? InTheAir : BehindLog)),
                 Mirrored = foot.x < FireX, // they look to the left in their pictures: now to the fire
                 Life = new Pachari.Camp.CampPetLife(pet.Id.GetHashCode() + seat),
             };
@@ -258,7 +267,7 @@ namespace Pachari.UI
                 prop.Element.style.width = place.width * scale;
                 prop.Element.style.height = place.height * scale;
                 prop.Element.style.left = place.x * width - place.width * scale / 2f;
-                prop.Element.style.top = place.y * height - place.height * scale;
+                prop.Element.style.top = place.y * height + (prop.Down - place.height) * scale;
             }
         }
 
