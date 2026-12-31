@@ -31,8 +31,25 @@ namespace Pachari.Game
         private bool HasNext => nextPoints != null || nextElement != null || HasNextWeapon;
 
         // In a raid and a dungeon with others nothing changes until the end: the other computers know the gear from the start. The tower is climbed alone.
-        private bool WaitsForTheEnd => FightsElsewhere?.Invoke() == true && !isClimbing;
+        internal bool WaitsForTheEnd => FightsElsewhere?.Invoke() == true && !isClimbing;
         internal string WhenText => WaitsForTheEnd ? "after this fight" : "from the next enemy on";
+        /// <summary>The last words of "Switching to Ice next", or of "Switching to Ice after this fight".</summary>
+        internal string NextWord => WaitsForTheEnd ? "after this fight" : DamageWords.Next;
+
+        /// <summary>
+        /// For the board of a class: "Switching to Yew Bow and Razor next" for the weapon, the shield and the points that wait, and then a shorter one for where that has no room:
+        /// the slot of the piece that is left out shows it anyway. Nothing when nothing waits. The element says it on its own button, where only the short "next" has room.
+        /// </summary>
+        internal IEnumerable<string> SwitchTexts(string style)
+        {
+            var names = new List<string>();
+            if (NextWeapon(style) is { } weapon) names.Add(weapon.DisplayName);
+            if (style == "melee" && NextWeapon("defence") is { } shield) names.Add(shield.DisplayName);
+            if (style == "ranged" && nextPoints is { } type) names.Add(DamageWords.Points(type));
+            if (style == "magic" && WaitsForTheEnd && nextElement is { } element) names.Add(DamageWords.Name(element));
+            if (names.Count > 0) yield return $"Switching to {string.Join(" and ", names)} {NextWord}";
+            if (names.Count > 1) yield return $"Switching to {(style == "melee" ? names[0] : names[^1])} {NextWord}";
+        }
 
         /// <summary>For a page that shows weapon or shield while a fight goes on: "Your shield changes with the next enemy."</summary>
         public string WaitsText(string owner) => $"Your {(owner == "defence" ? "shield" : "weapon")} changes {ChangesWhen}.";

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pachari.Game;
 using Pachari.Items;
 using Pachari.Skills;
@@ -23,9 +24,11 @@ namespace Pachari.UI
         private readonly Action chosen;
         private readonly Button element;
         private readonly Image elementSign = new() { scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-        private readonly Label elementName = new() { pickingMode = PickingMode.Ignore }, elementRunes = new() { pickingMode = PickingMode.Ignore }, nextName = new() { pickingMode = PickingMode.Ignore };
+        private readonly Label elementName = new() { pickingMode = PickingMode.Ignore }, elementRunes = new() { pickingMode = PickingMode.Ignore }, nextName = new() { pickingMode = PickingMode.Ignore }, nextWhen = new(DamageWords.Next) { pickingMode = PickingMode.Ignore };
         private readonly Image nextSign = new() { scaleMode = UnityEngine.ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
         private readonly VisualElement nextLine = new() { pickingMode = PickingMode.Ignore };
+        private readonly Label switchLine = new() { name = "damage-type-switch", pickingMode = PickingMode.Ignore };
+        private string[] switches = Array.Empty<string>(); // what waits, in the longest words first
         private CombatDamageType? waited; // what waited for the next enemy when it was drawn last
         private readonly ElementWheel wheel;
         private CombatManager combat;
@@ -41,8 +44,13 @@ namespace Pachari.UI
             this.chosen = chosen;
             name = "damage-type";
             AddToClassList("damage-type");
-            Add(line = new Label { name = "damage-type-line" });
+            var head = new VisualElement();
+            head.Add(line = new Label { name = "damage-type-line" });
             line.AddToClassList("damage-type__line");
+            head.Add(switchLine);
+            switchLine.AddToClassList("damage-type__switch");
+            switchLine.RegisterCallback<GeometryChangedEvent>(_ => ShowSwitch());
+            Add(head);
             points.AddToClassList("damage-type__points");
             foreach (var type in new[] { CombatDamageType.Piercing, CombatDamageType.Slashing, CombatDamageType.Blunt })
                 MakeButton(points, pointButtons, type, "arrow-points-", PointText(type, false));
@@ -60,16 +68,16 @@ namespace Pachari.UI
             nextLine.AddToClassList("element-now__next");
             nextSign.AddToClassList("element-now__next-sign");
             nextName.AddToClassList("element-now__next-name");
-            var then = new Label("then") { pickingMode = PickingMode.Ignore };
-            then.AddToClassList("element-now__then");
-            foreach (var part in new VisualElement[] { then, nextSign, nextName }) nextLine.Add(part);
-            var names = new VisualElement { pickingMode = PickingMode.Ignore };
-            names.AddToClassList("element-now__names");
-            names.Add(elementName);
-            names.Add(nextLine);
+            var switchTo = new Label("Switching to") { pickingMode = PickingMode.Ignore };
+            foreach (var word in new[] { switchTo, nextWhen }) word.AddToClassList("element-now__next-word");
+            foreach (var part in new VisualElement[] { switchTo, nextSign, nextName, nextWhen }) nextLine.Add(part);
+            var now = new VisualElement { pickingMode = PickingMode.Ignore };
+            now.AddToClassList("element-now__now");
+            now.Add(elementName);
+            now.Add(elementRunes);
             element.Add(elementSign);
-            element.Add(names);
-            element.Add(elementRunes);
+            element.Add(now);
+            element.Add(nextLine);
             wheel = new ElementWheel(element, chosen);
             Add(note = new Label { name = "damage-type-note" });
             note.AddToClassList("damage-type__note");
@@ -92,19 +100,31 @@ namespace Pachari.UI
             elementRunes.text = held > 0 ? $"{BankView.ShortCount(held)} {(held == 1 ? "rune" : "runes")}" : $"No {AmmoWords.Runes(now)}";
             element.EnableInClassList("element-now--none", held == 0);
             var next = combat.NextType("magic");
-            SetDisplay(nextLine, next != null);
             if (next is not { } then) return;
             nextSign.image = Signs.Of(then);
             nextName.text = DamageWords.Name(then);
             nextName.style.color = DamageColours.ForWords(then);
         }
 
-        // "Blunt tips" says both already.
-        private static string PointText(CombatDamageType type, bool waits)
+        // In the place of the heading, so that nothing moves: the longest sentence that has room there. Without any the heading stays, and the slot shows what waits.
+        private void ShowSwitch()
         {
-            var (first, second) = type == CombatDamageType.Blunt && DamageWords.Points(type).Split(' ') is { Length: 2 } words ? (words[0], words[1]) : (DamageWords.Points(type), DamageWords.Of(type));
-            return $"{first}\n{(waits ? DamageWords.Next : second)}";
+            float room = switchLine.contentRect.width;
+            switchLine.text = switches.FirstOrDefault(s => !(room > 0f) || switchLine.MeasureTextSize(s, 0f, MeasureMode.Undefined, 0f, MeasureMode.Undefined).x <= room) ?? "";
+            line.visible = switchLine.text.Length == 0;
+            bool onButton = combat?.NextType("magic") != null && !(combat.WaitsForTheEnd && !line.visible);
+            SetDisplay(nextLine, onButton);
+            SetDisplay(nextWhen, onButton && !combat.WaitsForTheEnd);
+            element.EnableInClassList("element-now--waits", onButton);
+            // Where a group gets ready there is no room for a sentence: then the button of the points itself says "next".
+            var next = line.visible ? combat?.NextType("ranged") : null;
+            foreach (var button in pointButtons)
+                if (PointText((CombatDamageType)button.userData, next.Equals(button.userData)) is var text && button.text != text) button.text = text;
         }
+
+        // "Blunt tips" says both already.
+        private static string PointText(CombatDamageType type, bool waits) => waits ? $"{DamageWords.Points(type).Split(' ')[0]}\n{DamageWords.Next}"
+            : type == CombatDamageType.Blunt ? DamageWords.Points(type).Replace(' ', '\n') : $"{DamageWords.Points(type)}\n{DamageWords.Of(type)}";
 
         private bool IsOnPhone
         {
@@ -142,6 +162,8 @@ namespace Pachari.UI
             var next = combat.NextType(style);
             line.text = isArcher ? "Arrow points" : isMage ? "Element" : $"Type of damage: {DamageWords.Name(now)}";
             line.tooltip = isArcher ? PointsHelp : isMage ? AmmoWords.ElementHelp : "It comes from the weapon you hold.";
+            switches = combat.SwitchTexts(style).ToArray();
+            ShowSwitch();
             SetDisplay(points, isArcher);
             bool phone = isMage && IsOnPhone;
             SetDisplay(elements, phone);
@@ -157,7 +179,6 @@ namespace Pachari.UI
                 button.SetEnabled(isOpen);
                 button.tooltip = !isOpen ? AmmoWords.OpensAt(type, combat.OpensAt(type)) : isMage ? combat.NeededFor(style, type).Length > 0 ? $"{AmmoWords.NoRunes(type)} {AmmoWords.ElementHelp}" : AmmoWords.ElementHelp : PointsHelp;
                 if (isMage) ShowRunes(button, type);
-                else if (isArcher && PointText(type, type == next) is var text && button.text != text) button.text = text;
             }
             if (waited != null && next == null && waited == (isMage ? combat.Element : combat.ArrowPoints))
                 Settled?.Invoke(isMage && !phone ? elementSign : (isMage ? elementButtons : pointButtons).Find(b => waited.Equals(b.userData)));

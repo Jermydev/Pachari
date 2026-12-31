@@ -2291,18 +2291,29 @@
 .computer .combat-scene > .combat-scene__location { left: 0; right: 55.4%; color: var(--words-quiet); }
 
 /* ===== The element of a mage: one button (DamageTypePicker.cs), and the stone wheel it opens (ElementWheel.cs) ===== */
-.computer .damage-type > .button.element-now { flex-direction: row; align-items: center; flex-grow: 0; flex-shrink: 0; align-self: stretch; width: auto; min-height: 46px; margin: 2px 0 0 0; padding: 3px 14px 3px 10px; }
-.element-now__sign { width: 34px; height: 34px; flex-shrink: 0; margin: 0 9px 0 0; }
+/* While another element waits, "Switching to Ice next" stands under the name, and the button stays as high as it is. */
+.computer .damage-type > .button.element-now { flex-direction: column; align-items: stretch; justify-content: center; flex-grow: 0; flex-shrink: 0; align-self: stretch; width: auto; min-height: 46px; margin: 2px 0 0 0; padding: 1px 14px 1px 53px; }
+.element-now__sign { position: absolute; left: 10px; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 0; }
+.element-now__now { flex-direction: row; flex-shrink: 0; align-items: center; justify-content: space-between; }
 .computer .element-now__name { margin: 0; padding: 0; font-size: var(--text-20); -unity-font-style: bold; -unity-text-align: middle-left; text-shadow: 0 1px 3px rgb(0, 0, 0); }
 .computer .element-now__runes { flex-shrink: 1; margin: 0; padding: 0; font-size: var(--text-16); -unity-font-style: normal; -unity-text-align: middle-right; color: var(--words); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .element-now--none > .element-now__runes { color: var(--bad); }
-.computer .party--place .damage-type > .button.element-now, .computer .tower--place .damage-type > .button.element-now { align-self: flex-start; margin: 0; padding: 2px 10px 6px 4px; }
-.computer .party--place .element-now__names, .computer .tower--place .element-now__names { flex-grow: 0; margin: 0 14px 0 0; }
-.element-now__names { flex-grow: 1; flex-shrink: 1; justify-content: center; }
-.element-now__next { flex-direction: row; align-items: center; margin: -2px 0 0 0; }
-.computer .element-now__then, .computer .element-now__next-name { margin: 0; padding: 0; font-size: var(--text-15); -unity-font-style: normal; color: var(--words-quiet); text-shadow: 0 1px 3px rgb(0, 0, 0); }
-.computer .element-now__next-name { -unity-font-style: bold; }
-.element-now__next-sign { width: 20px; height: 20px; flex-shrink: 0; margin: 0 4px 0 6px; }
+.computer .element-now--none .element-now__runes { color: var(--bad); }
+.computer .party--place .damage-type > .button.element-now, .computer .tower--place .damage-type > .button.element-now { align-self: flex-start; margin: 0; padding: 2px 10px 6px 47px; }
+.computer .party--place .element-now__sign, .computer .tower--place .element-now__sign { left: 4px; }
+.computer .party--place .element-now__name, .computer .tower--place .element-now__name { margin: 0 14px 0 0; }
+.element-now__next { flex-direction: row; align-items: center; flex-shrink: 0; margin: -2px -10px 0 0; }
+.computer .damage-type > .button.element-now.element-now--waits { height: 46px; }
+.computer.larger-text .element-now--waits .element-now__name { font-size: var(--text-17); }
+.computer.text-125 .element-now__next { margin-top: -5px; }
+.computer.text-140 .element-now__next { margin-top: -7px; }
+.computer .party--place .damage-type > .button.element-now.element-now--waits, .computer .tower--place .damage-type > .button.element-now.element-now--waits { padding-top: 1px; padding-bottom: 1px; }
+.computer .element-now__next-word, .computer .element-now__next-name { margin: 0; padding: 0; font-size: var(--text-15); -unity-font-definition: url("Fonts/AlegreyaSansEvenDigits-Medium.asset"); -unity-font-style: normal; color: rgb(255, 214, 120); text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer .element-now__next-name { margin: 0 4px 0 0; -unity-font-style: bold; }
+.element-now__next-sign { width: 20px; height: 20px; flex-shrink: 0; margin: 0 3px 0 5px; }
+/* In the place of the heading: "Switching to Yew Bow next". */
+.damage-type__switch { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; white-space: nowrap; font-size: var(--text-15); -unity-text-align: middle-center; color: rgb(255, 214, 120); }
+.computer .damage-type__switch { text-shadow: 0 1px 3px rgb(0, 0, 0); }
+.computer.text-140 .damage-type__switch { font-size: var(--text-14); }
 /* What was chosen in a fight waits for the next enemy: a thin gold ring and the word "next". */
 .element-wheel__place--next > .element-wheel__mark { display: flex; left: -13%; right: -13%; top: -13%; bottom: -13%; border-width: 3px; background-color: rgba(0, 0, 0, 0); }
 .element-wheel__place--next > .element-wheel__count { color: rgb(255, 214, 120); }
