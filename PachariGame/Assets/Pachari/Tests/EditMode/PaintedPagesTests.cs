@@ -64,6 +64,36 @@ namespace Pachari.Tests
             return need.y <= text.contentRect.height + 2f && (wraps || need.x <= text.contentRect.width + 1.5f);
         }
 
+        // ---- The bar at the top ----
+
+        /// <summary>What can be clicked in the bar looks like a button, and only that. The open page has its golden frame instead.</summary>
+        [Test] public void WhatCanBeClickedInTheBarHasTheBodyOfAButton() => Cases.Run(this);
+        private void WhatCanBeClickedInTheBarHasTheBodyOfAButton([Values(1080, 956, 948, 900)] int height, [Values(100, 140)] int text)
+        {
+            Play(60, false);
+            Size(height switch { 1080 => 1920, 956 => 1700, 948 => 1517, _ => 1600 }, height, text);
+            Call("ShowBank");
+            Frames();
+            string Body(VisualElement e) => e.resolvedStyle.backgroundImage.texture is { } picture ? picture.name : "nothing";
+            var bar = root.Q("header");
+            var tiles = bar.Query(className: "nav-tile").ToList().Where(IsSeen).ToList();
+            Assert.Greater(tiles.Count, 7);
+            Assert.AreEqual(1, tiles.Count(t => Body(t) != "bar_button"), string.Join(", ", tiles.Select(Body)));
+            Assert.AreNotEqual("bar_button", Body(tiles.Single(t => t.ClassListContains("skill-row--selected"))), "the open page looks like the others");
+            var wrong = new List<string>();
+            foreach (var tile in tiles)
+            {
+                var name = tile.Q<Label>(className: "nav-tile__name");
+                if (!IsWhole(name)) wrong.Add($"{name.text} is cut off");
+                if (tile.Q<Label>(className: "nav-tile__count") is { text: { Length: > 0 } } count && IsSeen(count) && !IsWhole(count)) wrong.Add($"the number of {name.text} is cut off");
+                if (!IsIn(tile.worldBound, bar.worldBound)) wrong.Add($"{name.text} hangs out of the bar");
+            }
+            foreach (var part in new[] { root.Q("total-level-badge"), root.Q("header-more"), bar.Q(className: "goal-badge") }) if (IsSeen(part) && Body(part) != "bar_button") wrong.Add($"{part.name} has {Body(part)}");
+            Assert.IsTrue(IsSeen(root.Q("total-level-badge")) && IsSeen(root.Q("header-more")));
+            foreach (string quiet in new[] { "gold-wallet", "header__clock" }) if (Body(bar.Q(className: quiet)) != "nothing") wrong.Add($"{quiet} cannot be clicked and looks like a button: {Body(bar.Q(className: quiet))}");
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         // ---- The bank ----
 
         private VisualElement Grid => root.Q("bank-view").Q(className: "bank__grid");
