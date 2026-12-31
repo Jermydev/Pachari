@@ -103,6 +103,49 @@ namespace Pachari.Tests
             CollectionAssert.IsEmpty(wrong.Distinct());
         }
 
+        /// <summary>The longest of them is "Ancient Lightning Rune". No name may lie on the number of the shelf above, on its own picture or on the name beside it.</summary>
+        [Test] public void TheNamesOfTheRunesHaveRoomOnTheirShelf() => Cases.Run(this);
+        private void TheNamesOfTheRunesHaveRoomOnTheirShelf([Values(1080, 1064, 948, 900)] int height, [Values(100, 125, 140)] int text)
+        {
+            var session = Play(60, false);
+            var runes = database.AllItems.Where(i => i != null && i.IsRune).ToList();
+            Assert.AreEqual(36, runes.Count);
+            foreach (var rune in runes.Concat(database.AllItems.Where(i => i != null && !i.IsRune).Take(60))) session.Inventory.Set(rune.Id, 12_400); // so many that the page scrolls: the bar takes room too
+            Grid.EnableInClassList("bank__grid--names", true);
+            Size(height switch { 1080 => 1920, 1064 => 1949, 948 => 1517, _ => 1600 }, height, text);
+            Call("ShowBank");
+            Frames();
+            Rect Words(VisualElement slot, string part) // the letters themselves, and not the box around them
+            {
+                var label = slot.Q<Label>(className: part);
+                var (box, size) = (label.worldBound, label.MeasureTextSize(label.text, label.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined));
+                return new Rect(box.center.x - size.x / 2f, part == "bank-slot__name" ? box.yMax - size.y : box.center.y - size.y / 2f, size.x, size.y);
+            }
+            var wrong = new List<string>();
+            var things = Things;
+            var ofRunes = things.Where(s => s.Q<Label>(className: "bank-slot__name").text.EndsWith(" Rune")).ToList();
+            Assert.AreEqual(36, ofRunes.Count);
+            foreach (var slot in ofRunes)
+            {
+                string name = slot.Q<Label>(className: "bank-slot__name").text;
+                var words = Words(slot, "bank-slot__name");
+                var label = slot.Q<Label>(className: "bank-slot__name");
+                if (!IsWhole(label)) wrong.Add($"{name} is cut off");
+                // On a screen of another size the letters are a hair wider, so a little room has to be left.
+                float narrow = label.MeasureTextSize(name, label.contentRect.width - 4f, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined).y;
+                float line = label.MeasureTextSize("Rune", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+                if (narrow > 2.5f * line) wrong.Add($"{name} needs three lines with 4 less than {label.contentRect.width:0}");
+                if (Meet(words, slot.Q(className: "bank-slot__icon").worldBound, 1f)) wrong.Add($"{name} lies on its picture");
+                foreach (var other in things.Where(o => o != slot))
+                {
+                    if (Meet(words, Words(other, "bank-slot__count"), 3f)) wrong.Add($"{name} {words} lies on the number of {other.Q<Label>(className: "bank-slot__name").text} {Words(other, "bank-slot__count")}");
+                    var beside = Words(other, "bank-slot__name");
+                    if (Meet(new Rect(words.x - 3f, words.y, words.width + 6f, words.height), beside, 0f)) wrong.Add($"{name} {words} touches {other.Q<Label>(className: "bank-slot__name").text} {beside}");
+                }
+            }
+            CollectionAssert.IsEmpty(wrong);
+        }
+
         [Test]
         public void ANameInTheBankComesToTheThingOneIsAt()
         {

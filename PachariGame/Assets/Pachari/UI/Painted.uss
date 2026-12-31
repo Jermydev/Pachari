@@ -1026,6 +1026,10 @@
 .computer .bank-slot__autosell { right: 12%; top: auto; bottom: 28px; }
 /* The names over the things: always (BankView.NamesAlways, or "Show everything"), or only over the one that is pointed at. */
 .computer .screen--everything .bank-slot .bank-slot__name, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { visibility: visible; left: 2px; right: 2px; top: auto; bottom: 105px; height: auto; font-size: var(--text-15); white-space: normal; -unity-text-align: lower-center; }
+/* A long name is a little smaller, so that "Ancient Lightning Rune" has two lines: a third one would lie on the number of the shelf above. */
+.computer.text-140 .screen--low.screen--everything .bank-slot .bank-slot__name, .computer.text-140 .screen--low .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name { font-size: var(--text-13); }
+.computer .screen--everything .bank-slot .bank-slot__name.bank-slot__name--long, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name.bank-slot__name--long { font-size: var(--text-14); }
+.computer.text-140 .screen--low.screen--everything .bank-slot .bank-slot__name.bank-slot__name--long, .computer.text-140 .screen--low .bank__grid.bank__grid--names > .bank-slot > .bank-slot__name.bank-slot__name--long { font-size: var(--text-12); }
 .computer .screen--everything .bank-slot .bank-slot__icon, .computer .bank__grid.bank__grid--names > .bank-slot > .bank-slot__icon { width: 80px; height: 80px; margin-left: -40px; }
 /* Large letters: the search and the buttons get a row of their own. A name grows upward from its thing, so three lines fit as well. */
 .computer.larger-text .bank__tools { position: relative; left: 0; top: 0; margin: 0 0 4px 0; }
@@ -2121,7 +2125,8 @@
 .computer .party--place .party-seat__words { width: 100%; align-items: center; }
 /* The words above the fight stand on the sky, and there is a moon in it. */
 .computer .party--place .raid-fight__clock, .computer .tower--place .raid-fight__clock { padding: 0 10px 2px 10px; border-radius: 4px; background-color: rgba(8, 6, 12, 0.72); }
-.computer .party--place .raid-player__state { padding-left: 10px; }
+/* Always below the name: beside a longer one it had no room, and then one of four stood higher than the others. */
+.computer .party--place .raid-player__state { width: 100%; margin-top: -3px; }
 .computer.text-140 .party--place .raid-player__state { font-size: var(--text-15); }
 
 /* What can be clicked at the top gets the same soft light everywhere, under the mouse and for the keyboard. */
