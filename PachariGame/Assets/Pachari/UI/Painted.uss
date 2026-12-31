@@ -2403,6 +2403,8 @@
 .computer .screen--low .dungeon-foot__help { flex-grow: 0; flex-shrink: 0; flex-basis: 100%; margin: 0 0 6px 0; }
 .computer .screen--low .dungeon-foot__go { margin: 0; }
 .computer .combat-stage .combat-scene > .combat-scene__location { color: var(--words-quiet); opacity: 1; }
+/* The name of the place lies on whatever the painting has there: a soft dark shade behind its line, and the words stay where they were. */
+.computer .combat-stage .combat-scene > .combat-scene__location { margin: -8px 0 0 -30px; padding: 10px 0 14px 30px; background-image: var(--shade); -unity-slice-left: var(--shade-side); -unity-slice-right: var(--shade-side); -unity-slice-top: var(--shade-top); -unity-slice-bottom: var(--shade-bottom); -unity-slice-type: sliced; -unity-slice-scale: 0.22px; }
 .computer .screen--low .enemy-panel__element, .computer .screen--low .enemy-panel__element:hover, .computer .screen--low .enemy-panel__element:focus { margin-right: 10px; }
 .computer .screen--low .enemy-panel__kind, .computer .screen--low .enemy-panel__kind:hover, .computer .screen--low .enemy-panel__kind:focus { margin-right: 9px; }
 .computer .screen--low .enemy-panel__kind-sign { width: 23px; height: 23px; margin-right: 4px; }

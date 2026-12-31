@@ -269,15 +269,15 @@ namespace Pachari.UI
                     MoveZone.Shine(0f, -.55f, 300f, 70f, 1f, .1f, .5f),                        // a light runs along the signs in the pillar
                     MoveZone.Gleam(1332f, 742f, 3.4f, 150f, 15f, 1f, 1.5f, .1f, .5f),            // the crystals
                     MoveZone.Shine(.9f, 1.3f, 7f, 7f, 1.3f, .05f, .3f),                         // the stars twinkle
-                    MoveZone.Sway(7f, 0f, 1.35f, 900f, 700f),                                  // the great banner
-                    MoveZone.Sway(5f, 0f, 1.5f, 900f, 700f),                                   // the cloths on the stairs and on the shelf
+                    MoveZone.Sway(5f, 0f, 1.35f, 900f, 700f),                                  // the great banner
+                    MoveZone.Sway(4f, 0f, 1.5f, 900f, 700f),                                   // the cloths on the stairs and on the shelf
                     MoveZone.Sway(2.6f, .8f, 1.1f, 150f, 170f, .06f, .5f),                     // the ivy
                 },
                 Lights = new[]
                 {
                     new SceneLight(LightKind.Glow, 1327f, 87f, 330f, .8f, new Color(.45f, .65f, 1f)), new SceneLight(LightKind.Glow, 143f, 752f, 230f, .8f, new Color(.6f, .4f, 1f), .04f), new SceneLight(LightKind.Glow, 1390f, 820f, 240f, 1.2f, new Color(.6f, .4f, 1f), .04f),
                 },
-                Veils = new[] { SceneVeil.Mist(9f, 240f, .4f, Rgb(58, 48, 104)), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f) },
+                Veils = new[] { SceneVeil.Mist(9f, 520f, .52f, Rgb(62, 48, 112), .18f, .95f), SceneVeil.Rays(1.4f, 120f, .4f, Rgb(60, 90, 170), .6f) },
 
             },
             ["defence"] = new LivingScene
